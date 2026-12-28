@@ -57,20 +57,12 @@ footer{padding:8px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:
 #menu :has(>#go){position:sticky;bottom:0;z-index:2;background:#14201a;padding:8px 16px}
 @media (orientation:landscape){#menu{height:auto}}
 body.menu #eye,body.menu #dd,body.menu #bd{display:none!important}
-
-#mapWrap{position:relative;width:min(96vw,74vh);aspect-ratio:1;overflow:hidden;border-radius:10px;border:2px solid #8fa88e;background:#1a2c38;touch-action:none;cursor:grab;user-select:none}
-#mapWrap.drag{cursor:grabbing}
-#mapWrap #bc{position:absolute;left:0;top:0;width:100%!important;height:100%!important;transform-origin:0 0;image-rendering:auto;border:0!important;border-radius:0!important}
-#mapZoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
-#mapZoom button{width:38px;height:38px;padding:0;font-size:20px;line-height:1;font-weight:700;background:rgba(12,18,16,.85);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-#mapZoom button:hover{background:rgba(40,56,48,.95)}
-#mapZoom #mzLvl{background:rgba(12,18,16,.75);color:#d7e7d8;font-size:11px;text-align:center;padding:2px 4px;border-radius:6px;pointer-events:none}
 </style></head><body class="menu">
 <div class="a" id="hurt"></div><div class="a" id="nv"></div><div class="a" id="scope"></div><div class="a" id="cross"></div>
 <div class="a" id="eye" style="left:50%;top:56%;transform:translateX(-50%);width:190px;text-align:center;font-size:14px;display:none"><div style="height:10px;border:2px solid #f1ead2;border-radius:6px;background:#0008;overflow:hidden"><i id="eyef" style="display:block;height:100%;width:0"></i></div><span id="eyet"></span></div>
 <div class="a" id="stat"></div><canvas class="a" id="radar" width="264" height="264" style="width:132px;height:132px"></canvas><div class="a" id="msg"></div>
 <div class="a" id="vit"></div><div class="a" id="bar"><i></i></div><button class="b" id="breath">กลั้นใจ</button><div class="a" id="blood"></div><button class="b" id="ir">อินฟรา<br>เรด</button><div id="joy"><i></i></div>
-<button class="b" id="fire">ยิง</button><button class="b" id="zoom">กล้อง</button><button class="b" id="rel">บรรจุ</button><button class="b" id="duck">ย่อง</button><button class="b" id="swap">สลับ</button><button class="b" id="mapb">แผนที่</button><div id="big" hidden><b id="bname"></b><div id="mapWrap"><canvas id="bc" width="300" height="300"></canvas><div id="mapZoom"><button id="mzIn" type="button" title="ซูมเข้า">+</button><button id="mzOut" type="button" title="ซูมออก">−</button><button id="mzReset" type="button" title="รีเซ็ตมุมมอง" style="font-size:15px">⌖</button><div id="mzLvl">1.0x</div></div></div><span>ลูกศรขาว = คุณ · ส้ม = นักล่า · เขียว = กินพืช · แดง = กำลังไล่ · ⭐ เป้าหมาย · 🦴 ฟอสซิล · ☠️ Alpha · 🚁 จุดหนี · 💧🍖🔫➕ เสบียง (เกมหยุดชั่วคราว)</span><button id="close">ปิดแผนที่</button></div>
+<button class="b" id="fire">ยิง</button><button class="b" id="zoom">กล้อง</button><button class="b" id="rel">บรรจุ</button><button class="b" id="duck">ย่อง</button><button class="b" id="swap">สลับ</button><button class="b" id="mapb">แผนที่</button><div id="big" hidden><b id="bname"></b><canvas id="bc" width="300" height="300"></canvas><span>ลูกศรขาว = คุณ · ส้ม = นักล่า · เขียว = กินพืช · แดง = กำลังไล่ · ⭐ เป้าหมาย · 🦴 ฟอสซิล · ☠️ Alpha · 🚁 จุดหนี · 💧🍖🔫➕ เสบียง (เกมหยุดชั่วคราว)</span><button id="close">ปิดแผนที่</button></div>
 <div id="menu"><header><h1>เกาะปลดหนี้ (Dino Debt)</h1><p id="info">ภารกิจ: เก็บฟอสซิล ล้ม Alpha แล้วหนีออกจากเกาะ</p><p style="font-size:13px;opacity:.85">คุณติดหนี้เศรษฐีผู้มีอิทธิพลจนถูกจับมาปล่อยบนเกาะไดโนเสาร์ ทางรอดเดียวคือล่าไดโนเสาร์และเก็บฟอสซิลกระดูกไปส่งให้เขานำไปประมูล แลกกับอิสรภาพและการปลดหนี้</p></header>
 <nav><button data-t="t0">คลังอาวุธ</button><button data-t="t4">อาชีพ</button><button data-t="t3">เวลา</button><button data-t="t1">ไดโนเสาร์</button><button data-t="t2">วิธีเล่น</button></nav>
 <div id="scroll">
@@ -83,7 +75,7 @@ body.menu #eye,body.menu #dd,body.menu #bd{display:none!important}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
-const SERVER_URL = "https://dinodebt-server.onrender.com";
+const SERVER_URL = "https://[ชื่อเซิร์ฟเวอร์ของคุณ].onrender.com";
 // โมเดลไดโนเสาร์จาก DinoBrawl
 const DB=(()=>{
 const V=id=>new THREE.MeshLambertMaterial({color:id}),mats={},G=new THREE.BoxGeometry(1,1,1);
@@ -976,7 +968,7 @@ function walk(g,moved){g.ph=(g.ph||0)+moved*2.6;const a=moved>.002?.6:0;g.legs.f
 function netAim(o,p,x,z){const now=performance.now(),far=o&&Math.hypot(x-o.x,z-o.z)>25;return{fx:far?x:p.x,fz:far?z:p.z,x,z,t:now,dur:Math.min(300,Math.max(100,o?now-o.t:100))}}
 function netAt(o){const u=Math.min(1,(performance.now()-o.t)/o.dur);return[o.fx+(o.x-o.fx)*u,o.fz+(o.z-o.fz)*u]}
 const turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
-function moveAv(map,id,p){let g=map[id];if(!g){g=map[id]=avatar(p.c==1?0x3a7bd5:p.c==2?0x3fa85a:p.c==3?0x9b59b6:0xd9622b);g.position.set(p.x,H(p.x,p.z),p.z);g.rotation.y=p.yaw}g.s=netAim(g.s,g.position,p.x,p.z);g.yaw=p.yaw;g.visible=p.alive!==false||!!p.dn;g.down=!!p.dn;g.rotation.order='YXZ';g.rotation.x=p.dn?-1.45:0;g.med=p.c==2&&!p.dn}
+function moveAv(map,id,p){let g=map[id];if(!g){g=map[id]=avatar();g.position.set(p.x,H(p.x,p.z),p.z);g.rotation.y=p.yaw}g.s=netAim(g.s,g.position,p.x,p.z);g.yaw=p.yaw;g.visible=!!p.alive||!!p.dn;g.down=!!p.dn;g.rotation.order='YXZ';g.rotation.x=p.dn?-1.45:0;g.med=p.c==2&&!p.dn}
 function avTick(dt){for(const g of Object.values(NET.av)){if(!g.s)continue;const[x,z]=netAt(g.s);walk(g,Math.hypot(x-g.position.x,z-g.position.z));g.position.set(x,H(x,z),z);g.rotation.y=turn(g.rotation.y,g.yaw,Math.min(1,dt*12))}}
 function kill(d){d.state='dead';d.act=null;haul(d);d.g.rotation.z=1.45;d.g.position.y+=.8*d.K.s}
 let sock=null;
@@ -1018,7 +1010,7 @@ function fieldTick(dt){const looking=cls==1&&(bT>=1||scoped);let h=null;if(looki
   if(!(d.tagT>0))return;d.tagT-=dt;let m=MK[i];if(!m){m=MK[i]=new T.Mesh(new T.OctahedronGeometry(.6),new T.MeshBasicMaterial({color:0xff2bd6,depthTest:false,fog:false}));m.renderOrder=9;scene.add(m)}m.visible=true;m.position.set(d.g.position.x,d.g.position.y+d.K.s*4+1.5,d.g.position.z)});
  if(NET&&P.hp>0&&Object.values(NET.av).some(g=>g.visible&&g.med&&Math.hypot(g.position.x-P.x,g.position.z-P.z)<15))P.hp=Math.min(P.mhp,P.hp+3*dt)}
 function extra(dt){fieldTick(dt);downTick(dt);if(NET&&NET.host)hostTick(dt);binoTick(dt);NL=Math.max(0,NL-7*dt);const b=nbar.lastElementChild.firstElementChild;b.style.width=NL+'%';b.style.background=NL>65?'#e2452c':NL>30?'#e8a62a':'#9fd65a';
- if(!NET)return;avTick(dt);if((sendT-=dt)>0)return;sendT=.1;const me={t:'pos',x:P.x,z:P.z,yaw:P.yaw,alive:P.hp>0&&!P.dying,c:cls,dn:P.down>0};if(!NET.host)return NET.up.send(me);
+ if(!NET)return;avTick(dt);if((sendT-=dt)>0)return;sendT=.1;const me={t:'pos',x:P.x,z:P.z,yaw:P.yaw,alive:P.hp>0,c:cls,dn:P.down>0};if(!NET.host)return NET.up.send(me);
  const d=dinos.map(d=>({x:d.g.position.x,z:d.g.position.z,ry:d.rh||0,state:d.state,tg:d.tagT||0,k:d.k,b:d.boss||0,act:d.act&&{t:d.act.t,st:d.act.st}}));
  NET.peers.forEach(c=>c.send({t:'snap',d,tk:TK,goal:goal(),nl:NL,fx:BFX,p:[{...me,id:'host'},...NET.peers.filter(o=>o!=c&&o.pos).map(o=>({...o.pos,id:o.peer}))]}))}
 // ---- โหมดร่วมทีมกับบอท ----
@@ -1072,7 +1064,7 @@ addEventListener('mousemove',e=>{if(!freeMouse()){edge=0;return}look(e.movementX
  const x=e.clientX/innerWidth;edge=e.target!==cv?0:x<.12?-(.12-x)/.12:x>.88?(x-.88)/.12:0});
 document.addEventListener('mouseleave',()=>edge=0);
 // เมาส์ชิดขอบจอ: หันต่อเนื่อง
-setInterval(()=>{if(edge&&freeMouse())look(edge*(scoped?14:12),0);cv.style.cursor=run&&!paused&&document.pointerLockElement===cv?'none':run&&!paused?'crosshair':'default'},16);
+setInterval(()=>{if(edge&&freeMouse())look(edge*(scoped?14:12),0);cv.style.cursor=run&&!paused?'none':''},16);
 addEventListener('wheel',e=>{if(run&&!paused)setScope(e.deltaY<0)},{passive:true});
 // ---- หยุดเกม และกลับหน้าเมนู ----
 const pauseBox=document.createElement('div');
@@ -1082,7 +1074,7 @@ for(const b of pauseBox.querySelectorAll('button'))b.style.cssText='width:220px;
 const pauseBtn=document.createElement('button');pauseBtn.className='b';pauseBtn.textContent='หยุด (P)';
 pauseBtn.style.cssText='left:50%;transform:translateX(-50%);top:8px;width:auto;height:auto;border-radius:8px;padding:6px 14px';document.body.append(pauseBtn);
 function setPause(v){if(!run)return;pauseBox.style.display=v?'flex':'none';if(!NET)paused=v;held=0;edge=0;keys={};mv={x:0,y:0};
- if(v){document.documentElement.classList.remove('playing');if(document.pointerLockElement){wasLocked=false;document.exitPointerLock()}}}
+ if(v&&document.pointerLockElement){wasLocked=false;document.exitPointerLock()}}
 pauseBtn.onclick=()=>setPause(true);
 pauseBox.querySelector('#cont').onclick=()=>{setPause(false);window.focus();lockMouse()};
 pauseBox.querySelector('#home').onclick=()=>{pauseBox.style.display='none';paused=false;end('เกาะปลดหนี้ (Dino Debt)');$('go').textContent='เริ่มเกมใหม่'};
@@ -1200,7 +1192,6 @@ function drawRadar(){const g=rc,W_=264,C=132,k=(cls==1?.3:.5)*2.4,c=Math.cos(P.y
   dinoIcon(g,d.K.name,x,y,l>1?22:34,dcol(d),w.face,w.ph)}
  for(const q of bones){const[x,y]=rel(q.position.x,q.position.z);g.font='28px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🦴',x,y)}
  if(botMode&&!NET)for(const b of BOTS){const[x,y]=rel(b.x,b.z);manIcon(g,x,y,26,'#2f7fd6',null,gait(b,b.x,b.z,right).ph)}
- if(NET)for(const av of Object.values(NET.av)){if(!av.visible)continue;const[x,y]=rel(av.position.x,av.position.z);manIcon(g,x,y,28,'#ff8c2a',null,gait(av,av.position.x,av.position.z,right).ph)}
  manIcon(g,C,C,38,'#1565ff',0,gait(P,P.x,P.z,right).ph);g.restore();
  g.beginPath();g.arc(C,C,C-3,0,7);g.lineWidth=5;g.strokeStyle='#f1ead2cc';g.stroke()}
 function drawBigMap(t){const c=$('bc'),g=c.getContext('2d');g.drawImage(mapBg(),0,0,1200,1200);
@@ -1226,13 +1217,12 @@ function drawBigMap(t){const c=$('bc'),g=c.getContext('2d');g.drawImage(mapBg(),
  else if(M&&!M.boss){const[x,z]=cell(M.i);g.setLineDash([10,8]);g.lineWidth=5;g.strokeStyle='#ffd23c';g.beginPath();g.arc(at(x),at(z),55,0,7);g.stroke();g.setLineDash([]);text('⭐ เป้าหมาย',at(x),at(z)-70,24,'#ffd23c')}
  for(const l of labels)text(...l);
  if(botMode&&!NET)for(const b of BOTS)manIcon(g,at(b.x),at(b.z),36,'#2f7fd6',null,t*.008+b.cd);
- if(NET)for(const av of Object.values(NET.av)){if(!av.visible)continue;manIcon(g,at(av.position.x),at(av.position.z),40,'#ff8c2a',-av.rotation.y,t*.008);text(av.down?'เพื่อนล้ม':'เพื่อน',at(av.position.x),at(av.position.z)+30,18,'#ffd23c')}
  manIcon(g,at(P.x),at(P.z),54,'#1565ff',-P.yaw,t*.008);
  g.fillStyle='#fff';g.fillRect(30,1165,143,6);text('100 ม.',101,1145,20)}
 let mapRAF=0;
 openMap=function(v){if(!run)return;paused=v;held=0;keys={};mv={x:0,y:0};$('big').hidden=!v;cancelAnimationFrame(mapRAF);if(!v)return;
  if(document.pointerLockElement)document.exitPointerLock();$('bname').textContent='แผนที่เกาะ';
- const c=$('bc');c.width=c.height=1200;if(window._resetMapZoom)window._resetMapZoom();
+ const c=$('bc');c.width=c.height=1200;c.style.cssText+=';width:min(96vw,74vh);height:auto;aspect-ratio:1';
  let prev=0;const frame=t=>{if($('big').hidden||!run)return;if(t-prev>60){prev=t;drawBigMap(t)}mapRAF=requestAnimationFrame(frame)};drawBigMap(performance.now());mapRAF=requestAnimationFrame(frame)};
 const _tg=target;target=function(d){return fl&&Math.hypot(d.g.position.x-fl.position.x,d.g.position.z-fl.position.z)<70?fl.position:_tg(d)};
 const _fg=fight;fight=function(d,...a){const h=P.hp,v=_fg(d,...a);if(P.hp<h){P.dm[Math.random()*4|0]=1;drawBody()}return v};
@@ -1265,8 +1255,8 @@ for(const[n,f]of[['กระโดด',jump],['ยา (H)',heal],['สกิล 
 addEventListener('keydown',e=>{if(e.repeat||!run)return;if(e.code=='Space'){e.preventDefault();jump()}if(e.code=='KeyH')heal();if(e.code=='KeyG')skill()});
 if($('maps')){$('maps').style.display='none'}
 // ซ่อนเคอร์เซอร์ทั้งจอระหว่างเล่น
-document.head.insertAdjacentHTML('beforeend','<style>.playing canvas{cursor:none!important}.playing button,.playing input,.playing select,.playing a,.playing #pauseBox,.playing #pauseBox *{cursor:pointer!important}</style>');
-let lockTip=0;setInterval(()=>document.documentElement.classList.toggle('playing',!!run&&!paused&&pauseBox.style.display!=='flex'&&$('big').hidden&&qw.style.display!=='flex'),100);
+document.head.insertAdjacentHTML('beforeend','<style>.playing,.playing *{cursor:none!important}</style>');
+let lockTip=0;setInterval(()=>document.documentElement.classList.toggle('playing',!!run&&!paused),100);
 cv.addEventListener('mousedown',()=>setTimeout(()=>{if(run&&!paused&&!document.pointerLockElement&&!lockTip&&Date.now()-lastTouch>800){lockTip=1;say('หน้าพรีวิวนี้อาจล็อกเมาส์ไม่ได้ ให้ดาวน์โหลดไฟล์แล้วเปิดใน Chrome',6)}},400));
 // ===== สารานุกรมไดโนเสาร์ =====
 document.head.insertAdjacentHTML('beforeend','<style>#t1>:not(#dinfo):not(#species){display:none!important}#dinfo{position:sticky;top:0;z-index:2;background:#22312a;max-height:40vh;overflow:auto}#species button[aria-pressed]{background:#ffffff0d!important;color:#f1ead2!important;border-color:#f1ead240!important}#species button.sel{outline:2px solid #e8a62a}</style>');
@@ -1353,90 +1343,6 @@ function track(){if(!run||!M){tr.style.display='none';return}tr.style.display='b
  tr.innerHTML='<b>📜 ภารกิจ</b><div>'+(out?'หนีที่ลำแสงสีทองกลางเกาะ · '+dist(0,0):boss?'ล้ม Alpha '+name:'เก็บฟอสซิล'+M.part+' '+name+' '+M.got+'/'+M.need+'<br>'+isle(M.i)+' · '+dist(c[0],c[1]))+'</div><small>🧭 สำรวจถิ่น '+Math.min(6,visited.size)+'/6</small>'}
 setInterval(track,300);
 setInterval(()=>{qb.style.display=run?'block':'none';if(!run&&open_())qw.style.display='none';else if(open_()){fill();if(document.pointerLockElement){wasLocked=false;document.exitPointerLock()}}},300)}
-
-(()=>{
- const wrap=$('mapWrap'),cv=$('bc'),lvl=$('mzLvl');
- if(!wrap||!cv)return;
- let sc=1,px=0,py=0,drag=false,sx=0,sy=0,spx=0,spy=0,pinchD=0,pinchS=1,pinchCx=0,pinchCy=0;
- const clamp=()=>{
-  const w=wrap.clientWidth||1,h=wrap.clientHeight||1;
-  const minX=w-w*sc,minY=h-h*sc;
-  px=Math.min(0,Math.max(minX,px));
-  py=Math.min(0,Math.max(minY,py));
- };
- const apply=()=>{
-  clamp();
-  cv.style.transform=`translate(${px}px,${py}px) scale(${sc})`;
-  if(lvl)lvl.textContent=sc.toFixed(1)+'x';
- };
- const zoomAt=(ns,cx,cy)=>{
-  const os=sc;ns=Math.max(1,Math.min(6,ns));
-  if(ns===os)return;
-  const w=wrap.clientWidth||1,h=wrap.clientHeight||1;
-  if(cx==null){cx=w/2;cy=h/2}
-  const wx=(cx-px)/os,wy=(cy-py)/os;
-  sc=ns;px=cx-wx*sc;py=cy-wy*sc;
-  apply();
- };
- window._resetMapZoom=()=>{sc=1;px=0;py=0;apply()};
- $('mzIn').onclick=e=>{e.stopPropagation();zoomAt(sc*1.35)};
- $('mzOut').onclick=e=>{e.stopPropagation();zoomAt(sc/1.35)};
- $('mzReset').onclick=e=>{e.stopPropagation();window._resetMapZoom()};
- wrap.addEventListener('wheel',e=>{
-  if($('big').hidden)return;
-  e.preventDefault();
-  const r=wrap.getBoundingClientRect();
-  zoomAt(sc*(e.deltaY<0?1.2:1/1.2),e.clientX-r.left,e.clientY-r.top);
- },{passive:false});
- wrap.addEventListener('pointerdown',e=>{
-  if(e.target.closest('#mapZoom'))return;
-  if(e.pointerType==='touch')return;
-  drag=true;wrap.classList.add('drag');sx=e.clientX;sy=e.clientY;spx=px;spy=py;
-  wrap.setPointerCapture(e.pointerId);
- });
- wrap.addEventListener('pointermove',e=>{
-  if(!drag)return;
-  px=spx+(e.clientX-sx);py=spy+(e.clientY-sy);apply();
- });
- const endDrag=()=>{drag=false;wrap.classList.remove('drag')};
- wrap.addEventListener('pointerup',endDrag);
- wrap.addEventListener('pointercancel',endDrag);
- wrap.addEventListener('dblclick',e=>{
-  if(e.target.closest('#mapZoom'))return;
-  const r=wrap.getBoundingClientRect();
-  zoomAt(sc>1.5?1:2.5,e.clientX-r.left,e.clientY-r.top);
- });
- // Touch pan & pinch-to-zoom
- const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
- wrap.addEventListener('touchstart',e=>{
-  if(e.target.closest('#mapZoom'))return;
-  if(e.touches.length===1){
-   drag=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;spx=px;spy=py;pinchD=0;
-  }else if(e.touches.length===2){
-   drag=false;pinchD=dist(e.touches);pinchS=sc;
-   const r=wrap.getBoundingClientRect();
-   pinchCx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left;
-   pinchCy=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top;
-  }
- },{passive:true});
- wrap.addEventListener('touchmove',e=>{
-  if($('big').hidden)return;
-  if(e.touches.length===1&&drag){
-   e.preventDefault();
-   px=spx+(e.touches[0].clientX-sx);py=spy+(e.touches[0].clientY-sy);apply();
-  }else if(e.touches.length===2&&pinchD>0){
-   e.preventDefault();
-   const r=wrap.getBoundingClientRect();
-   const cx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left;
-   const cy=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top;
-   zoomAt(pinchS*(dist(e.touches)/pinchD),cx,cy);
-  }
- },{passive:false});
- wrap.addEventListener('touchend',e=>{
-  if(e.touches.length<2)pinchD=0;
-  if(e.touches.length===0)drag=false;
- });
-})();
 </script>
 <style>
 /* ตำแหน่งปุ่มเริ่มต้น + แถบภารกิจ */
