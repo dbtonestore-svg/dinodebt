@@ -1232,10 +1232,30 @@ function gunSway(dt){const v=Math.hypot(P.x-sw.x,P.z-sw.z)/Math.max(dt,.001);sw.
   if(kn){x-=.1*k;y+=.03*k;ry+=.55*k;rz+=(1.1*k+Math.sin(it*4)*.25*k)}else{x-=.06*k;ry+=.35*k;rz+=(.55+Math.sin(it*3)*.15)*k;rx+=.08*k}}
  /* draw weapon */
  const d=sw.d*sw.d;y-=.4*d;rx-=.9*d;rz+=.4*d;
- /* knife attack: alternate slash / stab */
- if(kn&&knSw>0){knSw=Math.max(0,knSw-dt*2.6);const u=1-knSw,wind=Math.sin(Math.min(1,u/.22)*Math.PI/2)*(1-S(Math.max(0,Math.min(1,(u-.22)/.2)))),hit=S(Math.max(0,Math.min(1,(u-.2)/.25)))*(1-S(Math.max(0,(u-.55)/.45)));
-  if(knDir>0){x+=.13*wind-.38*hit;y+=.12*wind-.1*hit;z-=.14*hit;ry+=-.5*wind+1.2*hit;rz+=-.6*wind+1.1*hit;rx+=.3*wind-.35*hit}
-  else{x+=.04*wind-.17*hit;y+=-.03*wind+.06*hit;z+=.16*wind-.3*hit;rx-=.2*hit;ry+=-.15*wind+.05*hit;rz+=.5*hit}}
+ /* knife attack: snappy combo slash / backhand / thrust */
+ if(kn&&knSw>0){knSw=Math.max(0,knSw-dt*3.1);const u=1-knSw;
+  const wind=S(Math.min(1,u/.16))*(1-S(Math.max(0,Math.min(1,(u-.16)/.14))));
+  const strike=S(Math.max(0,Math.min(1,(u-.14)/.14)));
+  const rec=S(Math.max(0,Math.min(1,(u-.42)/.58)));
+  const hit=strike*(1-rec);
+  const arc=Math.sin(Math.max(0,Math.min(1,(u-.14)/.3))*Math.PI);
+  if(knDir>0){
+   /* forehand diagonal slash: top-right to bottom-left */
+   x+=.18*wind-.44*hit-.06*arc;
+   y+=.14*wind-.18*hit-.04*arc;
+   z+=.06*wind-.18*hit-.05*arc;
+   rx+=.28*wind-.42*hit;
+   ry+=-.55*wind+1.35*hit+.15*arc;
+   rz+=-.68*wind+1.25*hit;
+  }else{
+   /* snappy backhand cross-slash + forward thrust */
+   x+=-.22*wind+.26*hit;
+   y+=.04*wind-.06*hit+.04*arc;
+   z+=.12*wind-.34*hit-.06*arc;
+   rx+=.12*wind-.28*hit;
+   ry+=.48*wind-.85*hit;
+   rz+=.55*wind-.75*hit;
+  }}
  if(scoped&&!W.scope){gun.position.set(0,-.11,-.44+P.kick*.08);gun.rotation.set(P.kick*.12,0,0)}
  gun.position.x+=x;gun.position.y+=y;gun.position.z+=z;gun.rotation.x+=rx;gun.rotation.y+=ry;gun.rotation.z+=rz;
  if(scoped&&W.scope){cam.fov=W.fov/zoomM;cam.updateProjectionMatrix();if((scT-=dt)<=0){scT=.15;scopeInfo()}}}
@@ -1622,7 +1642,9 @@ reset=function(){load.splice(0,9,PIST,PIST+1);slot=0;equip(load[0]);
  supplies();setScope(false);gun.visible=true;NL=0;resetTeam();
  ren.domElement.style.filter='';$('hurt').style.opacity=0;$('duck').style.background='';$('msg').textContent='';
  dinos.forEach(d=>scene.remove(d.g));dinos=[];const ks=keysK();target_=Math.random()*ks.length|0;
- ks.forEach((k,i)=>{const n=(herd({K:KINDS[k]})?4:1)+(i==target_?3:0);let lead=null;for(let j=0;j<n;j++){spawn(+k);const d=dinos[dinos.length-1],c=cell(i),L=edgeLim()-30;let x,z,t=0;do{if(i==target_){x=c[0]+Math.random()*140-70;z=c[1]+Math.random()*140-70}else{x=Math.random()*L*2-L;z=Math.random()*L*2-L}}while(++t<60&&(Math.hypot(x,z)<60||H(x,z)<-3.5||dinos.some(o=>o!=d&&Math.hypot(o.g.position.x-x,o.g.position.z-z)<65)));d.g.position.set(x,H(x,z),z);keepIn(d.g.position);d.home={x,z};d.lead=null}})};
+ const poolIdx=ks.map((_,i)=>i).filter(i=>i!=target_).sort(()=>Math.random()-.5).slice(0,9);poolIdx.push(target_);
+ const roundSet=new Set(poolIdx);
+ ks.forEach((k,i)=>{if(!roundSet.has(i))return;const n=(herd({K:KINDS[k]})?4:1)+(i==target_?3:0);let lead=null;for(let j=0;j<n;j++){spawn(+k);const d=dinos[dinos.length-1],c=cell(i),L=edgeLim()-30;let x,z,t=0;do{if(i==target_){x=c[0]+Math.random()*140-70;z=c[1]+Math.random()*140-70}else{x=Math.random()*L*2-L;z=Math.random()*L*2-L}}while(++t<60&&(Math.hypot(x,z)<60||H(x,z)<-3.5||dinos.some(o=>o!=d&&Math.hypot(o.g.position.x-x,o.g.position.z-z)<65)));d.g.position.set(x,H(x,z),z);keepIn(d.g.position);d.home={x,z};d.lead=null}})};
 const _sm=startMode;startMode=function(){if(M){scene.remove(M.out,M.trap);fl&&scene.remove(fl)}_sm();const parts=['กระดูกสันหลัง','กะโหลก','กรงเล็บ','เขี้ยว'];
  M={k:+keysK()[target_],i:target_,need:3+(Math.random()*3|0),got:0,boss:null,out:null,part:parts[Math.random()*4|0]};bones.forEach(b=>scene.remove(b));bones=[];seen=new Set;visited=new Set;P.dm=[0,0,0,0];P.med=cls==2?4:2;P.jy=0;P.vy=0;P.sk=0;fl=null;P.x=0;P.z=0;P.fy=undefined;drawBody();
  scene_(false)};
