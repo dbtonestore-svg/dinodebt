@@ -601,13 +601,13 @@ const PICS=pictures();
 const CLS_N=['Sniper','Scout','Support','Heavy'];
 GUNS.forEach((w,i)=>{const b=document.createElement('button');b.innerHTML=`<img src="${PICS[i]}" alt="" style="width:100%;border-radius:6px;display:block"><b>${w.name}</b><br>${CLS_N[w.cls]} · ดาเมจ ${w.dmg}${w.pel>1?'×'+w.pel:''}`;b.onclick=()=>pick(i);$('guns').append(b)});
 for(let j=0;j<1;j++){const b=document.createElement('button');b.onclick=()=>{slot=j;menu()};$('slots').append(b)}
-for(const k of LAND){const b=document.createElement('button');b.dataset.k=k;b.textContent=KINDS[k].name+(KINDS[k].eat?' 🍖':' 🌿');b.onclick=()=>{chosen.has(k)?chosen.delete(k):chosen.add(k);showDino(k);menu();if(ROAR[KINDS[k].name])carnRoar(KINDS[k].name,.2,0)};$('species').append(b)}
+for(const k of LAND){const b=document.createElement('button');b.dataset.k=k;b.textContent=KINDS[k].name+(KINDS[k].eat?' 🍖':' 🌿');b.onclick=()=>{chosen.has(k)?chosen.delete(k):chosen.add(k);showDino(k);menu();if(ROAR[KINDS[k].name])carnRoar(KINDS[k].name,.35,0,true)};$('species').append(b)}
 for(const[label,meat]of[['กินพืชทั้งหมด 🌿',false],['กินเนื้อทั้งหมด 🍖',true]]){const b=document.createElement('button');b.textContent=label;b.style.margin='0 0 8px 8px';b.onclick=()=>{chosen.clear();LAND.filter(k=>!!KINDS[k].eat==meat).forEach(k=>chosen.add(k));$('all').textContent='เลือกทั้งหมด';menu()};$('all').after(b)}
 $('all').onclick=()=>{const all=chosen.size==LAND.length;LAND.forEach(k=>all?chosen.delete(k):chosen.add(k));$('all').textContent=all?'เลือกทั้งหมด':'ล้างทั้งหมด';menu()};
 showDino(0);menu();
 function end(title){if(wind)wind.gain.value=0;ir=0;vis=null;ren.domElement.style.filter='';$('nv').style.display='none';$('blood').innerHTML='';const ok=chDone(title=='ภารกิจสำเร็จ');if(ok)P.score*=2;run=false;held=0;setScope(false);nbar.style.display=bbtn.style.display='none';bOn=false;bT=0;bino.visible=false;mask.style.display='none';if(document.pointerLockElement)document.exitPointerLock();document.body.classList.add('menu');$('joy').style.display='none';
  $('menu').style.display='';$('menu').scrollTop=0;$('menu').querySelector('h1').textContent=title;$('info').textContent='ล่าได้ '+P.kills+' ตัว คะแนน '+P.score;$('go').textContent='เล่นอีกครั้ง';menu()}
-$('go').onclick=()=>{audio();reset();startMode();run=true;keys={};mv={x:0,y:0};$('menu').style.display='none';document.body.classList.remove('menu');held=0};
+$('go').onclick=()=>{stopPreviewRoar();audio();reset();startMode();run=true;keys={};mv={x:0,y:0};$('menu').style.display='none';document.body.classList.remove('menu');held=0};
 const duck=()=>{P.duck=!P.duck;$('duck').style.background=P.duck?'#e8a62a':''};
 for(const[id,f]of[['fire',fire],['zoom',()=>setScope(!scoped)],['rel',reload],['duck',duck],['ir',toggleIR],['swap',swap]])$(id).addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(id=='fire')held=1;if(run)f()});
 function look(dx,dy){const s=scoped?.0015:.005;P.yaw-=dx*s;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-dy*s))}
@@ -647,24 +647,112 @@ function dinoStep(d,q,dx,dz){const s=d.K.s,v=+d.k,k=.8+(v*7%13)*.035,st=STYLE[d.
   if(st=='pounce'||st=='zigzag')n('highpass',4200*k,.3,.03);if(st=='ambush')n('bandpass',600*k,.4,.3);if(ARM.test(d.K.name))n('bandpass',2400*k,.3,.08)});
  if(run&&s>.65&&q<30)P.shake=Math.max(P.shake||0,(1-q/30)*s)}
 // [เสียงต่ำ-สูง, ปลายเสียง, ยาว(วิ), ความถี่สั่น, ความแหบ, ความก้อง, จำนวนครั้ง, ส่ายเสียง]
-const ROAR={'T-Rex':[62,.55,2.4,27,.5,.03,1,.02],Giganotosaurus:[50,.8,2.6,18,.35,.022,1,.01],Carcharodontosaurus:[74,.6,1.9,42,.8,.045,2,.02],Spinosaurus:[88,.45,2.2,12,.7,.06,1,.08],Allosaurus:[118,1.5,1.5,33,.45,.07,2,.04],Carnotaurus:[95,.9,.55,55,.3,.035,3,0],Majungasaurus:[70,1.1,.8,9,.25,.018,3,0],Ceratosaurus:[135,.7,1.1,48,.55,.09,2,.05],Yutyrannus:[105,1.8,2.1,7,.2,.05,1,.12],Dilophosaurus:[390,1.9,.45,70,.3,.2,3,.1],Baryonyx:[145,.5,1.6,22,1.1,.12,1,.03],Velociraptor:[520,1.6,.28,90,.45,.3,3,.06],Deinonychus:[430,.55,.6,65,.6,.25,2,.15],Utahraptor:[260,.6,.95,50,.65,.16,2,.08],Compsognathus:[1150,1.3,.09,40,.15,.45,6,0],Microraptor:[880,.6,.18,25,.2,.35,4,.2],Archaeopteryx:[700,1.1,.22,130,.8,.4,3,.04],Dimetrodon:[170,.9,1.3,60,1.4,.14,1,0],Sarcosuchus:[46,.95,2,14,.6,.012,1,0],Deinosuchus:[38,1.25,1.4,21,.9,.016,3,0]};
-const HCALL={Triceratops:[95,0.7,1.4,8,0.3,0.03,2,0.01],Torosaurus:[78,0.85,1.9,6,0.4,0.025,1,0.02],Styracosaurus:[135,0.6,0.6,14,0.5,0.05,3,0],Protoceratops:[420,0.8,0.2,20,0.4,0.15,4,0.03],Stegosaurus:[110,0.75,1.1,5,0.7,0.02,2,0.04],Kentrosaurus:[190,1.2,0.7,11,0.6,0.06,2,0.02],Ankylosaurus:[66,0.9,1.5,30,0.9,0.015,2,0],Nodosaurus:[88,1.3,0.8,24,1,0.022,2,0],Brachiosaurus:[120,1.6,3,3,0.1,0.04,1,0.06],Argentinosaurus:[52,1.3,3.4,2,0.2,0.015,1,0.03],Diplodocus:[160,0.6,2.2,4,0.15,0.07,1,0.1],Amargasaurus:[230,1.4,1.2,7,0.2,0.09,2,0.08],Pachycephalosaurus:[200,0.65,0.45,35,0.8,0.07,2,0],Parasaurolophus:[290,1.02,2.3,5,0.05,0.1,1,0.015],Corythosaurus:[215,1.35,1,4,0.05,0.08,3,0.01],Iguanodon:[150,1.25,0.9,13,0.4,0.055,2,0.05],Maiasaura:[260,0.75,0.8,8,0.1,0.11,3,0.04],Ouranosaurus:[175,0.55,1.3,10,0.5,0.065,1,0.03],Therizinosaurus:[340,0.45,1.5,44,0.8,0.14,1,0.12],Oviraptor:[760,1.4,0.14,50,0.6,0.3,5,0.05],Gallimimus:[560,1.8,0.3,12,0.2,0.25,3,0.02],Deinocheirus:[82,1.7,1.7,16,0.6,0.04,1,0.14],Troodon:[940,0.5,0.35,75,0.3,0.4,2,0.2]},HIT={Triceratops:[[0.05,0.3],55,0,0],Torosaurus:[[0.05],48,300,1],Styracosaurus:[[0.05,0.25],75,900,0],Protoceratops:[[0.02,0.1,0.18,0.45],160,0,0],Stegosaurus:[[0.2,0.7],70,1500,1],Kentrosaurus:[[0.15],100,2600,1],Ankylosaurus:[[0.3],38,700,1],Nodosaurus:[[0.05,0.5],45,420,0],Brachiosaurus:[[0.1,0.55],30,0,0],Argentinosaurus:[[0.1,0.8,1.5],26,0,0],Diplodocus:[[0.35],90,3200,1],Amargasaurus:[[0.1,0.3,0.5],110,1900,1],Pachycephalosaurus:[[0],65,1100,0],Parasaurolophus:[[0.6,0.8,1],60,0,0],Corythosaurus:[[0.3,0.34],50,0,0],Iguanodon:[[0.05,0.4],95,2100,0],Maiasaura:[[0.05,0.45,0.85],80,0,0],Ouranosaurus:[[0.1,0.6],85,0,1],Therizinosaurus:[[0.05,0.3,0.55],120,4200,1],Oviraptor:[[0,0.12,0.24,0.36,0.5],240,1700,0],Gallimimus:[[0,0.15,0.3],130,0,1],Deinocheirus:[[0.1,0.9],42,0,1],Troodon:[[0.1,0.3,0.42],180,3600,1]};
+// [baseHz, endRatio, len(s), modRate, rasp, formant, count, vib, mode]
+// mode: 0=boom(เทอโรพอดยักษ์/ซอโรพอด), 1=horn(แฮโดรซอร์หงอนกลวง), 2=bird(แรปเตอร์/ตัวเล็กคล้ายนก), 3=croc(จระเข้/สไปโน), 4=grunt(เซราทอป/เกราะ/สเตโก)
+const ROAR={
+ 'T-Rex':[48,.58,2.5,14,.28,.025,1,.02,0],
+ Giganotosaurus:[42,.72,2.8,11,.32,.02,1,.015,0],
+ Carcharodontosaurus:[56,.62,2.1,19,.45,.032,2,.02,0],
+ Spinosaurus:[72,.48,2.3,16,.55,.045,1,.05,3],
+ Allosaurus:[98,1.25,1.6,22,.4,.055,2,.03,0],
+ Carnotaurus:[78,.82,0.7,34,.35,.035,3,.02,0],
+ Majungasaurus:[64,1.05,0.9,13,.3,.022,3,.02,0],
+ Ceratosaurus:[112,.72,1.15,28,.48,.07,2,.04,0],
+ Yutyrannus:[88,1.45,2.0,9,.22,.05,1,.08,0],
+ Dilophosaurus:[420,1.65,0.38,52,.28,.22,3,.09,2],
+ Baryonyx:[118,.52,1.7,18,.75,.09,1,.04,3],
+ Velociraptor:[640,1.45,0.22,68,.35,.32,3,.08,2],
+ Deinonychus:[510,.62,0.45,54,.48,.26,2,.12,2],
+ Utahraptor:[310,.65,0.8,38,.55,.16,2,.07,2],
+ Compsognathus:[1350,1.25,0.08,45,.12,.45,6,.04,2],
+ Microraptor:[1050,.65,0.14,32,.18,.38,4,.16,2],
+ Archaeopteryx:[860,1.15,0.18,88,.4,.42,3,.06,2],
+ Dimetrodon:[135,.85,1.3,38,.95,.1,1,.02,3],
+ Sarcosuchus:[42,.9,2.2,12,.5,.014,1,.02,3],
+ Deinosuchus:[36,1.15,1.8,16,.65,.016,2,.02,3]
+};
+const HCALL={
+ Triceratops:[82,.72,1.3,9,.38,.03,2,.02,4],
+ Torosaurus:[68,.82,1.7,7,.42,.025,1,.02,4],
+ Styracosaurus:[112,.68,0.65,14,.48,.045,3,.01,4],
+ Protoceratops:[360,.82,0.22,22,.35,.16,4,.04,4],
+ Stegosaurus:[92,.78,1.1,6,.55,.025,2,.03,4],
+ Kentrosaurus:[155,1.15,0.75,11,.5,.055,2,.02,4],
+ Ankylosaurus:[58,.88,1.4,24,.75,.018,2,.01,4],
+ Nodosaurus:[74,1.18,0.85,20,.78,.024,2,.01,4],
+ Brachiosaurus:[88,1.35,3.2,3,.12,.035,1,.04,0],
+ Argentinosaurus:[44,1.2,3.6,2,.18,.015,1,.02,0],
+ Diplodocus:[118,.68,2.4,4,.15,.055,1,.06,0],
+ Amargasaurus:[175,1.28,1.3,6,.18,.08,2,.05,1],
+ Pachycephalosaurus:[165,.7,0.5,28,.68,.065,2,.01,4],
+ Parasaurolophus:[225,1.03,2.5,4,.04,.11,1,.015,1],
+ Corythosaurus:[185,1.22,1.15,4,.05,.09,3,.015,1],
+ Iguanodon:[135,1.18,0.95,12,.36,.05,2,.04,4],
+ Maiasaura:[215,.78,0.85,7,.08,.11,3,.03,1],
+ Ouranosaurus:[155,.6,1.35,9,.32,.07,1,.03,1],
+ Therizinosaurus:[280,.52,1.4,34,.68,.12,1,.09,2],
+ Oviraptor:[820,1.35,0.13,44,.42,.3,5,.06,2],
+ Gallimimus:[590,1.55,0.28,14,.18,.26,3,.03,2],
+ Deinocheirus:[76,1.45,1.8,14,.48,.04,1,.1,0],
+ Troodon:[980,.58,0.3,64,.25,.38,2,.16,2]
+};
+const HIT={Triceratops:[[0.05,0.3],55,0,0],Torosaurus:[[0.05],48,300,1],Styracosaurus:[[0.05,0.25],75,900,0],Protoceratops:[[0.02,0.1,0.18,0.45],160,0,0],Stegosaurus:[[0.2,0.7],70,1500,1],Kentrosaurus:[[0.15],100,2600,1],Ankylosaurus:[[0.3],38,700,1],Nodosaurus:[[0.05,0.5],45,420,0],Brachiosaurus:[[0.1,0.55],30,0,0],Argentinosaurus:[[0.1,0.8,1.5],26,0,0],Diplodocus:[[0.35],90,3200,1],Amargasaurus:[[0.1,0.3,0.5],110,1900,1],Pachycephalosaurus:[[0],65,1100,0],Parasaurolophus:[[0.6,0.8,1],60,0,0],Corythosaurus:[[0.3,0.34],50,0,0],Iguanodon:[[0.05,0.4],95,2100,0],Maiasaura:[[0.05,0.45,0.85],80,0,0],Ouranosaurus:[[0.1,0.6],85,0,1],Therizinosaurus:[[0.05,0.3,0.55],120,4200,1],Oviraptor:[[0,0.12,0.24,0.36,0.5],240,1700,0],Gallimimus:[[0,0.15,0.3],130,0,1],Deinocheirus:[[0.1,0.9],42,0,1],Troodon:[[0.1,0.3,0.42],180,3600,1]};
 Object.assign(ROAR,HCALL);const rbuf={};
 function hitBuffer(name){const[times,low,ring,wh]=HIT[name],R_=ac.sampleRate,buf=ac.createBuffer(1,R_*2,R_),o=buf.getChannelData(0);let lp=0;
  for(let i=0;i<o.length;i++){const t=i/R_,w=Math.random()*2-1;lp+=(w-lp)*.12;let v=0;for(const s of times){const u=t-s;
   if(wh&&u<0&&u>-.18)v+=(w-lp)*.25*(1+u/.18);if(u>=0&&u<.5)v+=Math.sin(6.283*(low*u-low*.6*u*u))*Math.exp(-u*11)*1.2+lp*Math.exp(-u*28)*2+(ring?Math.sin(6.283*ring*u)*Math.exp(-u*18)*.4:0)}
   o[i]=Math.tanh(v)*.9}return buf}
 
-function roarBuffer(name){const[f,end,len,rate,rasp,form,count,vib]=ROAR[name],R_=ac.sampleRate,one=len*R_|0,gap=len*R_*.3|0,n=(one+gap)*count,buf=ac.createBuffer(1,n,R_),o=buf.getChannelData(0);
- let ph=0,lp=0,low=0,band=0;const F=Math.min(.6,form*2.5);
- for(let c=0;c<count;c++)for(let i=0;i<one;i++){const x=i/one,t=i/R_,w=Math.random()*2-1;lp+=(w-lp)*.04;
-  ph+=f*(1+(end-1)*x)*(1+vib*Math.sin(t*38)+lp*.25)*(1+c*.05)/R_;const src=(ph%1)*2-1+Math.sin(ph*3.14)*.5+w*rasp*.6+lp*rasp*3;
-  low+=F*band;band+=F*(src-low-.35*band);
-  const env=Math.min(1,x/.12)*Math.min(1,(1-x)/.3),am=.65+.35*Math.sin(t*6.283*rate+lp*8);
-  o[c*(one+gap)+i]=Math.tanh((band*1.1+low*.7+src*.25)*1.6)*env*am*.8}
- return buf}
-function carnRoar(name,vol,pan){if(!audio()||!(vol>=.02))return;pan=pan||0;const src=ac.createBufferSource(),g=ac.createGain();src.buffer=rbuf[name]||(rbuf[name]=roarBuffer(name));g.gain.value=vol;src.connect(g);
- let out=g;if(ac.createStereoPanner){out=ac.createStereoPanner();out.pan.value=Math.max(-1,Math.min(1,pan));g.connect(out)}out.connect(bus);src.start()}
+function roarBuffer(name){
+ const p=ROAR[name],[f,end,len,rate,rasp,form,count,vib,mode=0]=p,
+ R_=ac.sampleRate,one=len*R_|0,gap=Math.round(len*R_*(mode==2?.22:.32)),n=(one+gap)*count,
+ buf=ac.createBuffer(1,n,R_),o=buf.getChannelData(0);
+ let ph=0,ph2=0,lp=0,lp2=0,low=0,band=0;
+ const F=Math.min(.62,form*2.4);
+ for(let c=0;c<count;c++)for(let i=0;i<one;i++){
+  const x=i/one,t=i/R_,w=Math.random()*2-1;
+  lp+=(w-lp)*.035; lp2+=(w-lp2)*.18;
+  const fNow=f*(1+(end-1)*Math.pow(x,mode==1?.6:1))*(1+vib*Math.sin(t*36)+lp*.18)*(1+c*(mode==2?.09:.04));
+  ph+=fNow/R_; ph2+=fNow*(mode==1?1.5:.5)/R_;
+  const env=Math.min(1,x/(mode==2?.04:.14))*Math.min(1,(1-x)/(mode==2?.2:.32));
+  const am=mode==0?(.6+.4*Math.sin(t*6.283*rate+lp*6)):mode==3?(.5+.5*Math.sin(t*6.283*rate)):(.75+.25*Math.sin(t*6.283*rate));
+  let src=0;
+  if(mode==0){
+   // Closed-mouth chest boom / infrasound rumble
+   src=Math.sin(ph*6.283)*.85+Math.sin(ph2*6.283)*.65+((ph%1)*2-1)*.22+lp*rasp*3.2;
+  }else if(mode==1){
+   // Hollow-crest brassy horn resonance (Parasaurolophus / Corythosaurus)
+   src=Math.sin(ph*6.283)*.7+Math.sin(ph*12.566)*.45+Math.sin(ph2*6.283)*.35+lp*rasp*1.2;
+  }else if(mode==2){
+   // Avian chirp / trill / hiss (Raptors / small theropods)
+   src=Math.sin(ph*6.283)*.65+((ph%1)*2-1)*.45+lp2*rasp*1.8;
+  }else if(mode==3){
+   // Guttural crocodilian bellow / water rumble
+   src=Math.sin(ph2*6.283)*.75+((ph%1)*2-1)*.38+lp*rasp*3.8;
+  }else{
+   // Deep snort / grunt / bellow
+   src=((ph%1)*2-1)*.5+Math.sin(ph*6.283)*.45+lp2*rasp*2.4;
+  }
+  low+=F*band; band+=F*(src-low-.32*band);
+  const mix=mode==1?(band*.95+src*.6):mode==2?(band*1.1+src*.4):(band*.9+low*.85+src*.28);
+  o[c*(one+gap)+i]=Math.tanh(mix*1.55)*env*am*.85;
+ }
+ return buf
+}
+let previewRoar=null;
+function stopPreviewRoar(){if(previewRoar){try{previewRoar.stop();previewRoar.disconnect()}catch(e){}previewRoar=null}}
+function carnRoar(name,vol,pan,isPreview){
+ if(!audio()||!(vol>=.02))return;
+ if(isPreview)stopPreviewRoar();
+ pan=pan||0;
+ const src=ac.createBufferSource(),g=ac.createGain();
+ src.buffer=rbuf[name]||(rbuf[name]=roarBuffer(name));
+ g.gain.value=vol;src.connect(g);
+ let out=g;if(ac.createStereoPanner){out=ac.createStereoPanner();out.pan.value=Math.max(-1,Math.min(1,pan));g.connect(out)}
+ out.connect(bus);
+ if(isPreview){previewRoar=src;src.onended=()=>{if(previewRoar===src)previewRoar=null}}
+ src.start()
+}
 function roar(d,q,dx,dz){if(ROAR[d.K.name]){const[v_,p_]=hear3(d,q,dx,dz,110);d.open=1.2;return carnRoar(d.K.name,v_,p_)}
 const v=+d.k,f=330/(d.K.s+.55)*(1+(v*5%11-5)*.06),st=d.K.eat?STYLE[d.K.name]||'surge':'herb',[vol,pan]=hear3(d,q,dx,dz,110);d.open=1.2;
  const say_=(ms,a,b,len,type,hiss)=>setTimeout(()=>{if(run)sfx(vol,pan,(n,o)=>{o(a,b,.9,len,type);o(a*1.03+v%7,b*.96,.5,len,'sawtooth');n('bandpass',a*(hiss||4),.45,len*.8)})},ms);
@@ -1525,7 +1613,7 @@ function dinoPage(k,b){showDino(k);const K=KINDS[k],i=Object.keys(KINDS).indexOf
  const pack=/raptor|Tricera|Gallimimus|Compso|Parasaur|Coelo|Deinony/i.test(K.name)?'อยู่เป็นฝูง ตัวหนึ่งโจมตี ตัวใกล้ ๆ จะเข้าร่วม':/Rex|Tyranno/i.test(K.name)?'ล่าเดี่ยว และล่าสเตโกซอรัสเมื่ออยู่ใกล้':'มักอยู่ในถิ่นของตัวเอง';
  $('dinfo').insertAdjacentHTML('beforeend','<br>🗺️ บนเกาะ: '+label(i)+'<br>🐾 นิสัย: '+pack+'<br>💀 ฉากตาย: '+DEATH[deathType(K,killStyle(K.name),moveOf({K}))]);
  for(const o of $('species').children)o.classList.toggle('sel',o==b)}
-for(const b of $('species').children){const k=+b.dataset.k;b.onclick=()=>{dinoPage(k,b);if(ROAR[KINDS[k].name])carnRoar(KINDS[k].name,.2,0)}}
+for(const b of $('species').children){const k=+b.dataset.k;b.onclick=()=>{dinoPage(k,b);if(ROAR[KINDS[k].name])carnRoar(KINDS[k].name,.35,0,true)}}
 const first=$('species').firstElementChild;if(first)dinoPage(+first.dataset.k,first);
 
 // ===== ไอคอนปุ่ม + ตั้งค่าตำแหน่ง/ขนาดปุ่ม =====
