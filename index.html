@@ -58018,6 +58018,8 @@ body.edit .sel-x{outline:3px solid #fff!important;outline-offset:3px}
 // ปุ่มที่เหลือ: ภารกิจ ชุบเพื่อน จอยสติ๊กเดิน แถบกระเป๋า/อาวุธ ย้าย+ขยายได้เหมือนปุ่มอื่น
 {const EX={qb:'ภารกิจ',reviveBtn:'ชุบเพื่อน',joy:'จอยสติ๊กเดิน',bagbar:'แถบกระเป๋าและอาวุธ'};
  const oriX=()=>innerWidth>innerHeight?'dino-btnx-l':'dino-btnx-p';
+  try{if(!localStorage.getItem('dino-joy-v2')){for(const k of['dino-btnx-l','dino-btnx-p']){const o=JSON.parse(localStorage.getItem(k))||{};if(o.joy){o.joy.x=0;o.joy.y=0;localStorage.setItem(k,JSON.stringify(o))}}localStorage.setItem('dino-joy-v2','1')}}catch(e){}
+
  let layX={};try{layX=JSON.parse(localStorage.getItem(oriX()))||{}}catch(e){}
  const getX=id=>layX[id]||(layX[id]={x:0,y:0,s:1});
  const pcX=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -58051,11 +58053,11 @@ body.edit .sel-x{outline:3px solid #fff!important;outline-offset:3px}
 <style>
 /* จอยเดิน: ต่ำลงอีกนิด หัวจอยไม่โดนท่าทางเลื่อนจอยกเลิก */
 @media (pointer:coarse){
- #joy{bottom:calc(34px + env(safe-area-inset-bottom,0px))!important;touch-action:none!important}
+ #joy{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;touch-action:none!important}
  #joy i{pointer-events:none!important;touch-action:none!important}
 }
 @media (pointer:coarse) and (orientation:portrait){
- #joy{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+ #joy{bottom:calc(94px + env(safe-area-inset-bottom,0px))!important}
 }
 /* แนวนอนจัดใหม่: ขวา = ยิง กระโดด ส่องกล้อง บรรจุ ย่อง สลับ / ซ้าย = จอย + ยา + สกิล */
 @media (orientation:landscape) and (pointer:coarse), (orientation:landscape) and (max-height:500px){
