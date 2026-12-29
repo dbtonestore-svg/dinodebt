@@ -55654,7 +55654,7 @@ function trace(){cam.updateMatrixWorld();ray.setFromCamera({x:(R()-.5)*2*W.spr/c
  effect(d,W);d.hp-=dmc;
  if(d.hp<=0){d.state='dead';haul(d);if(best)P.vk++;if(hit.distance>60)P.far=1;if(d.K.name==P.tgt&&P.time<=180)P.tgtOk=1;d.g.rotation.z=1.45;d.g.position.y+=.8*d.K.s;(P.kl=P.kl||[]).push(d.K.name),P.kills++;if(botMode&&!NET)TK++;P.score+=d.K.pts+Math.round(hit.distance)*(best?3:1);say('ล้ม'+d.K.name+' ระยะ '+Math.round(hit.distance)+' ม.')}
  else{d.state=d.K.eat||hit.distance<zone(d)*1.5?'chase':'flee';d.t=8;say(best?'เข้าจุดตาย: '+part:'โดนลำตัว',1)}}
-function fire(){if(run&&!paused&&P&&!P.kc&&W.knife)return stab();if(P&&P.kc||!run||paused||P.cd>0||P.rl||bT>0||P.down>0)return;if(!P.ammo){if(P.res)reload();else{P.cd=1;say('กระสุนหมด รีบหากล่องกระสุน',1.5)}return}
+function fire(){if(run&&!paused&&P&&!P.kc&&W.knife)return stab();if(P&&(P.kc||P.dying)||!run||paused||P.cd>0||P.rl||bT>0||P.down>0)return;if(!P.ammo){if(P.res)reload();else{P.cd=1;say('กระสุนหมด รีบหากล่องกระสุน',1.5)}return}
  P.ammo--;P.cd=W.cd;P.kick=(W.auto?.4:W.two?2.2:1)*(W.rec||1);boom();shot();
  scene.updateMatrixWorld();for(let i=0;i<W.pel;i++)trace();
  {const dir=new T.Vector3();cam.getWorldDirection(dir);const fm={t:'fire',id:NET?(NET.host?'host':sock.id):'me',...muzzle(dir),sc:scoped,nf:!!W.bow};spawnTracer(fm);if(NET){if(NET.host)toAll(fm);else NET.up.send(fm)}}
@@ -55983,7 +55983,7 @@ function killcam(dt){const K=P.kc,d=K.d,m=d.m,g=d.g,s=d.K.s,side=+d.k%2?1:-1,PI=
   const look=Math.max(-.3,Math.min(1.1,Math.atan2(K.top*(.75-.55*low)+hop-eye,Math.max(1.5,dist-K.front*.6)))),j=()=>(Math.random()-.5)*boom_;
   cam.position.set(P.x+cx*Math.cos(K.ang)+j()*.3,P.fy+eye+j()*.3,P.z-cx*Math.sin(K.ang));cam.rotation.set(look+pitchAdd+j()*.1,K.ang+PI+yaw,roll+j()*.15);
   $('hurt').style.opacity=Math.min(.9,.2+boom_*.6+end_*.3);ren.domElement.style.filter=`brightness(${1-.75*w(3.6,4.9)}) saturate(${1-.6*fall})`;
-  if(t>5){end('คุณถูกล่าซะเอง');if(!run)$('info').textContent+=' · 💀 '+d.K.name+' '+DEATH[ty]}}
+  if(t>5){if(NET){const[p,r,c]=K.back;g.position.copy(p);g.rotation.copy(r);g.scale.copy(c);P.kc=null;ren.domElement.style.filter='';$('hurt').style.opacity=0;say('คุณถูกล่าซะเอง รอดูทีมต่อ',5);return}end('คุณถูกล่าซะเอง');if(!run)$('info').textContent+=' · 💀 '+d.K.name+' '+DEATH[ty]}}
 // ===== กล้องกลางคืนและอินฟราเรด =====
 // [ขอบฟ้า, ท้องฟ้า (ป่า), ขอบฟ้า, ท้องฟ้า (ภูเขาไฟ), แสงรอบ, ความเข้ม, แสงหลัก, ความเข้ม, สีดวงอาทิตย์/จันทร์]
 function todData(){return[[0xbfe3e8,0x4094db,0xb8684a,0x2a1a2a,0xcfe0ff,.75,0xffd29a,1.05,0xfff6c8],[0xf0925a,0x3b3a7a,0x9a3f30,0x1c0d1e,0xffb98a,.55,0xff7a35,.85,0xff8a3a],[0x0b1426,0x02040d,0x1c0b12,0x07030a,0x5a75b0,.6,0x9db4ff,.45,0xf2f0d8],[0xf6d9c4,0x7fa8d8,0xa86a55,0x2a1a2a,0xffe0c8,.65,0xffc9a0,.8,0xfff0d0]][tod]}
@@ -56161,7 +56161,7 @@ function step(dt){ambience(dt);vision();if(P.kc)return killcam(dt);
  const bar_=(i,v,m,c)=>`<div>${i} <span style="display:inline-block;width:90px;height:8px;background:#0008;border-radius:4px;vertical-align:middle"><span style="display:block;height:8px;border-radius:4px;width:${Math.max(0,v/m*100)}%;background:${c}"></span></span> ${Math.ceil(Math.max(0,v))}</div>`;
   $('stat').innerHTML=bar_('❤️',P.hp,P.mhp,'#e2452c')+bar_('🍗',P.food,100,'#e8a62a')+bar_('💧',P.water,100,'#4fd8ff')+`👂 ${Math.round(hear)} ม.<br>🔫 ${W.name}<br>📦 ${P.ammo} / ${P.res}<br>🦴 ${P.score}<br>🎖️ ${CLS[cls][0]}`;
  drawRadar();
- if(botMode&&!NET){$('stat').innerHTML+=BOTS.map(b=>'<br>'+b.name+' '+(b.down?'ล้ม':Math.ceil(b.hp)+' → '+(b.info||''))).join('');}
+ if(botMode&&!(NET&&!NET.host)){$('stat').innerHTML+=BOTS.map(b=>'<br>'+b.name+' '+(b.down?'ล้ม':Math.ceil(b.hp)+' → '+(b.info||''))).join('');}
  if(run&&P.hp<=0&&!P.win&&!NET){const d=P.killer;if(d&&d.state!='dead'&&P.time-P.kt<.2){setScope(false);gun.visible=false;P.shake=0;ir=0;$('ir').style.background='';vision();P.kc={d,t:0,st:killStyle(d.K.name),ang:Math.atan2(d.g.position.x-P.x,d.g.position.z-P.z)};roar(d,3,0,0)}else end('คุณถูกล่าซะเอง')}}
 const tab=t=>{for(const b of document.querySelectorAll('nav button')){const on=b.dataset.t==t;b.setAttribute('aria-selected',on);$(b.dataset.t).hidden=!on}const nv=document.querySelector('nav'),mn=$('menu');mn.scrollTop=Math.min(mn.scrollTop,nv.offsetTop);$('dinfo').style.top=nv.offsetHeight+'px'};
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>tab(b.dataset.t);tab('t0');
@@ -56224,7 +56224,7 @@ function alphaEyes(d){const h=d.m.head;if(!h)return;let at=(d.m.eyes||[]).filter
   const sp=new T.Sprite(gm);sp.position.set(.05,0,sd*.18);sp.scale.set(1.5,1.1,1);g.add(sp);d.glow.push(sp)}}
 // ===== ท่าพิเศษ Alpha: พุ่งชน / กระโจนทุบ / คลื่นคำราม =====
 var BF=[];
-function bossTargets(){const l=[{o:P,me:1}];if(NET){for(const c of NET.peers)if(c.pos&&c.pos.alive)l.push({o:c.pos,c})}else for(const b of BOTS)if(!b.down)l.push({o:b,b});return l}
+function bossTargets(){const l=[{o:P,me:1}];if(NET){for(const c of NET.peers)if(c.pos&&c.pos.alive)l.push({o:c.pos,c})}for(const b of BOTS)if(!b.down)l.push({o:b,b});return l}
 function bossHurt(d,t,mul,jumped){const dmg=d.K.dmg*mul*(d.slow>0?.5:1);
  if(t.c)t.c.send({t:'hurt',i:dinos.indexOf(d),dmg,j:jumped});
  else if(t.b){if(!(jumped&&Math.random()<.5))t.b.send({dmg})}
@@ -56430,14 +56430,14 @@ function hostTick(dt){const n=NET.peers.length+1,mul=1+.3*(n-1),who=[P,...NET.pe
  if(alive<Math.min(16,goal()-TK+4)){const p=any();spawnNear(pickKind({test:n=>bio(n)==eco(p.x,p.z)}),p.x,p.z,Math.random()*6.28,90)}
  if(0){const p=any();BOSS=spawnNear(pickKind(/Tyranno|Rex|Giganoto|Spino|Allo|Carcharo/),p.x,p.z,Math.random()*6.28,80);makeBoss(BOSS);BOSS.hp=BOSS.K.hp*1.8;setFx(Math.random()<.5?1:2);say('Alpha Boss ปรากฏตัว!',5);toAll({t:'say',s:'Alpha Boss ปรากฏตัว!'})}
  for(const d of dinos)if(d.state!='dead'&&(d.mul||1)!=mul){d.hp*=mul/(d.mul||1);d.mul=mul}
- if(NET.peers.length>0&&P.hp<=0&&NET.peers.every(c=>c.pos&&!c.pos.alive)){toAll({t:'wipe'});setTimeout(()=>end('แพ้! ทั้งทีมล้มหมดแล้ว'),50)}}
+ if((NET.peers.length>0||BOTS.length)&&!P.kc&&P.hp<=0&&NET.peers.every(c=>c.pos&&!c.pos.alive)&&!(BOTS.some(b=>!b.down)&&(P.down>0||NET.peers.some(c=>c.pos.dn)))){toAll({t:'wipe'});setTimeout(()=>end('แพ้! ทั้งทีมล้มหมดแล้ว'),50)}}
 function teamKill(d){TK++;if(d==BOSS){setFx(0);P.win=8;say('ล้ม Alpha สำเร็จ รอยานรับกลับ',8);toAll({t:'win'})}}
 function downTick(dt){if(!NET||P.kc||P.dying)return;
- if(!P.down){if(P.hp>0||P.win)return;P.down=25;P.rev=0;setScope(false);bOn=false}
- P.hp=0;gun.visible=false;const help=Object.values(NET.av).some(g=>g.visible&&!g.down&&Math.hypot(g.position.x-P.x,g.position.z-P.z)<3);P.rev=help?P.rev+dt:0;
- if(P.rev>=3){P.down=0;P.hp=Math.round(P.mhp*.3);P.food=Math.max(P.food,25);P.water=Math.max(P.water,25);gun.visible=true;say('เพื่อนชุบคุณแล้ว',3);return}
- if(P.down>0){$('msg').textContent=help?'กำลังถูกชุบ '+Math.ceil(3-P.rev):'ล้มอยู่ คลานรอเพื่อน';P.msg=1;return}
- P.down=0;P.dying=1;P.hp=0;gun.visible=false;$('msg').textContent='คุณล้มลงแล้ว รอเพื่อนช่วยหรือจบตา';P.msg=1}
+ if(!P.down){if(P.hp>0||P.win)return;P.down=15;P.rev=0;setScope(false);bOn=false;const k=P.killer;P.dk=k&&k.state!='dead'&&P.time-P.kt<.5?k:null}
+ P.hp=0;gun.visible=false;const help=Object.values(NET.av).some(g=>g.visible&&!g.down&&Math.hypot(g.position.x-P.x,g.position.z-P.z)<3)||BOTS.some(b=>!b.down&&Math.hypot(b.x-P.x,b.z-P.z)<3);P.rev=help?P.rev+dt:0;if(!help)P.down=Math.max(0,P.down-dt);
+ if(P.rev>=5){P.down=0;P.hp=Math.round(P.mhp*.3);P.food=Math.max(P.food,25);P.water=Math.max(P.water,25);gun.visible=true;say('เพื่อนชุบคุณแล้ว',3);return}
+ if(P.down>0){$('msg').textContent=help?'กำลังจะถูกชุบใน '+Math.ceil(5-P.rev)+' วินาที':'ล้มอยู่ คลานรอเพื่อน '+Math.ceil(P.down)+' วิ';P.msg=1;return}
+ P.down=0;P.dying=1;P.hp=0;gun.visible=false;const d=P.dk;if(d&&d.state!='dead'&&dinos.includes(d)){const g=d.g;P.shake=0;ir=0;$('ir').style.background='';vision();$('msg').textContent='';P.kc={d,t:0,st:killStyle(d.K.name),ang:Math.atan2(g.position.x-P.x,g.position.z-P.z),back:[g.position.clone(),g.rotation.clone(),g.scale.clone()]};roar(d,3,0,0)}else{$('msg').textContent='หมดเวลาช่วย คุณตายแล้ว';P.msg=3}}
 // กล้องส่องทางไกลพร้อมมือ
 const bino=new T.Group();{const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.6}),dark=mat(0x23271f),skin=mat(0xc8956d),sleeve=mat(0x4a5232);
  const add=(geo,m,x,y,z,rx=0,rz=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);bino.add(o)};
@@ -56466,7 +56466,7 @@ function renderLobby(){const el=$('lby');if(!el)return;const tb=[...$('times').c
  el.innerHTML=lobbyState.map((p,idx)=>`<span style="display:inline-block;margin:2px 4px;padding:2px 6px;border-radius:6px;background:${p.ready?'#3f8a3566':'#0006'};border:1px solid ${p.ready?'#9fd65a':'#fff4'}">${p.id=='host'?'หัวห้อง':'ผู้เล่น '+(idx+1)}: ${p.cls>=0?CLS[p.cls][0]:'ยังไม่เลือก'} ${p.ready?'✅':'⏳'}</span>`).join('')}
 function seeded(fn){const o=Math.random;let a=seed;Math.random=()=>(a=a*16807%2147483647)/2147483647;try{fn()}finally{Math.random=o}}
 const init=()=>({t:'go',items:items.map(i=>i.t>0?i.t:0),seed,map:mapId,tod,list:dinos.map(d=>d.k),sx:P.x,sz:P.z});
-$('go').onclick=()=>{if(NET&&!NET.host){myReady=!myReady;syncLobby();return}if(NET&&NET.peers.length>0&&(!myReady||NET.peers.some(c=>!c.ready)))return ns('กรุณากด "พร้อมล่า" ให้ครบทุกคนก่อนเริ่ม');if(NET){seed=1+Math.floor(Math.random()*1e9);homeSeed=seed;HOMES=null;seeded(()=>buildWorld(mapId))}else{homeSeed=1+Math.floor(Math.random()*1e9);HOMES=null}soloGo();rndSpawn();if(NET){seeded(supplies);resetTeam();sendT=0}if(NET)NET.peers.forEach(c=>c.send(init()))};
+$('go').onclick=()=>{if(NET&&!NET.host){myReady=!myReady;syncLobby();return}if(NET&&NET.peers.length>0&&(!myReady||NET.peers.some(c=>!c.ready)))return ns('กรุณากด "พร้อมล่า" ให้ครบทุกคนก่อนเริ่ม');if(NET){seed=1+Math.floor(Math.random()*1e9);homeSeed=seed;HOMES=null;seeded(()=>buildWorld(mapId))}else{homeSeed=1+Math.floor(Math.random()*1e9);HOMES=null}soloGo();rndSpawn();if(NET){seeded(supplies);resetTeam();sendT=0}botTeam();if(NET)NET.peers.forEach(c=>c.send(init()))};
 let tracers=[];
 function spawnTracer(m){const sx=m.x,sy=m.y,sz=m.z,d=new T.Vector3(m.dx||0,m.dy||0,m.dz||-1).normalize(),a=new T.Vector3(sx,sy,sz),b=a.clone().addScaledVector(d,70),geo=new T.CylinderGeometry(.012,.024,2.8,5),mat_=new T.MeshBasicMaterial({color:0xcbbba0,transparent:true,opacity:.48,depthWrite:false}),bolt=new T.Mesh(geo,mat_);bolt.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);bolt.position.copy(a).addScaledVector(d,1.4);bolt.frustumCulled=false;scene.add(bolt);tracers.push({ln:bolt,t:.14});const puff=new T.Mesh(new T.DodecahedronGeometry(.09,0),new T.MeshBasicMaterial({color:0xb8a98a,transparent:true,opacity:.38,depthWrite:false}));puff.position.copy(a).addScaledVector(d,.4);scene.add(puff);tracers.push({ln:puff,t:.09});const ln=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color:0x9c8f73,transparent:true,opacity:.22}));ln.frustumCulled=false;scene.add(ln);tracers.push({ln,t:.09})}
 function avatar(col=0xd9622b){const g=new T.Group(),body=new T.Group(),p=(o,w,h,d,c,x,y,z)=>box(o,flat(c),w,h,d,x,y,z),SUIT=0x252f3d,PLATE=0x55657a,GL=0x14171b,glow=new T.MeshBasicMaterial({color:0x4fd8ff});
@@ -56484,7 +56484,7 @@ function walk(g,moved){g.ph=(g.ph||0)+moved*2.6;const a=moved>.002?.6:0;g.legs.f
 function netAim(o,p,x,z){const now=performance.now(),far=o&&Math.hypot(x-o.x,z-o.z)>25;return{fx:far?x:p.x,fz:far?z:p.z,x,z,t:now,dur:Math.min(300,Math.max(100,o?now-o.t:100))}}
 function netAt(o){const u=Math.min(1,(performance.now()-o.t)/o.dur);return[o.fx+(o.x-o.fx)*u,o.fz+(o.z-o.fz)*u]}
 const turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
-function moveAv(map,id,p){let g=map[id];if(g&&NET&&map===NET.av&&g.visible&&!p.alive&&!p.dn)dropCorpse('ผู้เล่น',g.position.x,g.position.z);if(!g){g=map[id]=avatar();g.position.set(p.x,H(p.x,p.z),p.z);g.rotation.y=p.yaw}g.s=netAim(g.s,g.position,p.x,p.z);g.yaw=p.yaw;g.pitch=p.pitch||0;g.duck=!!p.dk;g.jyT=p.jy||0;g.visible=!!p.alive||!!p.dn;g.down=!!p.dn;g.rotation.order='YXZ';g.rotation.x=p.dn?-1.45:0;g.med=p.c==2&&!p.dn;setAvGun(g,p.g);g.rlp=p.rl||0}
+function moveAv(map,id,p){let g=map[id];if(g&&NET&&map===NET.av&&g.visible&&!p.alive&&!p.dn)dropCorpse('ผู้เล่น',g.position.x,g.position.z);if(!g){g=map[id]=avatar(p.col);g.position.set(p.x,H(p.x,p.z),p.z);g.rotation.y=p.yaw}g.s=netAim(g.s,g.position,p.x,p.z);g.yaw=p.yaw;g.pitch=p.pitch||0;g.duck=!!p.dk;g.jyT=p.jy||0;g.visible=!!p.alive||!!p.dn;g.down=!!p.dn;g.rotation.order='YXZ';g.rotation.x=p.dn?-1.45:0;g.med=p.c==2&&!p.dn;setAvGun(g,p.g);g.rlp=p.rl||0}
 function avTick(dt){for(const g of Object.values(NET.av)){if(!g.s)continue;const[x,z]=netAt(g.s);{const mm=Math.hypot(x-g.position.x,z-g.position.z);g.moving=mm>.002?1:0;walk(g,mm)}g.jy=(g.jy||0)+((g.jyT||0)-(g.jy||0))*Math.min(1,dt*14);g.dk=(g.dk||0)+((g.duck?1:0)-(g.dk||0))*Math.min(1,dt*10);if(g.body){g.body.position.y=-.38*g.dk;g.body.rotation.x=.22*g.dk}if(g.gunG){g.gunG.rotation.x=g.pitch||0;if(g.recoil>0){g.recoil=Math.max(0,g.recoil-dt*6);g.gunG.position.z=-.2+g.recoil*.18}else g.gunG.position.z=-.2;gunPose(g,g.rlp)}g.legs.forEach(l=>l.scale.y=1-.32*g.dk);g.position.set(x,H(x,z)+g.jy,z);g.rotation.y=turn(g.rotation.y,g.yaw,Math.min(1,dt*12))}}
 function kill(d){d.state='dead';d.act=null;haul(d);d.g.rotation.z=1.45;d.g.position.y+=.8*d.K.s}
 let sock=null;
@@ -56498,7 +56498,7 @@ function host(){if(!netConnect())return;sock.emit('create',r=>{const code=r.code
   sock.on('peer-leave',({id})=>{NET.peers=NET.peers.filter(x=>x.peer!=id);if(NET.av[id]){scene.remove(NET.av[id]);delete NET.av[id]}count();syncLobby()});
   sock.on('msg',({from,m})=>{const c=NET.peers.find(x=>x.peer==from);if(!c)return;if(m.t=='ready'){c.cls=m.cls;c.ready=!!m.ready;syncLobby();return}if(!run)return;if(m.t=='pos'){c.pos=m;moveAv(NET.av,from,m)}else if(m.t=='shot'){NL=Math.min(100,NL+m.loud);NET.last={x:m.x,z:m.z};attract(m.x,m.z,c.pos&&c.pos.c==3)}
     else if(m.t=='fire'){spawnTracer(m);if(NET.av[from])NET.av[from].recoil=1;NET.peers.forEach(o=>{if(o!=c)o.send(m)})}
-    else if(m.t=='hit')hostHit(from,m,c);else if(m.t=='flyhit')flyHit(m.i,m.dm);else if(m.t=='item'){gone(m.n);toAll(m)}else if(m.t=='revive'){const c=(NET.peers||[]).find(x=>x.peer==m.id);if(c)try{c.send({t:'revived'})}catch(e){}}else if(m.t=='udrop'){spawnRemoteDrop(m);toAll(m)}else if(m.t=='utake'){removeRemoteDrop(m.id);toAll(m)}else if(m.t=='tag'&&dinos[m.i])dinos[m.i].tagT=Math.max(dinos[m.i].tagT||0,m.s)})})}
+    else if(m.t=='hit')hostHit(from,m,c);else if(m.t=='flyhit')flyHit(m.i,m.dm);else if(m.t=='item'){gone(m.n);toAll(m)}else if(m.t=='revive'&&String(m.id).startsWith('bot')){const b=BOTS[+m.id.slice(3)];if(b&&b.down){b.down=0;b.hp=60}}else if(m.t=='revive'){const c=(NET.peers||[]).find(x=>x.peer==m.id);if(c)try{c.send({t:'revived'})}catch(e){}}else if(m.t=='udrop'){spawnRemoteDrop(m);toAll(m)}else if(m.t=='utake'){removeRemoteDrop(m.id);toAll(m)}else if(m.t=='tag'&&dinos[m.i])dinos[m.i].tagT=Math.max(dinos[m.i].tagT||0,m.s)})})}
 function gone(n,t=90){const i=items[n];if(i){i.t=t;i.g.visible=false}}
 function effect(d,w){if(w.tag)d.tagT=w.tag;if(w.tranq)d.slow=w.tranq}
 function hostHit(id,m,c){const d=dinos[m.i];if(!d||d.state=='dead')return;effect(d,GUNS[m.g]);d.by=d.by||{};d.by[id]=(d.by[id]||0)+Math.min(d.hp,m.dm);d.hp-=m.dm;
@@ -56508,11 +56508,11 @@ function hostHit(id,m,c){const d=dinos[m.i];if(!d||d.state=='dead')return;effect
  if(id=='host'){if(m.best)P.vk++;if(m.dist>60)P.far=1}}
 function reward(r){if(r.k)(P.kl=P.kl||[]).push(r.name),P.kills++;P.score+=r.pts;say((r.k?'ล้ม':'ช่วยล่า')+r.name+' +'+r.pts)}
 function join(){const code=$('rc').value.trim();if(!/^\d{4}$/.test(code))return ns('ใส่รหัสเป็นตัวเลข 4 หลัก');if(!netConnect())return;
-  sock.on('msg',({m})=>{if(!NET)return;if(m.t=='lobby'){lobbyState=m.players||[];if(typeof m.tod==='number'){tod=m.tod;applyTime()}renderLobby();return}if(m.t=='wipe'){end('แพ้! ทั้งทีมล้มหมดแล้ว');return}if(m.t=='go'){tod=m.tod;seed=m.seed;homeSeed=seed;HOMES=null;seeded(()=>buildWorld(m.map));soloGo();dinos.forEach(d=>scene.remove(d.g));dinos=[];m.list.forEach(spawn);seeded(supplies);m.items.forEach((t,n)=>t&&gone(n,t));if(m.sx!==undefined){const a=Math.random()*6.28,r=4+Math.random()*4;P.x=m.sx+Math.cos(a)*r;P.z=m.sz+Math.sin(a)*r;push(P,.6);P.fy=undefined}else rndSpawn();sendT=0}
+  sock.on('msg',({m})=>{if(!NET)return;if(m.t=='lobby'){lobbyState=m.players||[];if(typeof m.tod==='number'){tod=m.tod;applyTime()}renderLobby();return}if(m.t=='wipe'){end('แพ้! ทั้งทีมล้มหมดแล้ว');return}if(m.t=='go'){tod=m.tod;seed=m.seed;homeSeed=seed;HOMES=null;seeded(()=>buildWorld(m.map));soloGo();dinos.forEach(d=>scene.remove(d.g));dinos=[];m.list.forEach(spawn);seeded(supplies);m.items.forEach((t,n)=>t&&gone(n,t));if(m.sx!==undefined){const a=Math.random()*6.28,r=4+Math.random()*4;P.x=m.sx+Math.cos(a)*r;P.z=m.sz+Math.sin(a)*r;push(P,.6);P.fy=undefined}else rndSpawn();sendT=0;botTeam()}
    else if(!run)return;else if(m.t=='snap'){if(m.ms)window.misIn(m.ms);TK=m.tk;NET.goal=m.goal;NL=m.nl;setFx(m.fx);m.d.forEach((n,i)=>{let d=dinos[i];if(!d){spawn(n.k);d=dinos[i];d.g.position.set(n.x,0,n.z)}if(n.b)makeBoss(d);if(n.state=='dead'){if(d.state!='dead')kill(d)}else{d.net=n;d.ip=netAim(d.ip,d.g.position,n.x,n.z);d.state=n.state;d.tagT=Math.max(d.tagT||0,n.tg)}});m.p.forEach(p=>moveAv(NET.av,p.id,p));for(const id in NET.av)if(!m.p.some(p=>p.id==id)){scene.remove(NET.av[id]);delete NET.av[id]}}
    else if(m.t=='fire'){spawnTracer(m);if(NET.av[m.id])NET.av[m.id].recoil=1}
    else if(m.t=='bm')bossMark(m);else if(m.t=='fl')flyNet(m.l);else if(m.t=='grab')grabbed(m.i,m.a);else if(m.t=='hurt'&&!P.car&&!P.kc&&!P.down&&!(m.j&&P.jy>.45)){const d=dinos[m.i];P.hp-=m.dmg;P.hurt=.6;P.shake=1.5;P.killer=d;P.kt=P.time;bite(d)}
-   else if(m.t=='kill')reward(m);else if(m.t=='item')gone(m.n);else if(m.t=='revived'){P.down=0;P.hp=Math.round(P.mhp*.3);P.food=Math.max(P.food,25);P.water=Math.max(P.water,25);gun.visible=true;say('เพื่อนชุบคุณแล้ว',3)}else if(m.t=='udrop')spawnRemoteDrop(m);else if(m.t=='utake')removeRemoteDrop(m.id);else if(m.t=='say')say(m.s,4);else if(m.t=='win'){P.win=8;say('ล้ม Alpha สำเร็จ รอยานรับกลับ',8)}});
+   else if(m.t=='kill')reward(m);else if(m.t=='item')gone(m.n);else if(m.t=='revived'&&P.down>0){P.down=0;P.hp=Math.round(P.mhp*.3);P.food=Math.max(P.food,25);P.water=Math.max(P.water,25);gun.visible=true;say('เพื่อนชุบคุณแล้ว',3)}else if(m.t=='udrop')spawnRemoteDrop(m);else if(m.t=='utake')removeRemoteDrop(m.id);else if(m.t=='say')say(m.s,4);else if(m.t=='win'){P.win=8;say('ล้ม Alpha สำเร็จ รอยานรับกลับ',8)}});
   sock.on('closed',()=>{const g=run;netReset('ห้องปิดแล้ว');if(g)say('เจ้าของห้องออกจากเกม',9)});
   sock.emit('join',code,r=>{if(!r.ok)return netReset(r.error);NET={host:0,av:{},up:{send:m=>sock.emit('msg',{m})}};myReady=false;ns('เข้าห้อง '+code+' แล้ว เลือกตำแหน่งและกดพร้อมล่า');syncLobby()})}
 $('mk').onclick=()=>{audio();host()};$('jn').onclick=()=>{audio();join()};$('rdy').onclick=()=>{if(!NET)return;myReady=!myReady;syncLobby()};$('lv').onclick=()=>{if(sock)sock.emit('leave');netReset('ออกจากห้องแล้ว')};
@@ -56520,10 +56520,10 @@ function ghost(d,dt){const n=d.net,p=d.g.position;if(!n||!d.ip)return;const ox=p
  d.cv=Math.hypot(p.x-ox,p.z-oz)/Math.max(dt,.001);d.ph=(d.ph||0)+d.cv*dt*1.5/(.6+d.K.s*.5);d.legs.forEach((l,i)=>l.rotation.z=Math.sin(d.ph+(i%3?Math.PI:0))*.55*Math.min(1,d.cv/4));lively(d,Math.hypot(dx,dz),dx,dz,dt);d.act=n.act;if(d.act)strikePose(d)}
 function target(d){const h=d.prey;d.tg=null;
  if(d.state=='chase'&&h&&!d.boss){ // ล็อกเหยื่อตัวเดิมจนกว่าจะคลาดสายตาหรือเหยื่อล้ม
-  if(h==='P'){if(!P.kc&&!(P.down>0))return P}else if(!NET){if(botMode&&!h.down&&BOTS.includes(h)){d.tg=h;return h}}else if(NET.host&&h.pos&&h.pos.alive&&NET.peers.includes(h)){d.tg=h;return h.pos}}
+  if(h==='P'){if(!P.kc&&!(P.down>0))return P}else if(!NET||BOTS.includes(h)){if(botMode&&!h.down&&BOTS.includes(h)){d.tg=h;return h}}else if(NET.host&&h.pos&&h.pos.alive&&NET.peers.includes(h)){d.tg=h;return h.pos}}
  const r=pick_(d);if(d.state=='chase')d.prey=d.tg||'P';return r}
 function pick_(d){if(!NET&&botMode){const p=d.g.position;let best=P,q=Math.hypot(P.x-p.x,P.z-p.z);for(const b of BOTS){if(b.down)continue;const r=Math.hypot(b.x-p.x,b.z-p.z);if(r<q&&(d.boss||r<60)){q=r;best=b;d.tg=b}}return best}
- if(!NET||!NET.host)return P;const p=d.g.position;let best=P,q=P.kc?1e9:Math.hypot(P.x-p.x,P.z-p.z)*(cls==3?.6:1);for(const c of NET.peers){const o=c.pos;if(!o||!o.alive)continue;const r=Math.hypot(o.x-p.x,o.z-p.z)*(o.c==3?.6:1);if(r<q&&(d.boss||r<60)){q=r;best=o;d.tg=c}}return best}
+ if(!NET||!NET.host)return P;const p=d.g.position;let best=P,q=P.kc?1e9:Math.hypot(P.x-p.x,P.z-p.z)*(cls==3?.6:1);for(const c of NET.peers){const o=c.pos;if(!o||!o.alive)continue;const r=Math.hypot(o.x-p.x,o.z-p.z)*(o.c==3?.6:1);if(r<q&&(d.boss||r<60)){q=r;best=o;d.tg=c}}for(const b of BOTS){if(b.down)continue;const r=Math.hypot(b.x-p.x,b.z-p.z);if(r<q&&(d.boss||r<60)){q=r;best=b;d.tg=b}}return best}
 function respawn(why){P.dying=0;P.down=0;P.kc=null;P.killer=null;P.hp=P.mhp||100;P.food=P.water=100;P.win=0;P.hurt=0;P.dm=[0,0,0,0];P.st=[0,0,0,0];P.loot=0;P.box=load.map((i,k)=>({ammo:GUNS[i].mag,res:GUNS[i].res,sc:P.box[k]?.sc||0}));P.ammo=W.mag;P.res=W.res;P.rl=0;ren.domElement.style.filter='';$('hurt').style.opacity=0;setScope(false);gun.visible=true;rndSpawn();say(why+' · เกิดใหม่แล้ว',3)}
 const MK=[];let lookD=null,lookT=0;
 function fieldTick(dt){const looking=(W&&W.tag)||(cls==1&&(bT>=1||scoped));let h=null;if(looking){cam.updateMatrixWorld();ray.setFromCamera({x:0,y:0},cam);h=ray.intersectObjects(dinos.filter(d=>d.state!='dead').map(d=>d.g),true)[0]}
@@ -56536,27 +56536,28 @@ function fieldTick(dt){const looking=(W&&W.tag)||(cls==1&&(bT>=1||scoped));let h
 function extra(dt){fieldTick(dt);downTick(dt);if(NET&&NET.host)hostTick(dt);binoTick(dt);NL=Math.max(0,NL-7*dt);const b=nbar.lastElementChild.firstElementChild;b.style.width=NL+'%';b.style.background=NL>65?'#e2452c':NL>30?'#e8a62a':'#9fd65a';
  for(let i=tracers.length-1;i>=0;i--){const o=tracers[i];o.t-=dt;if(o.ln.material&&o.ln.material.transparent)o.ln.material.opacity=Math.max(0,o.t/.16);if(o.t<=0){scene.remove(o.ln);tracers.splice(i,1)}}if(!NET)return;avTick(dt);if((sendT-=dt)>0)return;sendT=.1;const me={t:'pos',x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch,dk:P.duck?1:0,jy:P.jy||0,alive:P.hp>0,c:cls,dn:P.down>0,g:GUNS.indexOf(W),rl:P.rl?1-P.rl/rlT():0};if(!NET.host)return NET.up.send(me);
  const d=dinos.map(d=>({x:d.g.position.x,z:d.g.position.z,ry:d.rh||0,state:d.state,tg:d.tagT||0,k:d.k,b:d.boss||0,act:d.act&&{t:d.act.t,st:d.act.st}}));
- NET.peers.forEach(c=>c.send({t:'snap',ms:window.misOut(),d,tk:TK,goal:goal(),nl:NL,fx:BFX,p:[{...me,id:'host'},...NET.peers.filter(o=>o!=c&&o.pos).map(o=>({...o.pos,id:o.peer}))]}))}
+ NET.peers.forEach(c=>c.send({t:'snap',ms:window.misOut(),d,tk:TK,goal:goal(),nl:NL,fx:BFX,p:[{...me,id:'host'},...NET.peers.filter(o=>o!=c&&o.pos).map(o=>({...o.pos,id:o.peer})),...BOTS.map((b,i)=>({id:'bot'+i,x:b.x,z:b.z,yaw:b.yaw,alive:!b.down,dn:b.down>0,g:DEF[i%DEF.length],rl:b.rl>0?1-b.rl/2.2:0,col:BOTCOL[i]}))]}))}
 // ---- โหมดร่วมทีมกับบอท ----
 const BOTNAME=['เอก','ฟ้า','ก้อง'],BOTCOL=[0x3a7bd5,0x3fa85a,0x9b59b6];
-function botTeam(){BOTS.forEach(b=>{scene.remove(b.g);scene.remove(b.line)});BOTS=[];if(!botMode||NET)return;TK=0;
+function botTeam(){BOTS.forEach(b=>{scene.remove(b.g);scene.remove(b.line)});BOTS=[];if(!botMode||(NET&&!NET.host))return;TK=0;
  BOTNAME.forEach((name,i)=>{const g=avatar(BOTCOL[i]);g.rotation.order='YXZ';
   const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial({color:0xffe28a}));line.visible=false;line.frustumCulled=false;scene.add(line);
   const b={name,g,line,x:P.x+(i-1)*3,z:P.z+3,yaw:P.yaw,hp:100,down:0,rev:0,cd:1+i*.4,flash:0,
-   send(m){if(b.down)return;b.hp-=m.dmg;if(b.hp<=0){b.hp=0;b.down=30;b.rev=0;say(b.name+' ล้มแล้ว! เข้าไปยืนใกล้ ๆ เพื่อช่วย',3)}}};BOTS.push(b)})}
+   send(m){if(b.down)return;b.hp-=m.dmg;if(b.hp<=0){b.hp=0;b.down=15;b.rev=0;say(b.name+' ล้มแล้ว! เข้าไปยืนใกล้ ๆ เพื่อช่วย',3)}}};BOTS.push(b)})}
 const botRay=new T.Ray(),botHit=new T.Vector3();
 function clear(a,c){botRay.origin.copy(a);botRay.direction.copy(c).sub(a);const L=botRay.direction.length();botRay.direction.normalize();return !solids.some(q=>botRay.intersectBox(q,botHit)&&botHit.distanceTo(a)<L)}
-function botTick(dt){if(!botMode||NET)return;
+function botTick(dt){if(!botMode||(NET&&!NET.host))return;
  BOTS.forEach((b,i)=>{b.flash-=dt;if(b.flash<=0)b.line.visible=false;
-  if(b.down){b.down-=dt;const near=Math.hypot(P.x-b.x,P.z-b.z)<2.5;b.rev=near?b.rev+dt*(cls==2?2:1):0;if(near&&!P.msg)say('กำลังช่วย '+b.name+'...',.3);
-   if(b.rev>=3){b.down=0;b.hp=60;say(b.name+' ลุกขึ้นแล้ว',2)}else if(b.down<=0){dropCorpse(b.name,b.x,b.z,BOTCOL[i]);b.down=0;b.hp=100;b.x=P.x+25;b.z=P.z+25}}
-  else{const done=TK>=goal(),dist=d=>Math.hypot(d.g.position.x-b.x,d.g.position.z-b.z);
+  if(b.down){const who=[P.hp>0&&{x:P.x,z:P.z,c:cls},...(NET?NET.peers.map(c=>c.pos&&c.pos.alive&&!c.pos.dn&&c.pos):[])].filter(o=>o&&Math.hypot(o.x-b.x,o.z-b.z)<2.5),near=who.length>0;if(!near)b.down-=dt;b.rev=near?b.rev+dt*(who.some(o=>o.c==2)?2:1):0;if(near&&!P.msg)say('กำลังช่วย '+b.name+'...',.3);
+   if(b.rev>=5){b.down=0;b.hp=60;say(b.name+' ลุกขึ้นแล้ว',2)}else if(b.down<=0){dropCorpse(b.name,b.x,b.z,BOTCOL[i]);b.down=0;b.hp=100;b.x=P.x+25;b.z=P.z+25}}
+  else{const done=!NET&&!M&&TK>=goal(),sos=NET&&(P.down>0?P:NET.peers.map(c=>c.pos).find(o=>o&&o.dn)),lead=NET&&!(P.hp>0)?NET.peers.map(c=>c.pos).find(o=>o&&o.alive)||P:P,dist=d=>Math.hypot(d.g.position.x-b.x,d.g.position.z-b.z);
    // เลือกเป้า: ตัวที่กำลังไล่ทีมในระยะใกล้ก่อน ไม่งั้นล่าตัวใกล้สุดที่เพื่อนยังไม่จอง
    const alive=done?[]:dinos.filter(d=>d.state!='dead'),threat=alive.filter(d=>d.state=='chase'&&dist(d)<30).sort((x,y)=>dist(x)-dist(y))[0];
    if(!b.goal||b.goal.state=='dead'||!dinos.includes(b.goal)||done){const taken=BOTS.filter(o=>o!=b).map(o=>o.goal),rank=d=>dist(d)-(d.K.name==P.tgt?80:0)+(taken.includes(d)?200:0);b.goal=alive.sort((x,y)=>rank(x)-rank(y))[0]||null}
-   const foe=threat||b.goal;let tx,tz,stop=1.2,see=false,range=0,from,to;
+   const foe=sos?threat:threat||b.goal;let tx,tz,stop=1.2,see=false,range=0,from,to;
    if(foe){const p=foe.g.position;tx=p.x;tz=p.z;range=dist(foe);stop=16+i*4;from=new T.Vector3(b.x,H(b.x,b.z)+1.4,b.z);to=new T.Vector3(p.x,p.y+2*foe.K.s,p.z);see=range<42&&clear(from,to)}
-   else{const side=(i-1)*3.5,back=i==1?5:2.5,c=Math.cos(P.yaw),sn=Math.sin(P.yaw);tx=P.x+c*side+sn*back;tz=P.z-sn*side+c*back}
+   else if(sos){tx=sos.x;tz=sos.z;stop=1.5}
+    else{const side=(i-1)*3.5,back=i==1?5:2.5,c=Math.cos(lead.yaw),sn=Math.sin(lead.yaw);tx=lead.x+c*side+sn*back;tz=lead.z-sn*side+c*back}
    const dx=tx-b.x,dz=tz-b.z,far=Math.hypot(dx,dz),ox=b.x,oz=b.z;
    if(far>stop||(foe&&!see&&far>3)){const v=(far>30?8.5:5.5)*dt;let a=Math.atan2(dx,dz);if(b.side>0){b.side-=dt;a+=b.turn}b.x+=Math.sin(a)*v;b.z+=Math.cos(a)*v;b.yaw=Math.atan2(-Math.sin(a),-Math.cos(a));push(b,.6);
     // ติดสิ่งกีดขวาง ให้เบี่ยงอ้อม
@@ -56565,13 +56566,13 @@ function botTick(dt){if(!botMode||NET)return;
    b.cd-=dt;
    if(foe&&see){b.yaw=Math.atan2(b.x-to.x,b.z-to.z);
     if(b.cd<=0&&!(b.rl>0)){if((b.shots=(b.shots||0)+1)%5==0)b.rl=2.2;b.cd=1.4+Math.random()*.7;const hit=Math.random()<.8-range/150;if(!hit)to.x+=Math.random()*4-2;
-     b.line.geometry.setFromPoints([from,to]);b.line.visible=true;b.flash=.08;const me=Math.hypot(P.x-b.x,P.z-b.z);sfx(Math.max(0,.5-me/120),0,(n,o)=>{n('lowpass',2400,1,.2);o(200,60,.7,.14)});
-     if(hit){foe.hp-=24;if(foe.hp<=0){kill(foe);TK++;say(b.name+' ล้ม'+foe.K.name,2);if(TK>=goal()&&!P.win){P.win=8;say('ครบแล้ว รอยานเก็บซาก',8)}}
+     b.line.geometry.setFromPoints([from,to]);b.line.visible=true;b.flash=.08;if(NET){const v=to.clone().sub(from).normalize();toAll({t:'fire',id:'bot'+i,x:from.x,y:from.y,z:from.z,dx:v.x,dy:v.y,dz:v.z})}const me=Math.hypot(P.x-b.x,P.z-b.z);sfx(Math.max(0,.5-me/120),0,(n,o)=>{n('lowpass',2400,1,.2);o(200,60,.7,.14)});
+     if(hit){foe.hp-=24;if(foe.hp<=0){kill(foe);if(NET)teamKill(foe);else TK++;say(b.name+' ล้ม'+foe.K.name,2);if(!NET&&!M&&TK>=goal()&&!P.win){P.win=8;say('ครบแล้ว รอยานเก็บซาก',8)}}
       else if(foe.state!='chase'){foe.state=foe.K.eat?'chase':'flee';foe.t=7}}}}}
   b.g.position.set(b.x,H(b.x,b.z),b.z);b.g.rotation.y=b.yaw;b.g.rotation.x=b.down?-1.45:0})}
 const botBox=document.createElement('button');botBox.style.cssText='width:100%;margin:6px 0';
-const botLabel=()=>{botBox.textContent=botMode?'โหมดร่วมทีมบอท 3 ตัว: เปิดอยู่ (เป้าหมายทีม 10 ตัว)':'โหมดร่วมทีมบอท 3 ตัว: ปิดอยู่ (แตะเพื่อเปิด)';botBox.style.background=botMode?'#e8a62a':'';botBox.style.color=botMode?'#14201a':''};
-botBox.onclick=()=>{if(NET)return ns('โหมดบอทใช้ได้เฉพาะตอนไม่ได้เล่นออนไลน์');botMode=!botMode;botLabel()};botLabel();botMode=false;
+const botLabel=()=>{botBox.textContent=botMode?'โหมดร่วมทีมบอท 3 ตัว: เปิดอยู่ (เล่นเดี่ยว หรือออนไลน์เมื่อเป็นหัวห้อง)':'โหมดร่วมทีมบอท 3 ตัว: ปิดอยู่ (แตะเพื่อเปิด)';botBox.style.background=botMode?'#e8a62a':'';botBox.style.color=botMode?'#14201a':''};
+botBox.onclick=()=>{if((NET&&!NET.host))return ns('ให้หัวห้องเป็นคนเปิดโหมดบอท');botMode=!botMode;botLabel()};botLabel();botMode=false;$('menu').querySelector('header').after(botBox);
 // ---- ควบคุมด้วยเมาส์บนคอม ----
 let drag=null,lastTouch=0,wasLocked=false;
 function lockMouse(){try{const q=cv.requestPointerLock&&cv.requestPointerLock();q&&q.catch(()=>{})}catch(x){}}
@@ -56770,7 +56771,7 @@ function attachOptic(z){if(W.knife){say('มีดติดกล้องไม
 function returnOptic(b){if(b&&b.sc){P.bag=P.bag||{};P.bag['sc'+b.sc]=(P.bag['sc'+b.sc]||0)+1;b.sc=0}}
 function detachOptic(){const b=P.box[slot];if(!b||!b.sc)return;const z=b.sc;returnOptic(b);setScope(false);equip(load[slot]);say('ถอดกล้อง ×'+z+' เก็บเข้ากระเป๋า',1.5);hud2()}
 function useSlot(i){if(!P||load[i]===undefined||i==slot)return;Object.assign(P.box[slot],{ammo:P.ammo,res:P.res});slot=i;P.rl=0;setScope(false);equip(load[i]);P.ammo=P.box[i].ammo;P.res=P.box[i].res;hud2()}
-function stab(st){if(P.cd>0||P.down)return;P.cd=st?W.cd*1.5:W.cd;knSw=1;knStab=st?1:0;if(!st)knDir*=-1;click(1);cam.updateMatrixWorld();ray.setFromCamera({x:0,y:0},cam);
+function stab(st){if(P.cd>0||P.down||P.dying)return;P.cd=st?W.cd*1.5:W.cd;knSw=1;knStab=st?1:0;if(!st)knDir*=-1;click(1);cam.updateMatrixWorld();ray.setFromCamera({x:0,y:0},cam);
  const h=ray.intersectObjects([...dinos.filter(d=>d.state!='dead').map(d=>d.g),...FLY.filter(f=>f.hp>0).map(f=>f.g)],true)[0];if(!h||h.distance>(W.reach||5))return;
  let o=h.object;while(o.parent&&o.parent!==scene)o=o.parent;const i=dinos.findIndex(d=>d.g==o),j=FLY.findIndex(f=>f.g==o);
  if(i>=0){const m={t:'hit',i,dm:W.dmg,dist:h.distance,g:GUNS.indexOf(W)};if(!NET){const d=dinos[i];d.hp-=W.dmg;d.state=d.K.eat?'chase':'flee';d.t=7;if(d.hp<=0){kill(d);TK++;say('ล้ม'+d.K.name,2)}}else if(NET.host)hostHit('host',m);else NET.up.send(m)}
@@ -57002,7 +57003,7 @@ function drawRadar(){const g=rc,W_=264,C=132,k=(cls==1?.3:.5)*2.4,c=Math.cos(P.y
   dinoIcon(g,d.K.name,x,y,l>1?22:34,dcol(d),w.face,w.ph)}
  for(const q of bones){const[x,y]=rel(q.position.x,q.position.z);g.font='28px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🦴',x,y)}
  if(NET)for(const o of Object.values(NET.av))if(o.visible){const[x,y]=rel(o.position.x,o.position.z);manIcon(g,x,y,28,'#2f7fd6',null,gait(o,o.position.x,o.position.z,right).ph)}
- if(botMode&&!NET)for(const b of BOTS){const[x,y]=rel(b.x,b.z);manIcon(g,x,y,26,'#2f7fd6',null,gait(b,b.x,b.z,right).ph)}
+ if(botMode&&!(NET&&!NET.host))for(const b of BOTS){const[x,y]=rel(b.x,b.z);manIcon(g,x,y,26,'#2f7fd6',null,gait(b,b.x,b.z,right).ph)}
  manIcon(g,C,C,38,'#1565ff',0,gait(P,P.x,P.z,right).ph);g.restore();
  g.beginPath();g.arc(C,C,C-3,0,7);g.lineWidth=5;g.strokeStyle='#f1ead2cc';g.stroke()}
 let mapZoom=1,mapPanX=0,mapPanZ=0;
@@ -57032,7 +57033,7 @@ function drawBigMap(t){const c=$('bc'),g=c.getContext('2d');g.clearRect(0,0,1200
  else if(M&&!M.boss){const[x,z]=cell(M.i);g.setLineDash([10,8]);g.lineWidth=5;g.strokeStyle='#ffd23c';g.beginPath();g.arc(at(x),at(z),55,0,7);g.stroke();g.setLineDash([]);text('🦴 เป้าหมาย',at(x),at(z)-70,24,'#ffd23c')}
  for(const l of labels)text(...l);
  if(NET)for(const o of Object.values(NET.av))if(o.visible)manIcon(g,at(o.position.x),at(o.position.z),44,'#2f7fd6',-o.yaw,t*.008);
- if(botMode&&!NET)for(const b of BOTS)manIcon(g,at(b.x),at(b.z),36,'#2f7fd6',null,t*.008+b.cd);
+ if(botMode&&!(NET&&!NET.host))for(const b of BOTS)manIcon(g,at(b.x),at(b.z),36,'#2f7fd6',null,t*.008+b.cd);
  manIcon(g,at(P.x),at(P.z),54,'#1565ff',-P.yaw,t*.008);
  g.restore();g.fillStyle='#fff';g.fillRect(30,1165,143,6);text('100 ม.',101,1145,20)}
 let mapRAF=0;
@@ -57930,8 +57931,8 @@ let revHold=0,revDown=false;const revBtn=document.getElementById('reviveBtn');
 revBtn.addEventListener('pointerdown',e=>{e.preventDefault();revDown=true});
 addEventListener('pointerup',()=>{revDown=false;revHold=0;revBtn.textContent='+'});
 function downedNear(){if(typeof P==='undefined'||!P)return null;
- if(typeof BOTS!=='undefined')for(const b of BOTS)if(b.down&&Math.hypot(b.x-P.x,b.z-P.z)<4)return{bot:b};
- if(typeof NET!=='undefined'&&NET&&NET.av)for(const [id,g] of Object.entries(NET.av)){if(g&&g.visible&&g.down&&Math.hypot(g.position.x-P.x,g.position.z-P.z)<4)return{peerId:id,g}}
+ if(typeof BOTS!=='undefined')for(const b of BOTS)if(b.down&&Math.hypot(b.x-P.x,b.z-P.z)<2.5)return{bot:b};
+ if(typeof NET!=='undefined'&&NET&&NET.av)for(const [id,g] of Object.entries(NET.av)){if(g&&g.visible&&g.down&&Math.hypot(g.position.x-P.x,g.position.z-P.z)<3)return{peerId:id,g}}
  return null}
 function reviveTick(dt){const t=(typeof run!=='undefined'&&run)?downedNear():null;
  revBtn.style.display=t?'block':'none';if(!t){revHold=0;revBtn._t0=0;return}
