@@ -1199,7 +1199,7 @@ function hunt(d,q,dx,dz,to,dt,A){const c=d.ch||(d.ch=chaser(d)),reach=rch(d);
   if(!f||f.state=='dead'||!dinos.includes(f)||f.hp<f.K.hp*.25){d.brawl=0;d.act=null}else{
    const x=f.g.position.x-d.g.position.x,z=f.g.position.z-d.g.position.z,r=Math.hypot(x,z);d.h=Math.atan2(x,z);
    d.aim=f.g.position;if(d.act){const a=d.act;a.t+=dt;if(!a.hit&&a.t>=windT(d)+.1){a.hit=1;f.hp=Math.max(f.K.hp*.2,f.hp-d.K.dmg);f.flinch=.35;f.fx_=x;f.fz_=z}if(a.t>windT(d)+.9)d.act=null;return 0}
-   if(r>reach+f.K.s)return Math.min(8,c.sp);
+   if(r>Math.max(reach+f.K.s,(d.K.len+f.K.len)*.55))return Math.min(8,c.sp);
    if(d.cd<=0){d.act={t:0,st:moveOf(d),done:1};d.cd=windT(d)+1.2;roar(d,q,dx,dz)}return 0}}
  d.since=(d.since||0)+dt;d.t=Math.max(d.t,3);
  const seen=keeps(d,A,q,c.far);
@@ -1333,7 +1333,7 @@ function carry(dt){const c=P.car,f=FLY[c.i];if(!f){P.car=null;return}c.t+=dt;
  if(!c.fall&&(f.hp<=0||c.t>14)){c.fall=1;c.y0=c.y;say(f.hp<=0?'ฆ่ามันได้แล้ว! กำลังร่วง':f.name+' ปล่อยคุณแล้ว!',2)}
  P.x=c.x;P.z=c.z;const g=H(c.x,c.z);
  if(c.fall){c.vy+=22*dt;c.y-=c.vy*dt;if(c.y<=g){const k=Math.random()*4|0;P.car=null;P.jy=P.vy=0;P.fy=undefined;P.hp=Math.max(1,P.hp-(10+Math.random()*30|0));hurtPart(k);P.hurt=.8;P.shake=2;drawBody();say('ตกจากฟ้า บาดเจ็บที่'+['หัว','แขน','ขา','เท้า'][k],4);return}}
- else{const u=Math.min(1,c.t/3);c.y=g+25*u*u*(3-2*u)+Math.sin(c.t*4)*.3;$('msg').textContent='สู้กลางอากาศ! '+f.name+' HP '+Math.ceil(f.hp)+'/250'}
+ else{const u=Math.min(1,c.t/3);c.y=g+25*u*u*(3-2*u)+Math.sin(c.t*4)*.3;$('msg').textContent='สู้กลางอากาศ! '+f.name+' HP '+Math.ceil(f.hp)+'/600'}
  P.jy=Math.max(.01,c.y-g)}
 // โลโก้ปีกบนแผนที่
 function wingLogo(g,x,y,s){g.save();g.translate(x,y);g.scale(s/20,s/20);g.fillStyle='#7b2fbf';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(0,-4);g.quadraticCurveTo(9,-14,20,-6);g.lineTo(12,-4);g.lineTo(13,2);g.lineTo(6,0);g.lineTo(0,9);g.lineTo(-6,0);g.lineTo(-13,2);g.lineTo(-12,-4);g.lineTo(-20,-6);g.quadraticCurveTo(-9,-14,0,-4);g.closePath();g.stroke();g.fill();g.restore()}
@@ -2676,5 +2676,81 @@ addEventListener('keydown',e=>{if(e.code=='KeyL'&&!e.repeat&&run&&!paused)gunLig
  const b=P.box&&P.box[slot],alive=run&&!P.kc&&!P.down&&!P.dying,h=alive&&P.hold&&!uAct&&!grab;
  held_.visible=!!h;if(h){gun.visible=false;kl.visible=false;if(scoped)setScope(false)}
  lamp.intensity=alive&&(P.hold||(P.gl&&b&&b.att&&b.att.lt))?2.2:0}}
+</script>
+<style>
+.bagp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-width:none!important;max-height:82dvh;overflow-y:auto;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#14201af5!important;z-index:30}
+.bagp,.bagp *{touch-action:pan-y}.bagp button{min-height:64px;margin:0!important;font-size:15px!important}.bagp>div,.bagp .bx{grid-column:1/-1}.bagp .bx{position:sticky;top:0;min-height:48px;background:#c2412d}
+#mapx{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:auto;height:52px;padding:0 20px;border-radius:12px;background:#c2412d;z-index:9}
+#big button{min-height:52px;min-width:60px}#bc{width:min(94vw,calc(100dvh - 190px))!important;height:auto!important;aspect-ratio:1}
+@media (pointer:coarse){#bag{left:8px!important;transform:none!important;text-align:left!important;max-width:calc(100vw - 180px)}#bag>button{min-height:48px}
+#pz,#qb{top:36px!important}}
+@media (pointer:coarse) and (orientation:portrait){#sq{zoom:.75}}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+#stat{zoom:.62}#qt{top:100px!important;width:170px!important;zoom:.8}#sq{top:178px!important;left:8px!important;bottom:auto!important;transform:none!important;zoom:.6}
+#nbar{display:none}#bd{left:190px!important;top:8px!important;bottom:auto!important;zoom:.6}
+#bag{max-width:calc(100vw - 250px);zoom:.8}#bag img{width:52px!important;height:22px!important}
+#big{gap:4px!important;padding:4px!important}#big>span{display:none}#bc{width:calc(100dvh - 110px)!important}}
+</style>
+<script>
+// ===== อัปเดต 10 ข้อ =====
+{const NECK=/Brachio|Diplo|Argentino|Amarga|Apato|Bronto|Mamench|Camara/,R=Math.random;
+// 5) ตัวเล็กเลือดบางลง
+for(const K of Object.values(KINDS))if(K.len<=3.2)K.hp=Math.round(K.hp*.45);
+for(const d of dinos)d.hp=Math.min(d.hp,d.K.hp);
+// 1) คอยาว: หางฟาด หรือ กระทืบ
+const _sp=strikePose;strikePose=d=>{if(!NECK.test(d.K.name))_sp(d)};
+function neckPose(d){const a=d.act,W_=windT(d),w=cl(a.t/W_),h=cl((a.t-W_)/.3);d.tail_??=d.k%2?R()<.8:R()<.2;
+ if(d.tail_){d.g.rotation.y=d.rh+w*2.4+h*1.4;d.m.tail.rotation.y=-1.1*w+2.2*h}
+ else{const up=a.t<W_?w:1-h;d.g.rotation.x=-.5*up;d.g.position.y+=up*d.K.s*1.2;d.legs.slice(0,2).forEach(l=>l.rotation.z=up*.9)}
+ if(a.t>W_&&!a.boom){a.boom=1;sfx(Math.max(0,1-d.g.position.distanceTo(cam.position)/40),0,(n,o)=>{n('lowpass',d.tail_?900:220,1,.5);o(90,30,1,.6)});if(d.g.position.distanceTo(cam.position)<18)P.shake=1.4}}
+// 2) ตัวที่ไล่เราเกิน 1 ตัว สุ่มหันไปสู้กันเอง
+brawlScan=dt=>{if((brawlT-=dt)>0||(NET&&!NET.host))return;brawlT=1;
+ const l=dinos.filter(d=>d.state=='chase'&&!d.boss&&!d.tg&&!(d.brawl>0)&&!(d.threat>0)&&d.mood!='berserk'&&d.g.position.distanceTo(cam.position)<35);
+ for(const a of l){const b=l.find(o=>o!=a&&o.g.position.distanceTo(a.g.position)<22);if(!b)continue;if(R()<.12){a.foe=b;b.foe=a;a.brawl=b.brawl=6+R()*5;a.act=b.act=null;say(a.K.name+' หันไปสู้กับ '+b.K.name+'! รีบหนี',3);roar(a,10,a.g.position.x-P.x,a.g.position.z-P.z)}break}};
+// 6) เบื่อการล่าไม่เท่ากัน
+const _ch=chaser;chaser=d=>{const c=_ch(d),f=.6+R()*.9;c.mem*=f;c.far*=.8+R()*.4;if(!c.elite&&R()<.35)c.bore=8+R()*14;return c};
+const _hu=hunt;hunt=function(d,q,dx,dz,to,dt,A){const c=d.ch||(d.ch=chaser(d)),mad=d.mood=='berserk';
+ if(mad){d.tired=d.lost=d.out=0;d.t=9;d.lx=A.x;d.lz=A.z}
+ else if(c.bore&&d.since>c.bore&&q>rch(d)+4&&!(d.brawl>0)){d.tired=12;d.since=0;d.state='walk';d.t=4;d.see=0;d.act=null;d.h=to+Math.PI;if(A===P)say(d.K.name+' เบื่อแล้ว เลิกล่า',2);return 2}
+ return _hu(d,q,dx,dz,to,dt,A)*(mad?1.15:1)};
+// 4) ห้ามซ้อนทับกัน (ลำตัวแทนด้วยวงกลม 3 วง)
+function solid(){const l=[];for(const d of dinos)if(!d.hauled&&d.g.visible){const n=d.K.len*(d.boss?1.4:1);l.push({p:d.g.position,h:d.g.rotation.y,n,m:d.state=='dead'?0:n*n})}
+ for(const f of FLY)if(f.land>0&&f.hp>0)l.push({p:f.g.position,h:0,n:2.5,m:4});
+ for(let it=0;it<3;it++)for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j];
+  if(!(a.m+b.m)||Math.hypot(a.p.x-b.p.x,a.p.z-b.p.z)>(a.n+b.n)*.6)continue;
+  const min=Math.max(.4,a.n*.18)+Math.max(.4,b.n*.18);let best=0,ux=0,uz=0;
+  for(const u of[-.32,0,.32])for(const v of[-.32,0,.32]){const x=a.p.x+Math.sin(a.h)*a.n*u-b.p.x-Math.sin(b.h)*b.n*v,z=a.p.z+Math.cos(a.h)*a.n*u-b.p.z-Math.cos(b.h)*b.n*v,r=Math.hypot(x,z)||.01;if(min-r>best){best=min-r;ux=x/r;uz=z/r}}
+  if(best){const k=a.m?(b.m?b.m/(a.m+b.m):1):0;a.p.x+=ux*best*k;a.p.z+=uz*best*k;b.p.x-=ux*best*(1-k);b.p.z-=uz*best*(1-k)}}}
+const _st=step;step=function(dt){
+ // 3) กินเนื้อเจ็บหนัก: หนี หรือ สู้จนตัวตาย
+ for(const d of dinos){if(d.state=='dead'||!d.K.eat||d.boss)continue;
+  if(!d.mood&&d.hp<d.K.hp*.4){const r=R();d.mood=r<.5?'flee':r<.85?'berserk':'calm';if(d.mood=='flee'){d.fleeT=18;say(d.K.name+' บาดเจ็บหนัก วิ่งหนี!',2)}if(d.mood=='berserk'){d.state='chase';d.t=9;say(d.K.name+' คลั่ง! จะล่าคุณจนตาย',3)}}
+  if(d.fleeT>0){d.fleeT-=dt;d.state='flee';d.t=2;d.tired=1;d.see=0;d.act=null}}
+ _st(dt);if(!run||!P)return;
+ for(const d of dinos)if(d.act&&d.state!='dead'&&NECK.test(d.K.name))neckPose(d);
+ solid()};
+// 7+9) สัตว์ปีก: เสียงร้อง/กัด และบางตัวลงพื้นไล่ตี
+const cry=(f,bit)=>{const q=f.g.position.distanceTo(cam.position);sfx(Math.max(.05,1-q/90),0,(n,o)=>{o(1900,700,.5,.35,'sawtooth');o(2500,1100,.25,.25,'square');if(bit){n('highpass',2500,1,.07);n('lowpass',500,1,.18)}})};
+const _fl=flyTick;flyTick=function(dt){const was=FLY.map(f=>[f.dive,f.land,f.bt,f.grab>0,f.biting]);_fl(dt);
+ FLY.forEach((f,i)=>{const w=was[i];if(!w||f.hp<=0)return;const ground=i%4==0;
+  if(f.dive&&!w[0]){if(ground)f.mode='bite';cry(f)}
+  if(f.land>0&&!w[1]&&ground)f.land=10;
+  if((f.biting&&!w[4])||(f.biting&&f.bt>w[2]))cry(f,1);
+  if(f.grab>0&&!w[3])cry(f,1);
+  if(ground&&f.land>0&&f.vt&&(!NET||NET.host)){const p=f.g.position,x=f.vt.o.x-p.x,z=f.vt.o.z-p.z,r=Math.hypot(x,z);if(r>2.4){const v=Math.min(r-2.4,2.6*dt);p.x+=x/r*v;p.z+=z/r*v}}})};
+// 9) มีดฟันโดนตัวที่จับเราอยู่เสมอ
+const _sb=stab;stab=function(){if(!P.car||P.cd>0||P.down)return _sb();const i=P.car.i,m=Math.max(W.dmg,100),r=W.reach;W.reach=.01;_sb();W.reach=r;
+ if(NET&&!NET.host)NET.up.send({t:'flyhit',i,dm:m});else flyHit(i,m,1);say('ฟันโดน!',1)};
+// 8) ไอเทมรักษา
+const red=n=>P.dm.some((v,i)=>v==2&&((P.st||[])[i]||0)==n);
+const _tr=treat;treat=n=>{if(n==0&&!red(0)&&P.dm.includes(1)){P.dm[P.dm.indexOf(1)]=0;P.hp=Math.min(P.mhp,P.hp+15);return}
+ if(n==2&&!red(2)&&P.hp<P.mhp){P.hp=Math.min(P.mhp,P.hp+40);return}return _tr(n)};
+const _uc=uCan;uCan=a=>a=='suture'&&P.dm.includes(1)||a=='blood'&&P.hp<P.mhp||_uc(a);
+// 10) มือถือ: กระเป๋า แผนที่ และจัด HUD
+bagUI.id='bag';sq.id='sq';
+const _h=hud2;hud2=function(){_h();const w=bagUI.firstElementChild;if(open_&&w&&w.tagName=='DIV'){w.className='bagp';w.insertAdjacentHTML('afterbegin','<button data-a="bag" class="bx">✕ ปิดกระเป๋า</button>')}};
+const act=bagUI.onpointerdown;bagUI.onpointerdown=e=>e.target.closest('.bagp')?e.stopPropagation():act(e);
+bagUI.onclick=e=>{if(e.target.closest('.bagp'))act(e)};
+const x=document.createElement('button');x.id='mapx';x.textContent='✕ ปิดแผนที่';x.onclick=()=>openMap(false);$('big').appendChild(x)}
 </script>
 </body></html>
