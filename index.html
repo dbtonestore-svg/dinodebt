@@ -56213,6 +56213,7 @@ function flyReset(){for(const f of FLY){scene.remove(f.g);if(f.mk)scene.remove(f
 function flyMark(f){if(!f.mk){f.mk=new T.Mesh(new T.CircleGeometry(3.5,24),new T.MeshBasicMaterial({color:0xff1a1a,transparent:true,opacity:.45,depthTest:false,depthWrite:false,fog:false}));f.mk.rotation.x=-Math.PI/2;scene.add(f.mk)}f.mk.position.set(f.tx,H(f.tx,f.tz)+.3,f.tz)}
 function flyUnmark(f){if(f.mk){scene.remove(f.mk);f.mk=null}}
 function flyHit(i,dm,mine){const f=FLY[i];if(!f||f.hp<=0)return;f.hp-=dm;if(f.hp<=0){f.dive=f.land=f.grab=0;flyUnmark(f);say('สอย '+f.name+' ร่วง!',2);if(mine)P.score+=150}}
+function flyDie(f,dt,y){const p=f.g.position;f.vy=(f.vy||0)+22*dt;p.y-=f.vy*dt;f.g.rotation.z=Math.min(1.2,(f.g.rotation.z||0)+dt*1.6);f.g.rotation.x=Math.min(.6,(f.g.rotation.x||0)+dt*.8);for(const w of f.m.wings)w.rotation.x*=.9;if(p.y<=y){p.y=y;f.vy=0;return true}return false}
 var flyMode=0;
 function flyTick(dt){if(flyM!==M)flyReset();const host=!NET||NET.host;
  if(host&&(flyT-=dt)<=0){flyT=8+Math.random()*5;const ts=bossTargets().filter(t=>!(t.me&&(P.car||P.down))),t=ts[Math.random()*ts.length|0],l=FLY.filter(f=>f.hp>0&&!f.dive&&!f.land&&!f.grab&&!f.ret&&f.care&&t&&Math.hypot(f.g.position.x-t.o.x,f.g.position.z-t.o.z)<170);
@@ -56581,12 +56582,12 @@ const _bg2=buildGun;buildGun=function(g,w){if(w.knife){_bg2(g,w);return}
    b(K,.065,.02,.09,0,-.18,.03,.3);b(K,.014,.05,.085,0,-.055,-.12)}
   return}
  if(w.bow){stock(0x2e4a3a);b(K,.06,.07,.5,0,.02,-.35);
-  for(const s of[-1,1]){const limb=b(0x24382c,.34,.028,.045,s*.2,.03,-.58,0,s*.22);b(0x35ff6a,.03,.032,.05,s*.36,.105,-.58)}
+  for(const s of[-1,1]){b(0x24382c,.34,.028,.045,s*.2,.03,-.58,0,s*.22);b(0x35ff6a,.03,.032,.05,s*.36,.105,-.58)}
   b(0xdddddd,.72,.006,.006,0,.105,-.5);b(0xdddddd,.006,.006,.42,0,.06,-.38);
   cy(0xd9a441,.008,.5,0,.045,-.4);b(0xff3b30,.02,.05,.08,0,.045,-.17);b(K,.05,.12,.07,0,-.12,-.05,.4);return}
  if(n.includes('Tracker')){stock(0x2f5a57);b(M,.09,.11,.34,0,0,-.05);barrel(.02,L*.7,-.22);fore(0x2f5a57,L*.4);
   b(0x4fd8ff,.095,.02,.2,0,.065,-.05);cy(K,.008,.3,.07,.2,.05).rotation.x=.3;
-  const dish=new T.Mesh(new T.CylinderGeometry(.09,.03,.04,14),metal(0x4fd8ff));dish.rotation.x=Math.PI/2.6;dish.position.set(.07,.36,.0);g.add(dish);
+  const dish=new T.Mesh(new T.CylinderGeometry(.09,.03,.04,14),metal(0x4fd8ff));dish.rotation.x=Math.PI/2.6;dish.position.set(.07,.36,0);g.add(dish);
   b(0xffd21f,.02,.02,.02,.07,.36,-.05);magBox(.12,.15);return}
  if(w.tranq){stock(0x7a8a4a);b(M,.09,.12,.36,0,0,-.05);barrel(.028,L*.75,-.22);fore(0x7a8a4a,L*.35);
   cy(0xc9ced6,.045,.34,0,-.11,-.42);cy(0x35ff6a,.047,.05,0,-.11,-.28);cy(0xff8c1a,.02,.06,0,.03,end-.02);
@@ -56595,7 +56596,7 @@ const _bg2=buildGun;buildGun=function(g,w){if(w.knife){_bg2(g,w);return}
   fore(WD,L*.45);const loop=new T.Mesh(new T.TorusGeometry(.055,.011,8,18),metal(0x565e66));loop.rotation.y=Math.PI/2;loop.position.set(0,-.13,-.02);g.add(loop);
   b(K,.015,.05,.06,0,.09,.08,-.6);return}
  if(n.includes('Pump')){stock(K);b(M,.095,.13,.34,0,0,-.04);barrel(.032,L*.85,-.2);cy(0x565e66,.02,L*.8,0,-.045,-.2-L*.4);
-  const pg=b(WD,.09,.085,.2,0,-.05,-.55);for(let i=0;i<5;i++)b(WD2,.094,.09,.018,0,-.05,-.47-i*.04);
+  b(WD,.09,.085,.2,0,-.05,-.55);for(let i=0;i<5;i++)b(WD2,.094,.09,.018,0,-.05,-.47-i*.04);
   b(0xff3b30,.02,.03,.02,0,.075,end+.03);return}
  if(w.two){stock(WD,1);b(0x8a6a30,.11,.13,.24,0,0,-.05);
   for(const x of[-.04,.04]){cy(M,.03,L*.85,x,.035,-.17-L*.425);cy(0x050607,.017,.012,x,.035,-.17-L*.85)}
@@ -56615,7 +56616,6 @@ const _bg2=buildGun;buildGun=function(g,w){if(w.knife){_bg2(g,w);return}
  if(n.includes('VSS')){stock(WD,1);b(M,.085,.11,.3,0,0,-.02);cy(K,.042,L*.75,0,.03,-.17-L*.375);cy(0x23262b,.045,.06,0,.03,end+.02);
   fore(WD,L*.3);magBox(.15,.3);return}
  if(n.includes('Varmint')){stock(0x4a5138);b(M,.075,.09,.3,0,0,-.03);barrel(.015,L*.85,-.18);fore(0x4a5138,L*.45);magBox(.09,.1);return}
- // bolt-action snipers: standard / Remington / M24 / Kar98k / AWM
  const wood=n.includes('Kar98k')||n.includes('มาตรฐาน');
  stock(wood?WD:C,wood);b(M,.085,.11,.34,0,0,-.04);barrel(n.includes('AWM')?.026:.021,L*.85,-.2);
  if(n.includes('AWM')){cy(K,.045,.14,0,.03,end+.04);for(const s of[-1,1])b(M,.015,.24,.015,s*.075,-.16,-.52,0,s*.3)}
@@ -56669,7 +56669,12 @@ document.head.insertAdjacentHTML('beforeend','<style>#times,#sb,[data-t=t0],[dat
 document.querySelector('[data-t=t3]').textContent='แมพ';document.querySelector('[data-t=t3]').click();
 // ===== ภารกิจเสริม: สะสมกระดูก (ทำหรือไม่ก็ได้) =====
 function bossKind(){const l=LAND.filter(k=>KINDS[k].eat&&k!=M.k);return l[Math.random()*l.length|0]}
-const sq=document.createElement('div');sq.id='sqbox';sq.style.cssText='position:fixed;left:8px;top:262px;z-index:2;background:#000a;color:#fff;padding:6px 8px;border-radius:8px;font:12px Kanit,sans-serif;line-height:1.35;pointer-events:none;display:none;width:196px;box-sizing:border-box;word-break:break-word';document.body.append(sq);document.head.insertAdjacentHTML('beforeend','<style>@media(orientation:portrait){#sqbox{top:316px!important;width:156px!important}}</style>');
+const mbox=document.createElement('div');mbox.id='mbox';mbox.style.cssText='position:fixed;left:8px;top:150px;z-index:6;background:#000a;color:#fff;border-radius:8px;font:12px Kanit,sans-serif;line-height:1.35;width:200px;box-sizing:border-box;word-break:break-word;display:none;overflow:hidden';
+mbox.innerHTML='<button id="mfold" style="width:100%;height:auto;border:0;border-radius:0;background:#1d2b22;color:#ffd21f;font:700 13px Kanit,sans-serif;padding:5px 8px;text-align:left;cursor:pointer;pointer-events:auto">▼ ภารกิจ</button><div id="mbody" style="padding:6px 8px"><div id="mmain"></div><hr style="border:0;border-top:1px solid #ffffff33;margin:5px 0"><div id="mside"></div></div>';
+document.body.append(mbox);const sq=mbox.querySelector('#mside'),mmain=mbox.querySelector('#mmain');
+let mfolded=false;mbox.querySelector('#mfold').onclick=e=>{mfolded=!mfolded;mbox.querySelector('#mbody').style.display=mfolded?'none':'block';e.target.textContent=(mfolded?'▶':'▼')+' ภารกิจ'};
+document.head.insertAdjacentHTML('beforeend','<style>#qt{display:none!important}@media(orientation:portrait){#mbox{top:198px!important;width:164px!important}}</style>');
+setInterval(()=>{const h=document.getElementById('dd');if(h)h.style.visibility='hidden'},300);
 const _sq=step;step=function(dt){_sq(dt);if(gun.userData.lh)gun.userData.lh.visible=!W.knife;if(W.knife){}if(!run||!M)return;
  if(!M.sides){const all=[...new Set(dinos.map(d=>+d.k))].filter(k=>k!=M.k&&!(M.prev||[]).includes(k)),ks=all.sort(()=>Math.random()-.5).slice(0,3);M.sides=ks.map(k=>({k,need:3,got:0}));M.left=900;M.seen=new Set(dinos.filter(d=>d.state=='dead'));
   if(!NET)for(const q of M.sides)for(let n=dinos.filter(d=>+d.k==q.k&&d.state!='dead').length;n<q.need;n++){const d=spawnNear(q.k,0,0,Math.random()*6.28,80+Math.random()*150);d.home={x:d.g.position.x,z:d.g.position.z}}}
@@ -56680,7 +56685,7 @@ const _sq=step;step=function(dt){_sq(dt);if(gun.userData.lh)gun.userData.lh.visi
   const far=Math.hypot(P.x-M.drop.x,P.z-M.drop.z);
   if(far<5&&P.loot){P.score+=P.loot;P.med++;say('💰 ขายของเถื่อนได้ +'+P.loot+' และชุดปฐมพยาบาล',4);P.loot=0;hud2();drawBody()}
   sq.innerHTML='💰 ลักลอบค้าของเถื่อน (ไม่บังคับ) '+(full?'✓ ครบ':NET?'':'⏱ '+(M.left/60|0)+':'+String(M.left%60|0).padStart(2,'0'))+M.sides.map(q=>`<br>🦴 ${KINDS[q.k].name} ${q.got}/${q.need}${q.got==q.need?' ✓':''}`).join('')+`<br>ของที่ถือ: ${P.loot||0}<br>จุดส่งของ: ${Math.round(far)} ม.`};
-setInterval(()=>sq.style.display=run&&M?'block':'none',300);
+setInterval(()=>mbox.style.display=run&&M?'block':'none',300);
 /* ===== ปากกระบอก ควัน เลือด รอยกระสุน ===== */
 const fxs=[],wounds=[],ballG=new T.SphereGeometry(1,7,5),holeG=new T.CircleGeometry(1,9);
 function muzzle(dir){cam.updateMatrixWorld(true);let a;
@@ -57022,7 +57027,7 @@ qb.onpointerdown=e=>{e.preventDefault();e.stopPropagation();qshow(!open_())};$('
 for(const t of['pointerdown','mousedown','touchstart','wheel'])qw.addEventListener(t,e=>e.stopPropagation(),{passive:true});
 addEventListener('keydown',e=>{if(open_()){if(['KeyJ','Escape','KeyP','KeyM'].includes(e.code)){e.preventDefault();qshow(false)}e.stopImmediatePropagation()}else if(e.code=='KeyJ'&&!e.repeat)qshow(true)},true);
 const tr=document.createElement('div');tr.id='qt';tr.className='a';document.body.append(tr);
-function track(){if(!run||!M){tr.style.display='none';return}tr.style.display='block';
+function track(){tr.style.display='none';const mm=document.getElementById('mmain');if(mm&&run&&M){const out=M.got<0||!!M.out,boss=!!M.boss,c=cell(M.i),dist=(x,z)=>Math.round(Math.hypot(P.x-x,P.z-z))+' ม.';mm.innerHTML='🎯 <b>ภารกิจหลัก</b><br>'+(out?'หนีที่ลำแสงสีทองกลางเกาะ · '+dist(0,0):boss?'ล้ม Alpha '+KINDS[M.boss.k].name:'เก็บฟอสซิล'+M.part+' '+KINDS[M.k].name+' '+M.got+'/'+M.need+'<br>'+isle(M.i)+' · '+dist(c[0],c[1]))+'<br><small>🧭 สำรวจถิ่น '+Math.min(6,visited.size)+'/6</small>'}return;if(!run||!M){tr.style.display='none';return}tr.style.display='block';
  const out=M.got<0||!!M.out,boss=!!M.boss,name=KINDS[M.k].name,c=cell(M.i),dist=(x,z)=>Math.round(Math.hypot(P.x-x,P.z-z))+' ม.';
  tr.innerHTML='<b>📜 ภารกิจ</b><div>'+(out?'หนีที่ลำแสงสีทองกลางเกาะ · '+dist(0,0):boss?'ล้ม Alpha '+KINDS[M.boss.k].name:'เก็บฟอสซิล'+M.part+' '+name+' '+M.got+'/'+M.need+'<br>'+isle(M.i)+' · '+dist(c[0],c[1]))+'</div><small>🧭 สำรวจถิ่น '+Math.min(6,visited.size)+'/6</small>'}
 setInterval(track,300);
