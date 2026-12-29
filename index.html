@@ -3,6 +3,16 @@
 <title>เกาะปลดหนี้ (Dino Debt)</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="เกมยิงมุมมองบุคคลที่หนึ่ง ล่าไดโนเสาร์ในป่า 3 มิติ ย่อง เล็งกล้อง และหลบนักล่า เล่นได้ทั้งมือถือและคอม A first-person dinosaur hunting game.">
+<script>
+if(window.name!=='dd-land'&&matchMedia('(pointer:coarse)').matches){
+ window.stop();
+ document.documentElement.innerHTML='<head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}iframe{position:fixed;border:0;left:0;top:0;width:100vw;height:100vh;height:100dvh;transform-origin:0 0}body.rot iframe{left:100vw;width:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));width:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:100vw;top:env(safe-area-inset-top,0px);transform:rotate(90deg)}</style></head><body></body>';
+ const fr=document.createElement('iframe');fr.name='dd-land';fr.allow='fullscreen; autoplay';fr.allowFullscreen=true;fr.src=location.href;document.body.append(fr);
+ let play=false;const up=()=>document.body.classList.toggle('rot',play&&innerHeight>innerWidth);
+ addEventListener('message',e=>{if(e.source===fr.contentWindow&&e.data&&'ddPlay'in e.data){play=e.data.ddPlay;up()}});
+ addEventListener('resize',up);
+}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -63,7 +73,7 @@ body.menu #eye,body.menu #dd,body.menu #bd{display:none!important}
 <div class="a" id="eye" style="left:50%;top:56%;transform:translateX(-50%);width:190px;text-align:center;font-size:14px;display:none"><div style="height:10px;border:2px solid #f1ead2;border-radius:6px;background:#0008;overflow:hidden"><i id="eyef" style="display:block;height:100%;width:0"></i></div><span id="eyet"></span></div>
 <div class="a" id="stat"></div><canvas class="a" id="radar" width="264" height="264" style="width:132px;height:132px"></canvas><div class="a" id="msg"></div>
 <div class="a" id="vit"></div><div class="a" id="bar"><i></i></div><button class="b" id="breath">กลั้นใจ</button><div class="a" id="blood"></div><button class="b" id="ir">อินฟรา<br>เรด</button><div id="joy"><i></i></div>
-<button class="b" id="fire">ยิง</button><button class="b" id="zoom">กล้อง</button><button class="b" id="rel">บรรจุ</button><button class="b" id="duck">ย่อง</button><button class="b" id="runb">วิ่ง</button><button class="b" id="swap">สลับ</button><button class="b" id="mapb">แผนที่</button><div id="big" hidden><b id="bname"></b><canvas id="bc" width="300" height="300"></canvas><span>ลูกศรขาว = คุณ · ส้ม = นักล่า · เขียว = กินพืช · แดง = กำลังไล่ · 🦴 เป้าหมาย · 🦴 ฟอสซิล · ☠️ Alpha · 🚁 จุดหนี · 💧🍖🔫➕ เสบียง (เกมหยุดชั่วคราว)</span><div style="display:flex;gap:8px;align-items:center"><button id="mzo" style="width:auto;height:auto;border-radius:8px;padding:6px 14px">➖</button><button id="mzr" style="width:auto;height:auto;border-radius:8px;padding:6px 14px">100%</button><button id="mzi" style="width:auto;height:auto;border-radius:8px;padding:6px 14px">➕</button><button id="close">ปิดแผนที่</button></div></div>
+<button class="b" id="fire">ยิง</button><button class="b" id="zoom">กล้อง</button><button class="b" id="rel">บรรจุ</button><button class="b" id="duck">ย่อง</button><button class="b" id="runb">วิ่ง</button><button class="b" id="lamp">ไฟฉาย</button><button class="b" id="swap">สลับ</button><button class="b" id="mapb">แผนที่</button><div id="big" hidden><b id="bname"></b><canvas id="bc" width="300" height="300"></canvas><span>ลูกศรขาว = คุณ · ส้ม = นักล่า · เขียว = กินพืช · แดง = กำลังไล่ · 🦴 เป้าหมาย · 🦴 ฟอสซิล · ☠️ Alpha · 🚁 จุดหนี · 💧🍖🔫➕ เสบียง (เกมหยุดชั่วคราว)</span><div style="display:flex;gap:8px;align-items:center"><button id="mzo" style="width:auto;height:auto;border-radius:8px;padding:6px 14px">➖</button><button id="mzr" style="width:auto;height:auto;border-radius:8px;padding:6px 14px">100%</button><button id="mzi" style="width:auto;height:auto;border-radius:8px;padding:6px 14px">➕</button><button id="close">ปิดแผนที่</button></div></div>
 <div id="menu"><header><h1>เกาะปลดหนี้ (Dino Debt)</h1><p id="info">ภารกิจ: เก็บฟอสซิล ล้ม Alpha แล้วหนีออกจากเกาะ</p><p style="font-size:13px;opacity:.85">คุณติดหนี้เศรษฐีผู้มีอิทธิพลจนถูกจับมาปล่อยบนเกาะไดโนเสาร์ ทางรอดเดียวคือล่าไดโนเสาร์และเก็บฟอสซิลกระดูกไปส่งให้เขานำไปประมูล แลกกับอิสรภาพและการปลดหนี้</p></header>
 <nav><button data-t="t0">คลังอาวุธ</button><button data-t="t4">อาชีพ</button><button data-t="t3">เวลา</button><button data-t="t1">ไดโนเสาร์</button><button data-t="t2">วิธีเล่น</button></nav>
 <div id="scroll">
@@ -56499,7 +56509,7 @@ function hostHit(id,m,c){const d=dinos[m.i];if(!d||d.state=='dead')return;effect
 function reward(r){if(r.k)(P.kl=P.kl||[]).push(r.name),P.kills++;P.score+=r.pts;say((r.k?'ล้ม':'ช่วยล่า')+r.name+' +'+r.pts)}
 function join(){const code=$('rc').value.trim();if(!/^\d{4}$/.test(code))return ns('ใส่รหัสเป็นตัวเลข 4 หลัก');if(!netConnect())return;
   sock.on('msg',({m})=>{if(!NET)return;if(m.t=='lobby'){lobbyState=m.players||[];if(typeof m.tod==='number'){tod=m.tod;applyTime()}renderLobby();return}if(m.t=='wipe'){end('แพ้! ทั้งทีมล้มหมดแล้ว');return}if(m.t=='go'){tod=m.tod;seed=m.seed;homeSeed=seed;HOMES=null;seeded(()=>buildWorld(m.map));soloGo();dinos.forEach(d=>scene.remove(d.g));dinos=[];m.list.forEach(spawn);seeded(supplies);m.items.forEach((t,n)=>t&&gone(n,t));if(m.sx!==undefined){const a=Math.random()*6.28,r=4+Math.random()*4;P.x=m.sx+Math.cos(a)*r;P.z=m.sz+Math.sin(a)*r;push(P,.6);P.fy=undefined}else rndSpawn();sendT=0}
-   else if(!run)return;else if(m.t=='snap'){TK=m.tk;NET.goal=m.goal;NL=m.nl;setFx(m.fx);m.d.forEach((n,i)=>{let d=dinos[i];if(!d){spawn(n.k);d=dinos[i];d.g.position.set(n.x,0,n.z)}if(n.b)makeBoss(d);if(n.state=='dead'){if(d.state!='dead')kill(d)}else{d.net=n;d.ip=netAim(d.ip,d.g.position,n.x,n.z);d.state=n.state;d.tagT=Math.max(d.tagT||0,n.tg)}});m.p.forEach(p=>moveAv(NET.av,p.id,p));for(const id in NET.av)if(!m.p.some(p=>p.id==id)){scene.remove(NET.av[id]);delete NET.av[id]}}
+   else if(!run)return;else if(m.t=='snap'){if(m.ms)window.misIn(m.ms);TK=m.tk;NET.goal=m.goal;NL=m.nl;setFx(m.fx);m.d.forEach((n,i)=>{let d=dinos[i];if(!d){spawn(n.k);d=dinos[i];d.g.position.set(n.x,0,n.z)}if(n.b)makeBoss(d);if(n.state=='dead'){if(d.state!='dead')kill(d)}else{d.net=n;d.ip=netAim(d.ip,d.g.position,n.x,n.z);d.state=n.state;d.tagT=Math.max(d.tagT||0,n.tg)}});m.p.forEach(p=>moveAv(NET.av,p.id,p));for(const id in NET.av)if(!m.p.some(p=>p.id==id)){scene.remove(NET.av[id]);delete NET.av[id]}}
    else if(m.t=='fire'){spawnTracer(m);if(NET.av[m.id])NET.av[m.id].recoil=1}
    else if(m.t=='bm')bossMark(m);else if(m.t=='fl')flyNet(m.l);else if(m.t=='grab')grabbed(m.i,m.a);else if(m.t=='hurt'&&!P.car&&!P.kc&&!P.down&&!(m.j&&P.jy>.45)){const d=dinos[m.i];P.hp-=m.dmg;P.hurt=.6;P.shake=1.5;P.killer=d;P.kt=P.time;bite(d)}
    else if(m.t=='kill')reward(m);else if(m.t=='item')gone(m.n);else if(m.t=='revived'){P.down=0;P.hp=Math.round(P.mhp*.3);P.food=Math.max(P.food,25);P.water=Math.max(P.water,25);gun.visible=true;say('เพื่อนชุบคุณแล้ว',3)}else if(m.t=='udrop')spawnRemoteDrop(m);else if(m.t=='utake')removeRemoteDrop(m.id);else if(m.t=='say')say(m.s,4);else if(m.t=='win'){P.win=8;say('ล้ม Alpha สำเร็จ รอยานรับกลับ',8)}});
@@ -56526,7 +56536,7 @@ function fieldTick(dt){const looking=(W&&W.tag)||(cls==1&&(bT>=1||scoped));let h
 function extra(dt){fieldTick(dt);downTick(dt);if(NET&&NET.host)hostTick(dt);binoTick(dt);NL=Math.max(0,NL-7*dt);const b=nbar.lastElementChild.firstElementChild;b.style.width=NL+'%';b.style.background=NL>65?'#e2452c':NL>30?'#e8a62a':'#9fd65a';
  for(let i=tracers.length-1;i>=0;i--){const o=tracers[i];o.t-=dt;if(o.ln.material&&o.ln.material.transparent)o.ln.material.opacity=Math.max(0,o.t/.16);if(o.t<=0){scene.remove(o.ln);tracers.splice(i,1)}}if(!NET)return;avTick(dt);if((sendT-=dt)>0)return;sendT=.1;const me={t:'pos',x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch,dk:P.duck?1:0,jy:P.jy||0,alive:P.hp>0,c:cls,dn:P.down>0,g:GUNS.indexOf(W),rl:P.rl?1-P.rl/rlT():0};if(!NET.host)return NET.up.send(me);
  const d=dinos.map(d=>({x:d.g.position.x,z:d.g.position.z,ry:d.rh||0,state:d.state,tg:d.tagT||0,k:d.k,b:d.boss||0,act:d.act&&{t:d.act.t,st:d.act.st}}));
- NET.peers.forEach(c=>c.send({t:'snap',d,tk:TK,goal:goal(),nl:NL,fx:BFX,p:[{...me,id:'host'},...NET.peers.filter(o=>o!=c&&o.pos).map(o=>({...o.pos,id:o.peer}))]}))}
+ NET.peers.forEach(c=>c.send({t:'snap',ms:window.misOut(),d,tk:TK,goal:goal(),nl:NL,fx:BFX,p:[{...me,id:'host'},...NET.peers.filter(o=>o!=c&&o.pos).map(o=>({...o.pos,id:o.peer}))]}))}
 // ---- โหมดร่วมทีมกับบอท ----
 const BOTNAME=['เอก','ฟ้า','ก้อง'],BOTCOL=[0x3a7bd5,0x3fa85a,0x9b59b6];
 function botTeam(){BOTS.forEach(b=>{scene.remove(b.g);scene.remove(b.line)});BOTS=[];if(!botMode||NET)return;TK=0;
@@ -57098,7 +57108,8 @@ const DEF_={fire:['ยิง','<path d="M9 21h6v-9c0-4-1.500-7-3-9-1.500 2-3 5-3
  hb:['ใช้ยา','<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'],
  sb:['สกิล','<path d="M13 2L4 14h7l-1 8 10-13h-7z"/>'],
  bino:['กล้องสองตา','<circle cx="6.500" cy="15" r="4.500"/><circle cx="17.500" cy="15" r="4.500"/><path d="M11 14h2M4 12l2-7h3l1 8M20 12l-2-7h-3l-1 8"/>'],
- runb:['วิ่ง (แตะเปิด/ปิด)','<circle cx="15" cy="4" r="2"/><path d="M6 9l5-2 4 3 4 1M11 7l-1 7 5 3v5M10 14l-3 5H3"/>'],
+ lamp:['ไฟฉาย','<path d="M7 3h10l-2 7v11H9V10zM8 6h8M12 13v3"/>'],
+  runb:['วิ่ง (แตะเปิด/ปิด)','<circle cx="15" cy="4" r="2"/><path d="M6 9l5-2 4 3 4 1M11 7l-1 7 5 3v5M10 14l-3 5H3"/>'],
   pz:['หยุดเกม','<path d="M8 4v16M16 4v16"/>'],swap:['สลับอาวุธ','<path d="M4 7h13l-3-3M20 17H7l3 3"/>']};
 const ids=Object.keys(DEF_);
 for(const id of ids){const b=$(id);b.innerHTML=ico(DEF_[id][1]);b.title=DEF_[id][0];b.setAttribute('aria-label',DEF_[id][0])}
@@ -57490,6 +57501,16 @@ function uArm(g){const a=uGrp(g,0,-.6,-.55);uBox(a,0x252f3d,.34,.1,.1,-.27);uBox
 const uArmAt=(a,t)=>a.position.set(-.3*(1-uWin(t,.05,.2))-.3*uWin(t,.86,1),-.23-.35*(1-uWin(t,.05,.2))-.35*uWin(t,.86,1),-.55);
 // แต่ละท่า: dur วินาที, at จังหวะที่ไอเทมออกฤทธิ์, look ก้ม(+)/เงย(-), sit ย่อตัว, stay หยุดเดิน
 const UA={
+ water:{dur:3.4,at:.5,eat:1,make(g){const c=uGrp(g),clear=(m,o)=>{m.material=m.material.clone();m.material.transparent=true;m.material.opacity=o;m.material.depthWrite=false;return m};
+   const liq=uCyl(c,0x3aa8ff,.034,.13,0,-.012);clear(uCyl(c,0xcdeeff,.039,.16),.35);clear(uCyl(c,0xcdeeff,.018,.035,0,.097,0,.039),.45);uCyl(c,0x1f6fd0,.0398,.045,0,-.01);const cap=uCyl(g,0xf4f4f4,.02,.022);return{c,liq,cap}},
+  run(t,p,h){const at=uKey(t,[[0,.3,-.65,-.5],[.15,.07,-.15,-.52],[.3,.07,-.15,-.52],[.43,.015,-.13,-.4],[.73,.01,-.08,-.39],[.83,.07,-.15,-.52],[.92,.07,-.15,-.52],[1,.35,-.75,-.45]]);
+   const tilt=1.9*uWin(t,.31,.45)-1.9*uWin(t,.72,.83);p.c.position.copy(at);p.c.rotation.set(tilt,0,0);
+   const left=1-.75*uWin(t,.45,.72);p.liq.scale.y=left;p.liq.position.y=-.077+.065*left;
+   const off=uWin(t,.18,.27)*(1-uWin(t,.83,.9)),mouth=V3(0,.125,0).applyEuler(p.c.rotation).add(at),away=V3(-.17,-.16,-.5);
+   p.cap.position.copy(mouth).lerp(away,off);p.cap.rotation.set(tilt*(1-off),(uWin(t,.14,.2)+uWin(t,.86,.92))*9,0);
+   h[1].position.set(at.x+.07,at.y-.035,at.z+.07);h[0].visible=t>.08&&t<.96;h[0].position.set(p.cap.position.x-.035,p.cap.position.y+.01,p.cap.position.z+.04)},
+  look:t=>-.32*uWin(t,.36,.5)*(1-uWin(t,.72,.84)),
+  cues:[[.16,()=>uN('highpass',3000,.25,.08)],[.19,()=>uN('highpass',3500,.2,.06)],[.47,()=>uT(330,150,.25,.11)],[.55,()=>uT(320,140,.25,.11)],[.63,()=>uT(300,135,.25,.11)],[.71,()=>uT(290,130,.22,.11)],[.89,()=>uN('highpass',3200,.2,.07)]]},
  soda:{dur:2.6,at:.35,eat:1,look:0,make(g){const c=uGrp(g);uCyl(c,0xd92b2b,.043,.13);uCyl(c,0xc8ced4,.039,.012,0,.07);uCyl(c,0xf4f4f4,.0445,.035);const tab=uBox(c,0x99a0a8,.016,.006,.028,0,.08,.012);return{c,tab}},
   run(t,p,h){const at=uKey(t,[[0,.3,-.65,-.5],[.18,.08,-.2,-.52],[.3,.08,-.2,-.52],[.45,.015,-.14,-.36],[.74,.01,-.09,-.34],[.86,.12,-.24,-.5],[1,.35,-.75,-.45]]);p.c.position.copy(at);
    p.c.rotation.set(1.95*uWin(t,.34,.48)-1.95*uWin(t,.76,.86),0,0);p.tab.rotation.x=-.8*uWin(t,.24,.28);
@@ -58120,19 +58141,42 @@ body.pc #runb,body.pc .mcfg{display:none!important}
   f.sd=!!f.dive;f.sc=car;f.bs=(f.bs||0)-dt;
   if(f.biting&&f.bs<=0){f.bs=.9;cry(f,1)}}}}
 </script>
-<div id="rot"><div style="font-size:54px">📱↻</div><b>หมุนโทรศัพท์เป็นแนวนอน</b><p>ถ้าจอไม่หมุน ให้ปิด “ล็อกการหมุนจอ”<br>iPhone: ศูนย์ควบคุม · Android: แถบตั้งค่าด่วน</p><button id="rotx">เล่นแนวตั้งต่อ</button></div>
+<script>
+{let folded=false,last=null;
+ const tell=()=>{const p=!document.body.classList.contains('menu');if(p!==last&&parent!==window){last=p;parent.postMessage({ddPlay:p},'*')}
+  if(p&&!folded&&matchMedia('(orientation:landscape) and (pointer:coarse)').matches){folded=true;$('mfold').click()}};
+ setInterval(tell,300);
+ $('go').addEventListener('click',()=>{if(matchMedia('(pointer:coarse)').matches)goFS();tell()});
+ addEventListener('orientationchange',()=>{for(const ms of[250,700])setTimeout(()=>dispatchEvent(new Event('resize')),ms)});
+}
+</script>
 <style>
-#rot{position:fixed;inset:0;z-index:100;background:#14201a;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
-#rotx{width:auto;height:auto;border-radius:10px;padding:10px 18px}
+#lamp{right:190px;bottom:200px}#lamp.on{background:#e8a62acc;color:#14201a}
+@media (orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-height:500px){#lamp{right:148px!important;bottom:72px!important}}
+@media (hover:hover) and (pointer:fine){#lamp{display:none!important}}
+body.pc #lamp{display:none!important}
 </style>
 <script>
-{const box=$('rot'),mq=matchMedia('(orientation:portrait) and (pointer:coarse)');let skip=false,held_=false,folded=false;
- setInterval(()=>{const show=mq.matches&&!skip&&run;box.style.display=show?'flex':'none';
-  if(show&&!paused&&!NET){paused=true;held_=true;keys={};mv={x:0,y:0}}else if(!show&&held_){paused=false;held_=false}
-  if(run&&!folded&&matchMedia('(orientation:landscape) and (pointer:coarse)').matches){folded=true;$('mfold').click()}},300);
- $('rotx').onclick=()=>{skip=true};
- $('go').addEventListener('click',()=>{skip=false;if(matchMedia('(pointer:coarse)').matches)goFS()});
- addEventListener('orientationchange',()=>{for(const ms of[250,700])setTimeout(()=>dispatchEvent(new Event('resize')),ms)});
+{const b=$('lamp');
+ b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();for(const n of['keydown','keyup'])dispatchEvent(new KeyboardEvent(n,{code:'KeyL'}))});
+ setInterval(()=>b.classList.toggle('on',!!(torch&&torch.visible)),250);
+}
+</script>
+<script>
+// ===== เป้าหมายล่า: ห้ามออกนอกพื้นที่ + ทุกคนเห็นเป้าหมายเดียวกันและยอดที่ถูกกำจัด =====
+{const R=75,idx=k=>keysK().indexOf(String(k));
+ const center=d=>{if(d==M.boss||+d.k==M.k)return cell(M.i);const q=(M.sides||[]).find(q=>q.k==+d.k);return q?cell(idx(q.k)):null};
+ const confine=()=>{for(const d of dinos){if(d.state=='dead'||d.hauled)continue;const c=center(d);if(!c)continue;
+   const p=d.g.position,dx=p.x-c[0],dz=p.z-c[1],r=Math.hypot(dx,dz);
+   if(d.zm!==M){d.zm=M;d.home={x:c[0],z:c[1]};if(r>R&&d!=M.boss){const a=Math.random()*6.28,s=Math.random()*R*.7;p.x=c[0]+Math.cos(a)*s;p.z=c[1]+Math.sin(a)*s;p.y=H(p.x,p.z);continue}}
+   if(r>R){p.x=c[0]+dx/r*R;p.z=c[1]+dz/r*R;p.y=H(p.x,p.z);d.home={x:c[0],z:c[1]};d.lure={x:c[0],z:c[1],t:3,run:0}}}};
+ const log=()=>{for(const d of dinos){if(d.state!='dead'||d.tlog===M||!center(d))continue;d.tlog=M;M.log=M.log||{};const n=d.K.name;M.log[n]=(M.log[n]||0)+1;
+   const s='🎯 เป้าหมายถูกกำจัด: '+n+' (รวม '+M.log[n]+' ตัว)';say(s,3);if(NET)toAll({t:'say',s})}};
+ const _s=step;step=function(dt){_s(dt);if(!run||!M||(NET&&!NET.host))return;confine();log()};
+ window.misOut=()=>M&&{k:M.k,i:M.i,part:M.part,need:M.need,sides:M.sides,left:M.left,log:M.log||{},boss:M.boss?dinos.indexOf(M.boss):-1};
+ window.misIn=s=>{if(!M||!s)return;Object.assign(M,{k:s.k,i:s.i,part:s.part,need:s.need,log:s.log});if(s.sides){M.sides=s.sides;M.left=s.left;M.seen=M.seen||new Set(dinos.filter(d=>d.state=='dead'))}if(s.boss>=0&&dinos[s.boss])M.boss=dinos[s.boss]};
+ const box=document.createElement('div');box.id='mkill';$('mside').after(box);
+ setInterval(()=>{if(!M)return;const e=Object.entries(M.log||{});box.innerHTML=e.length?'<b>☠️ กำจัดแล้ว</b>'+e.map(([n,c])=>'<br>'+n+' × '+c).join(''):''},500);
 }
 </script>
 </body></html>
