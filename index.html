@@ -55482,6 +55482,21 @@ addGun(['.470 Nitro Express',480,.8,2,16,4.2,40,1.1,.04,6240300,0,1.3,'ลำก
 addGun(['Anti-Armor Rifle',380,2.2,4,20,3.8,16,1.4,.055,3355960,0,1.5,'ทำลายเกราะสัตว์ตัวใหญ่'],{armor:.9});
 const OWN=[['Remington','M24','สไนเปอร์มาตรฐาน','AWM','Barrett','CheyTac','Anti-Armor'],['Varmint','หน้าไม้','VSS','Tracker'],['M110','Dragunov','Kar98k'],['Lever','Pump','.470','ปืนยาสลบ']];
 OWN.forEach((l,c)=>l.forEach((n,r)=>Object.assign(gunBy(n),{cls:c,rank:r})));
+/* ===== ปืนกลเบา (SMG/AR จริง) 10 + ปืนกลหนักจริง 10 ===== */
+for(const[n,dmg,cd,mag,res,rl,col]of[
+ ['Kriss Vector',38,.07,33,396,1.9,0x2b2e33],['UZI',34,.08,32,384,1.8,0x3a3f45],
+ ['M4A1',42,.09,30,360,2.0,0x2f3a2c],['FAMAS F1',40,.08,25,300,2.1,0x4a5138],
+ ['AK-47',52,.11,30,360,2.2,0x6b4a2f],['MP5',36,.08,30,360,1.9,0x22252a],
+ ['P90',35,.07,50,500,2.3,0x55595e],['Steyr AUG',43,.09,30,360,2.1,0x5a6148],
+ ['SCAR-L',44,.10,30,360,2.1,0x8a7a4a],['HK416',43,.09,30,360,2.0,0x333a44]])
+ addGun([n,dmg,cd,mag,res,rl,30,.85,.04,col,0,1,'ปืนกลเบา ยิงรัว'],{auto:1,mg:1,cls:4,rank:100+GUNS.length});
+for(const[n,dmg,cd,mag,res,rl,col]of[
+ ['M249 SAW',48,.09,100,800,4.2,0x2f3a2c],['MG42',55,.06,100,800,4.5,0x3a3f45],
+ ['PKM',60,.10,100,800,4.6,0x4a5138],['M60',62,.11,100,800,4.8,0x333a44],
+ ['RPK',50,.10,75,600,3.6,0x6b4a2f],['Negev NG7',58,.09,100,800,4.4,0x55595e],
+ ['HK21',56,.09,100,800,4.5,0x2b2e33],['M2 Browning .50',95,.16,100,600,6.0,0x3a4048],
+ ['DShK',92,.15,50,400,5.8,0x4a5138],['M134 Minigun',45,.04,200,1600,5.5,0x22252a]])
+ addGun([n,dmg,cd,mag,res,rl,24,1.15,.055,col,0,1.4,'ปืนกลหนัก ยิงรัว ดาเมจสูง'],{auto:1,mg:1,heavy:1,cls:4,rank:200+GUNS.length});
 for(const n of['Barrett','CheyTac'])gunBy(n).heavy=1;gunBy('Kar98k').fov=32;
 const DEF=OWN.map(l=>GUNS.indexOf(gunBy(l[0]))),rlT=()=>W.rl*(P.dm&&P.dm[1]?1.6:1);
 const bodyMul=d=>W.armor||(/Tyranno|Rex|Triceratops|Ankylo|Nodo|Stego|Torosaurus|Styraco/.test(d.K.name)||d.K.old>1.6?.4:d.K.old>1?.55:.7);
@@ -55508,9 +55523,9 @@ const _bgM=buildGun;buildGun=function(g,w){if(!w.ml)return _bgM(g,w);g.clear();c
  
  else B(w.col,.035,hw,hl,0,0,tip-hl/2)};let slot=0,W=GUNS[DEF[0]],held=0;
 const ZC={2:0xff5a3c,3:0xffd21f,4:0x4fd8ff,6:0xb070ff,8:0x60ff80},ZL={2:[.16,.04],3:[.25,.045],4:[.34,.05],6:[.38,.055],8:[.42,.06]};
-function setOptic(w,z){w.zoom=z;w.scope=z?1:0;w.fov=z?72/z:54}
+function setOptic(w,z){w.zoom=z;w.scope=z?1:0;w.fov=z==1?48:z?72/z:54}
 GUNS.forEach(w=>setOptic(w,0));
-const rollOptic=()=>{const r=Math.random();return r<.5?0:r<.75?2:r<.9?3:4};
+const rollOptic=()=>{const r=Math.random();return r<.5?0:r<.75?2:r<.9?3:4};const rollOpticFor=gi=>{if(catOf(GUNS[gi])=='สไนเปอร์'){const r=Math.random();return r<.7?0:r<.85?4:r<.95?6:8}return rollOptic()};
 var MT={};
 const lm2={},flat=c=>lm2[c]||(lm2[c]=new T.MeshLambertMaterial({color:c}));
 function buildGun(g,w){g.clear();const n=7,B=(c,a,b,d,x,y,z,rx=0)=>{const m=box(g,flat(c),a,b,d,x,y,z);m.rotation.x=rx;return m};
@@ -55532,15 +55547,41 @@ function buildGun(g,w){g.clear();const n=7,B=(c,a,b,d,x,y,z,rx=0)=>{const m=box(
   for(let i=0;i<3+k%4;i++)X(K,.09,.09,.022,0,.025,end+.12+i*.055);
   if(k%2)for(const x of[-.07,.07])X(M,.018,.2,.018,x,-.08,end+.1);
   X(C2,.112,.018,.2,0,.035,-.08);}}
-function hands(){const lh=new T.Group();gun.add(lh);gun.userData.lh=lh;const h=(c,a,b,d,x,y,z,rx=0,ry=0)=>{const m=box(x<0||z<-.3?lh:gun,flat(c),a,b,d,x,y,z);m.rotation.set(rx,ry,0)};
+function hands(){if(gun.userData.lh)gun.remove(gun.userData.lh);const lh=new T.Group();gun.add(lh);gun.userData.lh=lh;const h=(c,a,b,d,x,y,z,rx=0,ry=0)=>{const m=box(x<0||z<-.3?lh:gun,flat(c),a,b,d,x,y,z);m.rotation.set(rx,ry,0)};
  const SUIT=0x252f3d,PLATE=0x55657a,OR=0xd9622b,GL=0x14171b;
- if(W.knife){const k=new T.Group(),V=(x,y,z)=>new T.Vector3(x,y,z).normalize(),Z=V(.902,-.381,.201),Y=V(.372,.924,.083);
-  const kb=new T.Group(),roll=(g,y)=>g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(Z),y,Z));
-  [...gun.children].forEach(c=>c!==lh&&kb.add(c));gun.add(kb,k);roll(kb,Y);roll(k,Y);
-  const f=(c,a,b,d,x,y,z)=>box(k,flat(c),a,b,d,x,y,z),SKIN=0xb98260;f(GL,.085,.085,.135,-.008,-.012,-.048);
-  for(let i=0;i<4;i++){f(GL,.1,.034,.03,0,-.052,-.1+i*.034);f(SKIN,.035,.03,.028,-.045,-.03,-.1+i*.034)}f(GL,.035,.035,.07,-.018,.035,-.055);f(SKIN,.028,.028,.045,-.022,.038,-.105);
-  const d=V(.6,-.62,.45),arm=(c,w,len,t)=>{const m=box(gun,flat(c),w,w,len,0,0,0);m.position.set(-.045,.01,-.01).addScaledVector(d,t);m.quaternion.setFromUnitVectors(V(0,0,1),d)};
-  arm(SKIN,.085,.08,.085);arm(SUIT,.12,.4,.32);arm(PLATE,.132,.15,.24);arm(OR,.138,.03,.37);return}
+ if(W.knife){const V=(x,y,z)=>new T.Vector3(x,y,z).normalize(),n=W.name;
+  const SPEC={
+   'มีด':[[.45,-.35,.82],-.03,0,1],
+   'มีดมาเชเต':[[.42,-.38,.82],-.02,0,1],
+   'ดาบคาตานะ':[[.34,-.3,.89],-.13,.03,1],
+   'ขวานดับเพลิง':[[.3,-.34,.89],.03,-.32,0],
+   'ขวานล่าสัตว์':[[.42,-.38,.82],-.01,0,0],
+   'หอกยาว':[[.16,-.16,.97],.03,-.38,0],
+   'ค้อนปอนด์':[[.3,-.34,.89],.03,-.33,0],
+   'ชะแลง':[[.42,-.38,.82],-.02,0,0],
+   'ไม้เบสบอลตอกตะปู':[[.42,-.38,.82],-.02,0,0],
+   'กระทะเหล็ก':[[.42,-.38,.82],-.02,0,0]};
+  const sp=SPEC[n]||SPEC['มีด'],Z=V(...sp[0]);
+  let Y=V(0,1,0).addScaledVector(Z,-Z.y).normalize();if(sp[3])Y=Y.negate();
+  window.MD=Z.clone().negate();
+  const kb=new T.Group(),k=new T.Group();
+  [...gun.children].forEach(c=>c!==lh&&kb.add(c));gun.add(kb,k);
+  const basis=new T.Matrix4().makeBasis(Y.clone().cross(Z),Y,Z);
+  kb.quaternion.setFromRotationMatrix(basis);k.quaternion.copy(kb.quaternion);
+  const f=(c,a,b,d,x,y,z)=>box(k,flat(c),a,b,d,x,y,z),SKIN=0xb98260;
+  const fist=(gz,left)=>{const s=left?-1:1;
+   f(GL,.082,.082,.13,0,0,gz);
+   for(let i=0;i<4;i++){f(GL,.09,.03,.03,0,-.042,gz-.052+i*.035);
+    f(SKIN,.026,.026,.026,s*-.045,-.024,gz-.052+i*.035)}
+   const th=f(GL,.034,.034,.085,s*.045,.038,gz-.01);th.rotation.x=.5;
+   f(SKIN,.028,.028,.04,s*.05,.055,gz-.045)};
+  fist(sp[1],0);if(sp[2])fist(sp[2],1);
+  const arm=(gz,dir)=>{const d=V(...dir),from=Z.clone().multiplyScalar(gz);
+   const seg=(c,w,len,t)=>{const m=box(gun,flat(c),w,w,len,0,0,0);
+    m.position.copy(from).addScaledVector(d,t);m.quaternion.setFromUnitVectors(V(0,0,1),d)};
+   seg(SKIN,.075,.09,.07);seg(SUIT,.102,.42,.33);seg(PLATE,.112,.16,.25);seg(OR,.118,.03,.38)};
+  arm(sp[1],[.55,-.72,.42]);if(sp[2])arm(sp[2],[-.55,-.72,.42]);
+  return}
  if(W.pist){/* two-handed grip */
   h(GL,.1,.11,.095,.018,-.11,-.025);h(GL,.025,.025,.09,.042,-.052,-.11);h(SUIT,.11,.11,.42,.11,-.23,.2,.55,.3);h(PLATE,.125,.125,.16,.1,-.215,.17,.55,.3);h(OR,.132,.132,.035,.14,-.275,.3,.55,.3);
   h(GL,.075,.095,.11,-.045,-.135,-.055);h(SUIT,.11,.11,.42,-.17,-.25,.12,.5,-.55);h(PLATE,.125,.125,.16,-.15,-.235,.09,.5,-.55);return}
@@ -55974,14 +56015,14 @@ function reloadSound(T_){const at=(p,f,v,l,low)=>later(T_*p,t=>{noise(t,'bandpas
 
 function myStep(v){sfx(v,0,(n,o)=>{n('lowpass',lava()?1400:800,.7,.11);n('highpass',lava()?2500:4000,.15,.06);o(110,60,.35,.08)})}
 // ไอเทมดรอปตามซากสิ่งปลูกสร้าง
-const ITEM={at_light:['ไฟฉายติดปืน',0xff9a2a],at_sup:['ท่อเก็บเสียง',0xff9a2a],at_cmp:['คอมเพนเซเตอร์',0xff9a2a],at_vg:['กริปตั้ง',0xff9a2a],at_ag:['กริปเฉียง',0xff9a2a],at_bi:['ขาทราย',0xff9a2a],at_ext:['แม็กขยาย',0xff9a2a],at_qk:['แม็กโหลดไว',0xff9a2a],at_dr:['แม็กกลอง',0xff9a2a],at_st:['พานท้ายยุทธวิธี',0xff9a2a],at_ck:['แผ่นรองแก้ม',0xff9a2a],sc6:['กล้อง ×6',0xb070ff],sc8:['กล้อง ×8',0x60ff80],sc2:['กล้อง ×2',0xff5a3c],sc3:['กล้อง ×3',0xffd21f],sc4:['กล้อง ×4',0x4fd8ff],suture:['อุปกรณ์เย็บแผล',0x3fd0c0],blood:['กล่องบรรจุเลือด',0xff4040],vial:['หลอดบรรจุเลือด',0xc0103a],gun:['ปืน',0x55702f],bandage:['ผ้าพันแผล',0xeeeeee],soda:['น้ำอัดลม',0xd92b2b],torch:['ไฟฉาย',0xf2d23a],camp:['ชุดก่อกองไฟ',0x8a5a30],water:['ขวดน้ำ',0x3aa8ff],food:['อาหารกระป๋อง',0xe8862a],ammo:['กล่องกระสุน',0x5f8f35],med:['ชุดปฐมพยาบาล',0xf4f4f4]};
+const ITEM={at_light:['ไฟฉายติดปืน',0xff9a2a],at_sup:['ท่อเก็บเสียง',0xff9a2a],at_cmp:['คอมเพนเซเตอร์',0xff9a2a],at_vg:['กริปตั้ง',0xff9a2a],at_ag:['กริปเฉียง',0xff9a2a],at_bi:['ขาทราย',0xff9a2a],at_ext:['แม็กขยาย',0xff9a2a],at_qk:['แม็กโหลดไว',0xff9a2a],at_dr:['แม็กกลอง',0xff9a2a],at_st:['พานท้ายยุทธวิธี',0xff9a2a],at_ck:['แผ่นรองแก้ม',0xff9a2a],at_brake:['เบรกปากกระบอก',0xff9a2a],at_thumb:['กริปนิ้วโป้ง',0xff9a2a],at_belt:['สายกระสุนยาว',0xff9a2a],at_laser:['เลเซอร์ชี้เป้า',0xff9a2a],at_barrel:['ลำกล้องยาว',0xff9a2a],sc1:['จุดแดง ×1',0xff2222],sc6:['กล้อง ×6',0xb070ff],sc8:['กล้อง ×8',0x60ff80],sc2:['กล้อง ×2',0xff5a3c],sc3:['กล้อง ×3',0xffd21f],sc4:['กล้อง ×4',0x4fd8ff],suture:['อุปกรณ์เย็บแผล',0x3fd0c0],blood:['กล่องบรรจุเลือด',0xff4040],vial:['หลอดบรรจุเลือด',0xc0103a],gun:['ปืน',0x55702f],bandage:['ผ้าพันแผล',0xeeeeee],soda:['น้ำอัดลม',0xd92b2b],torch:['ไฟฉาย',0xf2d23a],camp:['ชุดก่อกองไฟ',0x8a5a30],water:['ขวดน้ำ',0x3aa8ff],food:['อาหารกระป๋อง',0xe8862a],ammo:['กล่องกระสุน',0x5f8f35],med:['ชุดปฐมพยาบาล',0xf4f4f4]};
 let items=[],ships=[];
 // [ชื่อ Tier, น้ำหนักโอกาสดรอป]
 function tierOf(w){const n=w.name;return /Barrett|CheyTac|Anti-Armor/.test(n)?['ตำนาน',.3]:/AWM/.test(n)?['มหากาพย์',.8]:/M24|สไนเปอร์|Remington/.test(n)?['หายากมาก',2]:/M110|Dragunov|Kar98k|VSS|470/.test(n)||w.mg?['หายาก',5]:['ทั่วไป',10]}
 function rollGun(list){let x=Math.random()*list.reduce((a,i)=>a+tierOf(GUNS[i])[1],0);for(const i of list)if((x-=tierOf(GUNS[i])[1])<=0)return i;return list[0]}
 function gunMesh(i,sc=0){const o=new T.Group(),m=new T.Group(),z=GUNS[i].zoom;setOptic(GUNS[i],sc);buildGun(m,GUNS[i]);setOptic(GUNS[i],z);m.rotation.z=Math.PI/2;m.scale.setScalar(1.4);m.position.y=.12;o.add(m);return o}
 function supplies(){items.forEach(i=>scene.remove(i.g));ships.forEach(h=>scene.remove(h.g));items=[];ships=[];
- const pool=['at_sup','at_cmp','at_vg','at_ag','at_bi','at_ext','at_qk','at_dr','at_st','at_ck','at_light','at_light','sc6','sc8','sc2','sc2','sc3','sc4','gun','ammo','ammo','med','bandage','suture','blood','vial','bandage','suture','soda','food','torch','camp'],guns=GUNS.flatMap((w,i)=>w.extra?[i]:[]).concat(OWN.flat().map(n=>GUNS.indexOf(gunBy(n)))).concat(GUNS.flatMap((w,i)=>w.mg?[i]:[]));
+ const pool=['at_sup','at_cmp','at_vg','at_ag','at_bi','at_ext','at_qk','at_dr','at_st','at_ck','at_light','at_light','at_brake','at_thumb','at_belt','at_laser','at_barrel','sc1','sc1','sc6','sc8','sc2','sc2','sc3','sc4','gun','ammo','ammo','med','bandage','suture','blood','vial','bandage','suture','soda','water','water','food','torch','camp'],guns=GUNS.flatMap((w,i)=>w.extra?[i]:[]).concat(OWN.flat().map(n=>GUNS.indexOf(gunBy(n)))).concat(GUNS.flatMap((w,i)=>w.mg?[i]:[]));
  const itemModel=(type,gi,sc)=>{const g=new T.Group(),M=c=>flat(c),addM=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;g.add(m);return m};
   const b=(c,w,h,d,x,y,z,rx=0,ry=0,rz=0)=>addM(new T.BoxGeometry(w,h,d),M(c),x,y,z,rx,ry,rz);
   const cy=(c,r1,r2,h,x,y,z,rx=0,seg=12)=>addM(new T.CylinderGeometry(r1,r2,h,seg),M(c),x,y,z,rx);
@@ -56002,7 +56043,7 @@ function supplies(){items.forEach(i=>scene.remove(i.g));ships.forEach(h=>scene.r
   else if(type=='camp'){for(let i=0;i<6;i++){const a=i/6*6.283;b(0x6f6a62,.16,.12,.14,Math.cos(a)*.36,.06,Math.sin(a)*.36,0,-a)}for(let i=0;i<3;i++)b(0x6b4423,.52,.1,.1,0,.11,0,0,i*1.047,.25);addM(new T.ConeGeometry(.22,.46,7),new T.MeshBasicMaterial({color:0xff8a1a}),0,.32,0);addM(new T.ConeGeometry(.12,.28,6),new T.MeshBasicMaterial({color:0xffe066}),0,.28,0)}
   const gem=new T.Mesh(new T.OctahedronGeometry(.13),new T.MeshBasicMaterial({color:ITEM[type][1]}));gem.position.y=1.15;g.add(gem);window.mkItem=itemModel;
   return g};
- const add=(x,z,type)=>{const o={x,z};push(o,.8);if(H(o.x,o.z)<-3.5)return;const gi=rollGun(guns),sc=type=='gun'&&!(GUNS[gi].pist||GUNS[gi].knife||catOf(GUNS[gi])=='ปืนพิเศษ')?rollOptic():0,g=itemModel(type,gi,sc);
+ const add=(x,z,type)=>{const o={x,z};push(o,.8);if(H(o.x,o.z)<-3.5)return;const gi=rollGun(guns),sc=type=='gun'&&!(GUNS[gi].pist||GUNS[gi].knife||catOf(GUNS[gi])=='ปืนพิเศษ')?rollOpticFor(gi):0,g=itemModel(type,gi,sc);
   g.position.set(o.x,H(o.x,o.z),o.z);scene.add(g);items.push({x:o.x,z:o.z,type,g,t:0,gun:gi,sc})};
  for(const[x,z]of SITES){add(x,z-5,'gun');for(const[a,b]of[[6,3],[-6,4],[0,8]])add(x+a,z+b,pool[Math.random()*pool.length|0])}
  for(let k=0;k<90;k++){const L=edgeLim()-20;add((Math.random()*2-1)*L,(Math.random()*2-1)*L,k%2?'gun':pool[(k/2)%pool.length])}}
@@ -56260,7 +56301,7 @@ const MKEYS={
  'ไม้เบสบอลตอกตะปู':[[.3,[.45,-.05,-.45],[.8,.45,-.3]],[.48,[.05,-.12,-.68],[-.9,.15,-.4]],[.66,[-.4,-.18,-.45],[-.85,-.3,.1]]],
  'กระทะเหล็ก':[[.26,[.42,-.12,-.5],[.9,.1,-.35]],[.44,[0,-.14,-.7],[-.95,0,-.3]],[.6,[-.38,-.16,-.48],[-.9,-.15,.05]]]};
 const meleeKeys=slash=>{const k=MKEYS[W.name];if(!k)return slash?KSLASH:KSTAB;if(knDir<0&&!W.name.includes('หอก'))return k.map(([t,p2,d])=>[t,[-p2[0],p2[1],p2[2]],[-d[0],d[1],d[2]]]);return k};
-function knifePose(u,slash){const V=a=>new T.Vector3(...a),B=V([-.9,.38,-.2]).normalize(),rest=[gun.position.clone(),gun.quaternion.clone()];
+function knifePose(u,slash){const V=a=>new T.Vector3(...a),B=(window.MD||V([-.42,.38,-.82])).clone(),rest=[gun.position.clone(),gun.quaternion.clone()];
  const K=[[0,...rest],...meleeKeys(slash).map(([t,p,d])=>[t,V(p),new T.Quaternion().setFromUnitVectors(B,V(d).normalize())]),[1,...rest]];
  let n=1;while(n<K.length-1&&u>K[n][0])n++;const a=K[n-1],b=K[n];let k=Math.max(0,Math.min(1,(u-a[0])/(b[0]-a[0])));k=k*k*(3-2*k);
  gun.position.lerpVectors(a[1],b[1],k);gun.quaternion.copy(a[2]).slerp(b[2],k)}
@@ -56544,10 +56585,24 @@ function gunDetail(g,w){if(w.bow)return;const b=(c,a,h,d,x,y,z)=>box(g,flat(c),a
  for(let i=0;i<4;i++){b(K,.1,.008,.009,0,-.04-i*.04,.535);b(K,.078,.006,.07,0,-.11-i*.022,.075+i*.007)}
  if(!w.scope)for(let i=0;i<9;i++)b(K,.075,.016,.014,0,.096,.08-i*.028)}
 // ===== กล้องแยกชิ้น ×2 ×3 ×4 =====
-function scopeModel(g,z,y,cz){const[len,r]=ZL[z],front=cz-len/2,back=cz+len/2;
- cyl(g,0x202428,r,len,0,y,cz);cyl(g,0x15171a,r*(z==4?1.4:1.2),.06,0,y,front);cyl(g,0x15171a,r*1.2,.045,0,y,back);
- cyl(g,ZC[z],r*1.08,.025,0,y,cz-.03);cyl(g,0x3fbfff,r*.9,.006,0,y,back+.025);
- for(const o of[-len*.25,len*.25])box(g,flat(0x3a3f45),.03,y-r-.06,.03,0,(y-r+.06)/2,cz+o)}
+function scopeModel(g,z,y,cz){const[len,r]=ZL[z]||[.3,.05],front=cz-len/2,back=cz+len/2,K=0x171a1e,M=0x2b3138;
+ if(z==1){box(g,flat(K),.075,.09,.13,0,y,cz);box(g,flat(M),.06,.03,.1,0,y-.06,cz);
+  const lens=new T.Mesh(new T.CylinderGeometry(.032,.032,.01,18),new T.MeshBasicMaterial({color:0x66d9ff}));lens.rotation.x=Math.PI/2;lens.position.set(0,y+.005,back+.002);g.add(lens);
+  const dot=new T.Mesh(new T.SphereGeometry(.006,8,6),new T.MeshBasicMaterial({color:0xff2222}));dot.position.set(0,y+.005,back+.01);g.add(dot);
+  cyl(g,K,.02,.03,.05,y+.02,cz);box(g,flat(K),.05,y-.1,.06,0,(y-.02)/2,cz);return}
+ cyl(g,M,r,len*.72,0,y,cz);
+ const bell=new T.Mesh(new T.CylinderGeometry(r*1.45,r,len*.22,18),flat(K));bell.rotation.x=Math.PI/2;bell.position.set(0,y,front+len*.1);g.add(bell);
+ cyl(g,K,r*1.5,len*.1,0,y,front+len*.02);
+ const fl=new T.Mesh(new T.CylinderGeometry(r*1.32,r*1.32,.008,18),new T.MeshBasicMaterial({color:0x2f7fd0}));fl.rotation.x=Math.PI/2;fl.position.set(0,y,front-.002);g.add(fl);
+ const eye=new T.Mesh(new T.CylinderGeometry(r,r*1.25,len*.16,18),flat(K));eye.rotation.x=Math.PI/2;eye.position.set(0,y,back-len*.07);g.add(eye);
+ cyl(g,0x0a0a0c,r*1.28,.03,0,y,back+.01);
+ const bl=new T.Mesh(new T.CylinderGeometry(r*.95,r*.95,.006,18),new T.MeshBasicMaterial({color:0x9fe0ff}));bl.rotation.x=Math.PI/2;bl.position.set(0,y,back+.027);g.add(bl);
+ cyl(g,ZC[z],r*1.06,.022,0,y,cz+len*.18);
+ cyl(g,K,r*.62,.055,0,y+r+.025,cz);for(let i=0;i<8;i++){const a=i/8*6.283;box(g,flat(M),.012,.05,.012,Math.cos(a)*r*.62,y+r+.025,cz+Math.sin(a)*r*.62)}
+ const side=cyl(g,K,r*.55,.05,r+.02,y,cz);side.rotation.z=Math.PI/2;
+ for(const o of[-len*.28,len*.28]){const ring=new T.Mesh(new T.TorusGeometry(r*1.08,.012,8,20),flat(0x3a3f45));ring.position.set(0,y,cz+o);g.add(ring);
+  box(g,flat(0x3a3f45),.035,y-r-.055,.04,0,(y-r+.055)/2,cz+o)}
+ box(g,flat(K),.055,.025,len*.75,0,.062,cz)}
 // ศูนย์เหล็ก: ยอดศูนย์อยู่สูงกว่าตัวปืนทุกส่วน เวลาเล็งจึงไม่มีอะไรบังเหนือกลางจอ
 function ironSights(g,w){const h=w.pist?.115:.15,fz=w.pist?-.36:-.1-w.len,rz=w.pist?-.04:.06,by=w.pist?.075:.06,K=flat(0x15171a);
  box(g,K,.007,h-by,.008,0,(h+by)/2,fz);box(g,flat(0xff5a3c),.008,.008,.009,0,h-.004,fz);
@@ -56616,6 +56671,47 @@ const _bg2=buildGun;buildGun=function(g,w){if(w.knife){_bg2(g,w);return}
  if(n.includes('VSS')){stock(WD,1);b(M,.085,.11,.3,0,0,-.02);cy(K,.042,L*.75,0,.03,-.17-L*.375);cy(0x23262b,.045,.06,0,.03,end+.02);
   fore(WD,L*.3);magBox(.15,.3);return}
  if(n.includes('Varmint')){stock(0x4a5138);b(M,.075,.09,.3,0,0,-.03);barrel(.015,L*.85,-.18);fore(0x4a5138,L*.45);magBox(.09,.1);return}
+
+ if(w.mg){const hv=w.heavy,s=hv?1.25:1,curveMag=(len,wd)=>{for(let i=0;i<4;i++)box(mg,flat(K),.055,len/4,wd,0,-.1-i*len/4,-.18-i*.028,.25+i*.18)};
+  if(n.includes('Minigun')){b(M,.16,.2,.4,0,0,0);for(let i=0;i<6;i++){const a=i/6*6.283;cy(0x565e66,.022,.75,Math.cos(a)*.055,.03+Math.sin(a)*.055,-.55)}
+   cy(K,.085,.06,0,.03,-.35);cy(K,.085,.06,0,.03,-.8);b(K,.05,.16,.08,-.14,-.05,.12);b(K,.05,.16,.08,.14,-.05,.12);
+   box(mg,flat(0x4a5138),.2,.24,.3,-.2,-.18,.05);return}
+  if(n.includes('UZI')){b(M,.07,.11,.42,0,.02,-.12);barrel(.016,.22,-.33);b(K,.06,.2,.075,0,-.14,-.1,.08);
+   b(K,.055,.05,.3,0,.1,-.1);b(M,.06,.09,.12,0,-.02,.16);return}
+  if(n.includes('Kriss')){b(M,.075,.13,.4,0,.03,-.14);const fr=b(C,.07,.2,.16,0,-.06,-.3,.5);barrel(.018,.26,-.34);
+   cy(K,.032,.12,0,.05,-.52);b(K,.06,.22,.07,0,-.15,-.12,.15);b(K,.06,.13,.07,0,-.1,.06,.45);
+   b(C,.08,.16,.14,0,-.02,.16);b(K,.02,.05,.2,0,.12,-.18);return}
+  if(n.includes('P90')){b(C,.09,.14,.62,0,.0,-.18);b(C,.095,.06,.5,0,.09,-.2);
+   b(0x8b949c,.05,.035,.44,0,.135,-.22);barrel(.016,.2,-.49);b(C,.085,.16,.16,0,-.1,.05,.3);
+   b(K,.02,.07,.03,0,-.1,-.38);return}
+  if(n.includes('FAMAS')||n.includes('AUG')){b(C,.085,.15,.55,0,0,-.05);b(C,.09,.18,.22,0,-.03,.24);
+   barrel(.018,.34,-.32);b(K,.025,.1,.03,0,.13,-.28);b(K,.025,.03,.42,0,.18,-.08);b(K,.025,.1,.03,0,.13,.12);
+   curveMag(.2,.08);b(K,.06,.13,.07,0,-.12,-.02,.45);if(n.includes('AUG'))b(K,.05,.1,.06,0,-.1,-.34,.3);return}
+  if(n.includes('MP5')){stock(K);b(M,.07,.1,.4,0,.02,-.14);cy(K,.035,.3,0,.02,-.42);barrel(.015,.14,-.57);
+   curveMag(.2,.07);b(K,.06,.13,.07,0,-.12,.02,.45);b(K,.02,.06,.16,0,.1,-.2);return}
+  if(n.includes('AK-47')||n=='RPK'){stock(WD,1);b(M,.08,.11,.42,0,.01,-.08);barrel(.019,L*.75,-.29);
+   fore(WD,.3);curveMag(n=='RPK'?.34:.26,.085);b(WD,.06,.13,.07,0,-.12,.05,.45);
+   b(K,.015,.09,.02,0,.1,-.62);if(n=='RPK')for(const sd of[-1,1])b(M,.014,.26,.014,sd*.08,-.18,-.6,0,sd*.32);return}
+  if(!hv){ // M4A1 / SCAR-L / HK416
+   stock(C);b(M,.08,.12,.36,0,.01,-.06);barrel(.019,.5,-.24);fore(C,.34);
+   for(let i=0;i<5;i++)b(K,.088,.05,.02,0,-.02,-.3-i*.07);
+   curveMag(.22,.075);b(K,.06,.13,.07,0,-.12,.05,.45);
+   if(n.includes('M4A1')){b(K,.03,.07,.03,0,.11,-.2);b(K,.03,.03,.26,0,.15,-.08);b(K,.03,.07,.03,0,.11,.04)}
+   else{b(K,.025,.025,.4,0,.095,-.12);b(K,.02,.08,.03,0,.12,-.55)}
+   if(n.includes('SCAR'))b(C,.085,.15,.18,0,-.02,.3);return}
+  // ปืนกลหนักจริง
+  stock(C);b(M,.11,.16,.48,0,0,-.04);b(C,.115,.05,.42,0,.09,-.04);
+  barrel(n.includes('Browning')||n.includes('DShK')?.04:.028,L*.85,-.28);
+  for(let i=0;i<4;i++)cy(K,.048,.03,0,.03,end+.14+i*.09);
+  fore(C,L*.4);b(K,.03,.1,.03,0,.15,-.32);b(K,.03,.03,.26,0,.2,-.2);
+  for(const sd of[-1,1])b(M,.017,.32,.017,sd*.1,-.22,-.7,0,sd*.34);
+  box(mg,flat(0x4a5138),.17,.21,.25,-.14,-.15,-.08);box(mg,flat(0x333a28),.175,.04,.255,-.14,-.035,-.08);
+  for(let i=0;i<7;i++)box(mg,flat(0xd9a441),.027,.027,.11,-.065+i*.013,-.015-i*.004,-.08);
+  if(n.includes('MG42')){cy(0x565e66,.055,.55,0,.03,-.62);for(let i=0;i<8;i++)b(K,.02,.02,.02,.05,.03,-.42-i*.06)}
+  if(n.includes('PKM')){b(WD,.07,.14,.08,0,-.13,.04,.45);b(K,.015,.1,.02,0,.12,end+.05)}
+  if(n.includes('Browning')||n.includes('DShK')){b(K,.05,.14,.06,-.09,-.02,.3);b(K,.05,.14,.06,.09,-.02,.3)}
+  return}
+
  const wood=n.includes('Kar98k')||n.includes('มาตรฐาน');
  stock(wood?WD:C,wood);b(M,.085,.11,.34,0,0,-.04);barrel(n.includes('AWM')?.026:.021,L*.85,-.2);
  if(n.includes('AWM')){cy(K,.045,.14,0,.03,end+.04);for(const s of[-1,1])b(M,.015,.24,.015,s*.075,-.16,-.52,0,s*.3)}
@@ -56639,12 +56735,12 @@ var torch=null,camp=null,open_=0,clk=0;
 const bagUI=document.createElement('div');bagUI.id='bagbar';bagUI.style.cssText='position:fixed;left:auto;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:none;z-index:6;text-align:right;font:600 14px Kanit,sans-serif;display:none;max-width:min(560px,94vw)';document.body.append(bagUI);document.head.insertAdjacentHTML('beforeend','<style>@media(orientation:landscape){#bagbar{bottom:calc(196px + env(safe-area-inset-bottom,0px))!important;max-width:46vw!important}}@media(orientation:portrait){#bagbar{bottom:calc(186px + env(safe-area-inset-bottom,0px))!important;max-width:94vw!important}}</style>');
 const USE={sc2:['กล้อง ×2',()=>attachOptic(2)],sc3:['กล้อง ×3',()=>attachOptic(3)],sc4:['กล้อง ×4',()=>attachOptic(4)],med:['ชุดปฐมพยาบาล',()=>{P.hp=Math.min(P.mhp||100,P.hp+50);P.dm=P.dm.map(v=>v==2?2:0)}],bandage:['ผ้าพันแผล',()=>treat(1)],suture:['อุปกรณ์เย็บแผล',()=>treat(0)],blood:['กล่องบรรจุเลือด',()=>treat(2)],
   vial:['หลอดบรรจุเลือด (+25 HP)',()=>{if(P.hp>=P.mhp){say('เลือดเต็มแล้ว',2);return 'no'}P.hp=Math.min(P.mhp,P.hp+25)}],
- soda:['น้ำอัดลม',()=>P.water=Math.min(100,P.water+40)],food:['อาหารกระป๋อง',()=>P.food=Math.min(100,P.food+45)],
+ soda:['น้ำอัดลม',()=>P.water=Math.min(100,P.water+40)],water:['ขวดน้ำ',()=>P.water=Math.min(100,P.water+60)],food:['อาหารกระป๋อง',()=>P.food=Math.min(100,P.food+45)],
  torch:['ไฟฉาย (เปิด/ปิด)',()=>{if(!torch){torch=new T.SpotLight(0xfff2cc,2.2,60,.45,.5);torch.visible=false;cam.add(torch,torch.target);torch.target.position.set(0,0,-10)}torch.visible=!torch.visible}],
  camp:['ก่อกองไฟ',()=>{if(camp)scene.remove(camp);camp=new T.Group();for(const a of[0,1,2])box(camp,flat(0x5a3a20),1.2,.18,.18,0,.1,0).rotation.y=a*1.05;const f=new T.Mesh(new T.ConeGeometry(.35,.9,6),new T.MeshBasicMaterial({color:0xff8a1a}));f.position.y=.6;const l=new T.PointLight(0xff8a30,2,22);l.position.y=1.4;camp.add(f,l);camp.position.set(P.x,H(P.x,P.z),P.z);camp.life=90;scene.add(camp)}]};
 const svg=b=>`<svg viewBox="0 0 24 24" width="34" height="34" style="display:block;margin:auto;pointer-events:none">${b}</svg>`,R_=(x,y,w,h,c,r=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
 const scIco=c=>svg(R_(2,9,20,6,'#2a2e33',3)+R_(2,7,5,10,'#15171a')+R_(11,8,3,8,c,1)+R_(8,15,3,5,'#555')+R_(15,15,3,5,'#555'));
-const ICON={sc2:scIco('#ff5a3c'),sc3:scIco('#ffd21f'),sc4:scIco('#4fd8ff'),suture:svg(R_(2,6,20,13,'#1f6f68')+'<path d="M7 15q5-12 10 0" stroke="#fff" stroke-width="2" fill="none"/>'),blood:svg(R_(3,7,18,14,'#eee')+R_(2,5,20,4,'#c4382c')+'<path d="M12 10q7 9 0 9t0-9" fill="#9a0f1e"/>'),vial:svg(R_(9,7,6,15,'#9a0f1e',3)+R_(8,2,8,6,'#7b3fc4')),med:svg(R_(3,6,18,15,'#c4382c')+R_(9,3,6,4,'#888')+R_(10,9,4,10,'#fff',0)+R_(7,12,10,4,'#fff',0)),bandage:svg('<circle cx="10" cy="11" r="8" fill="#eee"/><circle cx="10" cy="11" r="3" fill="#999"/>'+R_(10,16,12,4,'#ddd')),soda:svg(R_(7,3,10,19,'#d92b2b',3)+R_(8,2,8,2,'#ccc')+R_(7,10,10,4,'#fff',0)),food:svg(R_(4,5,16,15,'#aab')+R_(4,9,16,8,'#e8862a',0)),torch:svg(R_(3,10,12,6,'#444')+'<path d="M15 8h4v10h-4z" fill="#888"/><path d="M19 9l5-3v14l-5-3z" fill="#ffe36a"/>'),camp:svg('<path d="M12 2c5 6 7 9 4 13q-4 3-8 0c-3-4 1-6 4-13z" fill="#ff8a1a"/><path d="M3 18l18 4M21 18L3 22" stroke="#8a5a30" stroke-width="3"/>')};
+const ICON={sc2:scIco('#ff5a3c'),sc3:scIco('#ffd21f'),sc4:scIco('#4fd8ff'),suture:svg(R_(2,6,20,13,'#1f6f68')+'<path d="M7 15q5-12 10 0" stroke="#fff" stroke-width="2" fill="none"/>'),blood:svg(R_(3,7,18,14,'#eee')+R_(2,5,20,4,'#c4382c')+'<path d="M12 10q7 9 0 9t0-9" fill="#9a0f1e"/>'),vial:svg(R_(9,7,6,15,'#9a0f1e',3)+R_(8,2,8,6,'#7b3fc4')),med:svg(R_(3,6,18,15,'#c4382c')+R_(9,3,6,4,'#888')+R_(10,9,4,10,'#fff',0)+R_(7,12,10,4,'#fff',0)),bandage:svg('<circle cx="10" cy="11" r="8" fill="#eee"/><circle cx="10" cy="11" r="3" fill="#999"/>'+R_(10,16,12,4,'#ddd')),water:svg(R_(8,6,8,16,'#3aa8ff',3)+R_(10,2,4,4,'#1f6fd6')+R_(8,12,8,4,'#bfe6ff',0)),soda:svg(R_(7,3,10,19,'#d92b2b',3)+R_(8,2,8,2,'#ccc')+R_(7,10,10,4,'#fff',0)),food:svg(R_(4,5,16,15,'#aab')+R_(4,9,16,8,'#e8862a',0)),torch:svg(R_(3,10,12,6,'#444')+'<path d="M15 8h4v10h-4z" fill="#888"/><path d="M19 9l5-3v14l-5-3z" fill="#ffe36a"/>'),camp:svg('<path d="M12 2c5 6 7 9 4 13q-4 3-8 0c-3-4 1-6 4-13z" fill="#ff8a1a"/><path d="M3 18l18 4M21 18L3 22" stroke="#8a5a30" stroke-width="3"/>')};
 const IMG=pictures();
 function hud2(){if(!P||!P.bag)return;const btn=(t,a,on)=>`<button data-a="${a}" style="width:auto;height:auto;border-radius:8px;margin:2px;padding:0 10px;font-size:13px;${on?'background:#e8a62a;color:#14201a':''}">${t}</button>`;
  let h=open_?'<div style="max-width:92vw;background:#000a;padding:6px;border-radius:10px">'+Object.entries(USE).filter(([k])=>k=='med'?P.med:P.bag[k]).map(([k,[n]],i)=>btn(ICON[k]+(i+1)+'. '+n+(k=='torch'?'':' ×'+(k=='med'?P.med:P.bag[k])),k).replace('<button ','<button data-i ')).join('')+'<div style="color:#fff">คลิกหรือกดเลขเพื่อใช้ · กด Tab ปิด</div></div>':'';
@@ -56671,7 +56767,7 @@ document.querySelector('[data-t=t3]').textContent='แมพ';document.querySele
 function bossKind(){const l=LAND.filter(k=>KINDS[k].eat&&k!=M.k);return l[Math.random()*l.length|0]}
 const mbox=document.createElement('div');mbox.id='mbox';mbox.style.cssText='position:fixed;left:8px;top:150px;z-index:6;background:#000a;color:#fff;border-radius:8px;font:12px Kanit,sans-serif;line-height:1.35;width:200px;box-sizing:border-box;word-break:break-word;display:none;overflow:hidden';
 mbox.innerHTML='<button id="mfold" style="width:100%;height:auto;border:0;border-radius:0;background:#1d2b22;color:#ffd21f;font:700 13px Kanit,sans-serif;padding:5px 8px;text-align:left;cursor:pointer;pointer-events:auto">▼ ภารกิจ</button><div id="mbody" style="padding:6px 8px"><div id="mmain"></div><hr style="border:0;border-top:1px solid #ffffff33;margin:5px 0"><div id="mside"></div></div>';
-document.body.append(mbox);const sq=mbox.querySelector('#mside'),mmain=mbox.querySelector('#mmain');
+document.body.append(mbox);const sq=mbox.querySelector('#mside');
 let mfolded=false;mbox.querySelector('#mfold').onclick=e=>{mfolded=!mfolded;mbox.querySelector('#mbody').style.display=mfolded?'none':'block';e.target.textContent=(mfolded?'▶':'▼')+' ภารกิจ'};
 document.head.insertAdjacentHTML('beforeend','<style>#qt{display:none!important}@media(orientation:portrait){#mbox{top:198px!important;width:164px!important}}</style>');
 setInterval(()=>{const h=document.getElementById('dd');if(h)h.style.visibility='hidden'},300);
@@ -56756,13 +56852,16 @@ const hud=Q('dd','position:fixed;top:56px;left:50%;transform:translateX(-50%);co
 const body=Q('bd','position:fixed;left:8px;top:40%;z-index:6;display:none;pointer-events:none;font-size:12px;color:#fff;text-align:center');
 const PN=['หัว','แขน','ขา','เท้า'];
 function hurtPart(k){P.st=P.st||[0,0,0,0];P.dm[k]=Math.min(2,(P.dm[k]||0)+1);P.st[k]=0}
-function drawBody(){const st=P.st||[0,0,0,0];body.innerHTML=PN.map((n,i)=>`<div style="margin:2px auto;width:${[24,48,32,40][i]}px;height:${[24,20,30,12][i]}px;background:${['#4a6','#e0b020','#d33'][P.dm[i]||0]};border-radius:${i?3:12}px">${n}</div>`).join('')+PN.map((n,i)=>P.dm[i]==2?`<div style="font-size:11px">${n}: ${['เย็บแผล','พันแผล','ให้เลือด'][st[i]]}</div>`:'').join('')+'ยา '+P.med}
+function drawBody(){const st=P.st||[0,0,0,0];body.innerHTML=PN.map((n,i)=>`<div style="margin:2px auto;width:${[24,48,32,40][i]}px;height:${[24,20,30,12][i]}px;background:${['#4a6','#e0b020','#d33'][P.dm[i]||0]};border-radius:${i?3:12}px">${n}</div>`).join('')+PN.map((n,i)=>P.dm[i]==2?`<div style="font-size:11px">${n}: ${['เย็บแผล (1/2)','เย็บแผล (2/2)','พันแผล','ให้เลือด'][st[i]*2]||'เย็บแผล'}</div>`:'').join('')+'ยา '+P.med}
 const STEP=['อุปกรณ์เย็บแผล','ผ้าพันแผล','กล่องบรรจุเลือด'];
 function treat(n){P.st=P.st||[0,0,0,0];
- let k=P.dm.findIndex((v,i)=>v==2&&(P.st[i]||0)==n);
- if(k>=0){if(++P.st[k]>2){P.dm[k]=0;P.st[k]=0;P.hp=Math.min(P.mhp,P.hp+30);say('รักษา'+PN[k]+'หายแล้ว',2)}else say(PN[k]+': ต่อไปใช้'+STEP[P.st[k]],3);return}
- if(n==1){k=P.dm.indexOf(1);if(k>=0){P.dm[k]=0;P.hp=Math.min(P.mhp,P.hp+15);return}}
- const r=P.dm.indexOf(2);say(r>=0?PN[r]+': ต้องใช้'+STEP[P.st[r]]+'ก่อน':'ไม่มีแผลที่ต้องใช้',2.5);return 'no'}
+ let k=P.dm.findIndex((v,i)=>v==2&&Math.floor(P.st[i]||0)==n);
+ if(k>=0){P.st[k]=(P.st[k]||0)+(n==0?.5:1);
+  if(P.st[k]>2){P.dm[k]=0;P.st[k]=0;P.hp=Math.min(P.mhp,P.hp+30);say('รักษา'+PN[k]+'หายแล้ว',2)}
+  else if(n==0&&P.st[k]==.5)say(PN[k]+': เย็บแล้ว 1/2 ต้องเย็บอีก 1 ครั้ง',3);
+  else say(PN[k]+': ต่อไปใช้'+STEP[Math.floor(P.st[k])],3);return}
+ if(n==0||n==1){k=P.dm.indexOf(1);if(k>=0){P.dm[k]=0;P.st[k]=0;P.hp=Math.min(P.mhp,P.hp+15);say('รักษา'+PN[k]+' (แผลเหลือง) หายแล้ว',2);return}}
+ const r=P.dm.indexOf(2);say(r>=0?PN[r]+': ต้องใช้'+STEP[Math.floor(P.st[r]||0)]+'ก่อน':'ไม่มีแผลที่ต้องใช้',2.5);return 'no'}
 function heli(){const g=new T.Group();bx(g,0x3d5236,3,2,5,0,0,0);bx(g,0x3d5236,.7,.7,4,0,.4,-4.2);bx(g,0x8fd0e8,2.6,1,1,0,.3,2.6);for(const s of[-1,1])bx(g,0x222222,.25,.25,4.5,s*1.4,-1.5,0);g.r=bx(g,0x161616,11,.1,.5,0,1.5,0);bx(g,0x161616,.2,2,.3,.5,.6,-6);scene.add(g);return g}
 function scene_(out){CS={t:0,out,h:out?heli():introHeli(),intro:!out};setScope(false);held=0}
 const keysK=()=>Object.keys(KINDS);
@@ -57085,7 +57184,7 @@ const sbtn=ui2('position:fixed;left:50%;top:60%;transform:translateX(-50%);z-ind
  win2=ui2('position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:none;width:min(300px,88vw);max-height:70vh;overflow:auto;padding:12px;background:#14201af2;color:#fff;border-radius:10px');
 sbtn.textContent='ค้นหาของ (E)';
 function dropCorpse(name,x,z,col){const g=avatar(col),y=H(x,z);g.position.set(x,y+.15,z);g.rotation.x=-1.45;g.visible=true;scene.add(g);
- const gi=rollGun(OWN.flat().map(n=>GUNS.indexOf(gunBy(n)))),sc=rollOptic(),gm=gunMesh(gi,sc);gm.position.set(x+.8,y,z);scene.add(gm);
+ const gi=rollGun(OWN.flat().map(n=>GUNS.indexOf(gunBy(n)))),sc=rollOpticFor(gi),gm=gunMesh(gi,sc);gm.position.set(x+.8,y,z);scene.add(gm);
  corpses.push({name,x,z,g,gm,loot:[['gun',gi,sc],['ammo'],['bandage'],[['med','food','water','blood','suture'][Math.random()*5|0]]]});say(name+' เสียชีวิต ของตกอยู่ที่ศพ',3)}
 function closeWin(){open2=null;win2.style.display='none'}
 function drawWin(){const c=open2;win2.style.display='block';win2.innerHTML='<b>ของของ '+c.name+'</b>'+(c.loot.map(([t,g,sc],n)=>`<button data-n="${n}" style="display:block;width:100%;margin-top:8px;padding:9px">${t=='gun'?GUNS[g].name+(sc?' + กล้อง ×'+sc:'')+' ['+tierOf(GUNS[g])[0]+']':ITEM[t][0]}</button>`).join('')||'<p>ไม่มีของเหลือแล้ว</p>')+'<button data-n="x" style="display:block;width:100%;margin-top:12px;padding:9px">ปิด</button>'}
@@ -57132,7 +57231,26 @@ guide.onclick=()=>{const d=document.createElement('div');d.style.cssText='positi
  const grid=(w,h)=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${w}px,1fr));gap:10px">${h}</div>`;
  const item=([ico,n,t,fx,col])=>`<div style="background:#1b2a20;border-top:4px solid ${col};border-radius:10px;padding:10px;text-align:center"><div style="zoom:1.7">${ico}</div><b>${n}</b><div style="color:${col};font-size:12px">${t}</div><div>${fx}</div></div>`;
  const R='#e0604f',Y='#e8a62a',B='#4db3e6',G='#8fbf5a';
- const items=[[ICON.sc2,'กล้อง ×2','อุปกรณ์ปืน','ใช้จากกระเป๋าเพื่อติดกับปืนที่ถือ','#ff5a3c'],[ICON.sc3,'กล้อง ×3','อุปกรณ์ปืน','ซูมกลาง','#ffd21f'],[ICON.sc4,'กล้อง ×4','อุปกรณ์ปืน','ซูมไกลสุด','#4fd8ff'],[ICON.med,'ชุดปฐมพยาบาล','รักษา','❤️ +50 (ปุ่ม H +35)',R],[ICON.vial,'หลอดเลือด','รักษา','❤️ +25',R],[ICON.bandage,'ผ้าพันแผล','ทำแผล','แผลเล็ก ❤️ +15',R],[ICON.suture,'เย็บแผล','ทำแผล','ขั้นแรกของแผลหนัก',R],[ICON.blood,'กล่องเลือด','ทำแผล','จบแผลหนัก ❤️ +30',R],[ICON.soda,'น้ำอัดลม','เครื่องดื่ม','💧 +40',B],[ICON.food,'อาหารกระป๋อง','อาหาร','🍖 +45',Y],[ICON.torch,'ไฟฉาย','อุปกรณ์','ส่องสว่าง',G],[ICON.camp,'ชุดกองไฟ','อุปกรณ์','❤️ +3/วิ นาน 90 วิ',G],['<span style="font-size:22px">🧬</span>','เครื่องตรวจ DNA','มีติดตัวตั้งแต่เริ่ม','กด T ใกล้รอยเลือดหรือซาก','#4db3e6'],[boxIco,'กล่องกระสุน','กระสุน','1 ชนิด จำนวน 2 แม็ก',G]];
+ const items=[
+ [scIco('#ff2222'),'จุดแดง ×1','กล้อง','เล็งเร็ว ไม่ซูม','#ff2222'],
+ [ICON.sc2,'กล้อง ×2','กล้อง','ใช้จากกระเป๋าเพื่อติดกับปืนที่ถือ','#ff5a3c'],
+ [ICON.sc3,'กล้อง ×3','กล้อง','ซูมกลาง','#ffd21f'],
+ [ICON.sc4,'กล้อง ×4','กล้อง','ซูมไกล','#4fd8ff'],
+ [scIco('#b070ff'),'กล้อง ×6','กล้อง','ซูมไกลมาก ปืนกลหนัก/สไนเปอร์','#b070ff'],
+ [scIco('#60ff80'),'กล้อง ×8','กล้อง','ซูมไกลสุด เฉพาะสไนเปอร์','#60ff80'],
+ ...Object.entries(ATT).map(([k,[n,sl,ic,cats,,d]])=>['<span style="font-size:22px">'+ic+'</span>',n,'ของแต่งปืน · '+SLOT[sl],d,'#ff9a2a']),
+ [ICON.med,'ชุดปฐมพยาบาล','รักษา','❤️ +50 (ปุ่ม H +35)',R],
+ [ICON.vial,'หลอดเลือด','รักษา','❤️ +25',R],
+ [ICON.bandage,'ผ้าพันแผล','ทำแผล','แผลเหลือง ❤️ +15 / แผลแดงขั้นที่ 2',R],
+ [ICON.suture,'อุปกรณ์เย็บแผล','ทำแผล','แผลเหลืองเย็บ 1 ครั้งหาย / แผลแดงเย็บ 2 ครั้ง',R],
+ [ICON.blood,'กล่องเลือด','ทำแผล','จบแผลแดง ❤️ +30',R],
+ [ICON.water,'ขวดน้ำ','เครื่องดื่ม','💧 +60',B],
+ [ICON.soda,'น้ำอัดลม','เครื่องดื่ม','💧 +40',B],
+ [ICON.food,'อาหารกระป๋อง','อาหาร','🍖 +45',Y],
+ [ICON.torch,'ไฟฉาย','อุปกรณ์','ส่องสว่าง',G],
+ [ICON.camp,'ชุดกองไฟ','อุปกรณ์','❤️ +3/วิ นาน 90 วิ',G],
+ ['<span style="font-size:22px">🧬</span>','เครื่องตรวจ DNA','มีติดตัวตั้งแต่เริ่ม','กด T ใกล้รอยเลือดหรือซาก','#4db3e6'],
+ [boxIco,'กล่องกระสุน','กระสุน','1 ชนิด จำนวน 2 แม็ก',G]];
  const type=w=>w.knife?'มีด':w.pist?'ปืนพก':w.mg?(w.heavy?'ปืนกลหนัก':'ปืนกลเบา'):w.bow?'หน้าไม้':w.pel>1?'ลูกซอง':w.tag||w.tranq?'ปืนพิเศษ':'ไรเฟิล',by={};GUNS.forEach((w,i)=>{if(!w.knife)(by[cal(w)]=by[cal(w)]||[]).push(i)});
  const gun=i=>{const w=GUNS[i];return`<div style="background:#2b3d32;border-radius:8px;padding:6px;text-align:center"><img src="${IMG[i]||''}" alt="${w.name}" style="width:100%;max-width:200px;aspect-ratio:2/1;object-fit:contain"><div><b>${w.name}</b></div><small>${type(w)} · แรง ${w.dmg} · แม็ก ${w.mag}</small></div>`};
  d.innerHTML=`<div style="position:sticky;top:0;z-index:1;background:#101a14;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:2px solid #e8a62a"><b style="font-size:20px">คู่มือเอาชีวิตรอด</b><button style="padding:8px 18px">ปิด</button></div><div style="max-width:900px;margin:auto;padding:12px 16px 40px"><h3>ไอเทม</h3>${grid(140,items.map(item).join(''))}<h3>กระสุนและปืน</h3><p>ปืนในกรอบเดียวกันใช้กระสุนร่วมกันได้ ต่างกรอบใช้ร่วมกันไม่ได้</p>`+
@@ -57504,23 +57622,45 @@ body.menu #qt,body.edit #qt,body.edit #qb{display:none!important}
 <script>
 // ===== ของแต่งปืนแบบ PUBG =====
 const ATT={at_light:['ไฟฉายติดปืน','lt','🔦',{includes:()=>!W.knife,join:()=>'ปืนทุกชนิด'},w=>{},'กด L เปิด/ปิด'],
-  at_sup:['ท่อเก็บเสียง','mz','🔇',['ปืนพก','ไรเฟิลจู่โจม','สไนเปอร์'],w=>w.quiet=1,'ยิงเงียบ'],
- at_cmp:['คอมเพนเซเตอร์','mz','🧨',['ปืนพก','ไรเฟิลจู่โจม','ปืนกลเบา','สไนเปอร์'],w=>w.rec*=.7,'แรงถีบ -30%'],
- at_vg:['กริปตั้ง','gr','🥢',['ไรเฟิลจู่โจม','ปืนกลเบา'],w=>w.rec*=.75,'แรงถีบ -25%'],
- at_ag:['กริปเฉียง','gr','📐',['ไรเฟิลจู่โจม','ปืนกลเบา'],w=>w.sway*=.7,'เป้านิ่งขึ้น 30%'],
+  at_sup:['ท่อเก็บเสียง','mz','🔇',['ปืนพก','ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],w=>w.quiet=1,'ยิงเงียบ'],
+ at_cmp:['คอมเพนเซเตอร์','mz','🧨',['ปืนพก','ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],w=>w.rec*=.7,'แรงถีบ -30%'],
+ at_vg:['กริปตั้ง','gr','🥢',['ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก'],w=>w.rec*=.75,'แรงถีบ -25%'],
+ at_ag:['กริปเฉียง','gr','📐',['ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก'],w=>w.sway*=.7,'เป้านิ่งขึ้น 30%'],
  at_bi:['ขาทราย','gr','🦵',['ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],w=>{w.rec*=.65;w.sway*=.8},'แรงถีบ -35%'],
- at_ext:['แม็กขยาย','mg','🔋',['ปืนพก','ไรเฟิลจู่โจม','สไนเปอร์'],w=>w.mag=Math.ceil(w.mag*1.4),'กระสุน +40%'],
- at_qk:['แม็กโหลดไว','mg','⚡',['ปืนพก','ไรเฟิลจู่โจม','สไนเปอร์','ปืนกลเบา'],w=>w.rl*=.7,'บรรจุเร็ว 30%'],
+ at_ext:['แม็กขยาย','mg','🔋',['ปืนพก','ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],w=>w.mag=Math.ceil(w.mag*1.4),'กระสุน +40%'],
+ at_qk:['แม็กโหลดไว','mg','⚡',['ปืนพก','ไรเฟิลจู่โจม','สไนเปอร์','ปืนกลเบา','ปืนกลหนัก'],w=>w.rl*=.7,'บรรจุเร็ว 30%'],
  at_dr:['แม็กกลอง','mg','🥁',['ปืนกลเบา','ปืนกลหนัก'],w=>w.mag=Math.ceil(w.mag*1.6),'กระสุน +60%'],
- at_st:['พานท้ายยุทธวิธี','st','🪵',['ไรเฟิลจู่โจม','สไนเปอร์'],w=>w.sway*=.75,'เป้านิ่งขึ้น 25%'],
- at_ck:['แผ่นรองแก้ม','st','🧽',['สไนเปอร์'],w=>w.sway*=.65,'เป้านิ่งขึ้น 35%']};
-const SCOPE={2:['ปืนพก','ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],3:['ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],4:['ไรเฟิลจู่โจม','ปืนกลเบา','สไนเปอร์'],6:['สไนเปอร์'],8:['สไนเปอร์']};
-const SLOT={mz:'ปากกระบอก',gr:'กริป',mg:'แม็กกาซีน',st:'พานท้าย',lt:'ไฟฉาย'};
+ at_st:['พานท้ายยุทธวิธี','st','🪵',['ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],w=>w.sway*=.75,'เป้านิ่งขึ้น 25%'],
+ at_ck:['แผ่นรองแก้ม','st','🧽',['ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],w=>w.sway*=.65,'เป้านิ่งขึ้น 35%']};
+Object.assign(ATT,{
+ at_brake:['เบรกปากกระบอก','mz','🛑',['ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],w=>w.rec*=.6,'แรงถีบ -40%'],
+ at_thumb:['กริปนิ้วโป้ง','gr','👍',['ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก'],w=>{w.rec*=.85;w.sway*=.85},'แรงถีบ/เป้าสั่น -15%'],
+ at_belt:['สายกระสุนยาว','mg','⛓️',['ปืนกลหนัก'],w=>w.mag=Math.ceil(w.mag*1.5),'กระสุน +50%'],
+ at_laser:['เลเซอร์ชี้เป้า','ls','🔴',['ปืนพก','ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก'],w=>w.sway*=.8,'เป้านิ่งขึ้น 20%'],
+ at_barrel:['ลำกล้องยาว','br','📏',['ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],w=>w.dmg=Math.round(w.dmg*1.15),'ดาเมจ +15%']});
+ZL[1]=[.13,.04];ZC[1]=0xff2222;
+const SCOPE={2:['ปืนพก','ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],3:['ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],1:['ปืนพก','ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก'],4:['ไรเฟิลจู่โจม','ปืนกลเบา','ปืนกลหนัก','สไนเปอร์'],6:['ปืนกลหนัก','สไนเปอร์'],8:['สไนเปอร์']};
+const SLOT={mz:'ปากกระบอก',gr:'กริป',mg:'แม็กกาซีน',st:'พานท้าย',lt:'ไฟฉาย',ls:'เลเซอร์',br:'ลำกล้อง'};
 for(const[k,[n,slot_,ic,cats,,d]]of Object.entries(ATT)){ICON[k]=ic+' ';USE[k]=[n+' ('+d+')',()=>{const w=GUNS[load[slot]],b=P.box[slot];if(!cats.includes(catOf(w))){say(n+' ใช้ได้กับ: '+cats.join(', '),3);return'no'}
  b.att=b.att||{};const old=b.att[slot_];if(old==k){say('ติดอยู่แล้ว',1.5);return'no'}if(old)P.bag[old]=(P.bag[old]||0)+1;b.att[slot_]=k;setScope(false);equip(load[slot])}]}
-for(const z of[6,8]){ICON['sc'+z]='🔭 ';USE['sc'+z]=['กล้อง ×'+z,()=>attachOptic(z)]}
+for(const z of[1,6,8]){ICON['sc'+z]=z==1?'🔴 ':'🔭 ';USE['sc'+z]=[(z==1?'จุดแดง':'กล้อง')+' ×'+z,()=>attachOptic(z)]}
 const _aoM=attachOptic;attachOptic=z=>{const c=catOf(W);if(W.knife||!SCOPE[z].includes(c)){say('กล้อง ×'+z+' ใช้ได้กับ: '+SCOPE[z].join(', '),3);return'no'}return _aoM(z)};
-const _eqM=equip;equip=function(i){const w=GUNS[i],B=w.base||(w.base={mag:w.mag,rl:w.rl,sway:w.sway,quiet:w.quiet});Object.assign(w,B,{rec:1});
+const _bgA=buildGun;buildGun=function(g,w){_bgA(g,w);if(g!==gun||!P||!P.box||!P.box[slot]||!P.box[slot].att)return;const at=P.box[slot].att,K=0x171a1e,end=-.18-w.len;
+ if(at.mz=='at_sup')cyl(g,K,.038,.24,0,.03,end-.1);
+ if(at.mz=='at_cmp'){cyl(g,0x565e66,.032,.1,0,.03,end-.03);for(let i=0;i<3;i++)box(g,flat(K),.07,.02,.02,0,.055,end-.06+i*.03)}
+ if(at.mz=='at_brake'){cyl(g,0x3a4048,.045,.14,0,.03,end-.05);for(const sd of[-1,1])for(let i=0;i<3;i++)box(g,flat(K),.02,.05,.03,sd*.05,.03,end-.1+i*.045)}
+ if(at.gr=='at_vg')box(g,flat(K),.045,.16,.05,0,-.13,-.42,.1);
+ if(at.gr=='at_ag')box(g,flat(K),.045,.07,.16,0,-.1,-.42,.5);
+ if(at.gr=='at_thumb')box(g,flat(K),.04,.09,.04,.05,.06,-.4,0);
+ if(at.gr=='at_bi')for(const sd of[-1,1]){const l=box(g,flat(0x3a4048),.016,.3,.016,sd*.09,-.2,-.62);l.rotation.z=sd*.34}
+ if(at.mg=='at_dr'){const d=new T.Mesh(new T.CylinderGeometry(.12,.12,.07,18),flat(K));d.rotation.z=Math.PI/2;d.position.set(0,-.17,-.16);g.add(d)}
+ if(at.mg=='at_ext')box(g,flat(K),.06,.3,.09,0,-.22,-.17,.2);
+ if(at.mg=='at_belt'){box(g,flat(0x4a5138),.2,.24,.3,-.18,-.18,-.08);for(let i=0;i<8;i++)box(g,flat(0xd9a441),.027,.027,.11,-.08+i*.014,-.02-i*.005,-.08)}
+ if(at.st=='at_st')box(g,flat(K),.085,.19,.3,0,-.09,.42,.28);
+ if(at.st=='at_ck')box(g,flat(0x2f3a2c),.09,.06,.24,0,.03,.3,.2);
+ if(at.ls=='at_laser'){box(g,flat(K),.04,.05,.09,.07,-.02,-.5);const d=new T.Mesh(new T.SphereGeometry(.008,8,6),new T.MeshBasicMaterial({color:0xff2222}));d.position.set(.07,-.02,-.55);g.add(d)}
+ if(at.br=='at_barrel')cyl(g,0x565e66,.02,.3,0,.03,end-.13)};
+const _eqM=equip;equip=function(i){const w=GUNS[i],B=w.base||(w.base={mag:w.mag,rl:w.rl,sway:w.sway,quiet:w.quiet,dmg:w.dmg});Object.assign(w,B,{rec:1});
  const b=P&&P.box&&P.box[slot];if(b&&b.att)for(const k of Object.values(b.att))ATT[k][4](w);
  if(b&&b.ammo>w.mag){b.res+=b.ammo-w.mag;b.ammo=w.mag}_eqM(i)};
 const _roM=returnOptic;returnOptic=b=>{_roM(b);if(b&&b.att){for(const k of Object.values(b.att))P.bag[k]=(P.bag[k]||0)+1;b.att={}}};
@@ -57528,7 +57668,7 @@ function strip(sl){const b=P.box[slot];Object.assign(b,{ammo:P.ammo,res:P.res});
  setScope(false);equip(load[slot]);if(P.ammo>W.mag){P.res+=P.ammo-W.mag;P.ammo=W.mag}P.rl=0;hud2()}
 // ===== ข้อมูลเวชภัณฑ์ [รักษาอะไร, ใช้อะไรต่อ] =====
 const MEDI={med:['ฟื้น 50 HP และหายบาดเจ็บเบา (สีเหลือง)','แผลหนัก (สีแดง) ยังต้องเย็บ → พัน → ให้เลือด'],
- suture:['แผลหนักขั้นที่ 1: เย็บแผลฉีกขาด','ต่อด้วยผ้าพันแผล แล้วกล่องบรรจุเลือด'],
+ suture:['แผลเหลือง: เย็บ 1 ครั้งหาย (+15 HP) / แผลแดง: เย็บ 2 ครั้ง','แผลแดงเย็บครบ 2 ครั้งแล้วต่อด้วยผ้าพันแผล แล้วกล่องบรรจุเลือด'],
  bandage:['บาดเจ็บเบา (+15 HP) หรือแผลหนักขั้นที่ 2 หลังเย็บ','ถ้าเป็นแผลหนัก ต่อด้วยกล่องบรรจุเลือด'],
  blood:['แผลหนักขั้นที่ 3: ให้เลือดจนหาย (+30 HP)','ขั้นสุดท้าย ต้องเย็บและพันก่อน'],
  vial:['เติม 25 HP (ไม่รักษาแผล)','ไม่ต้องใช้อะไรต่อ']};
