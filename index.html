@@ -56177,10 +56177,10 @@ function shot(){if(W.bow)return;const loud=W.heavy?60:W.quiet?6:Math.min(45,18+W
 function rndSpawn(){for(let i=0;i<300;i++){const x=Math.random()*400-200,z=Math.random()*400-200;if(H(x,z)<-3.5||solids.some(b=>x>b.min.x-2&&x<b.max.x+2&&z>b.min.z-2&&z<b.max.z+2)||dinos.some(d=>d.state!='dead'&&Math.hypot(x-d.g.position.x,z-d.g.position.z)<60))continue;P.x=x;P.z=z;P.yaw=Math.random()*6.28;P.fy=undefined;return}}
 // ===== เป้าหมายทีม / บอส / ผู้เล่นหลายคน =====
 var TK=0,BOSS=null,BFX=0,oldTod=0;
-function goal(){return !NET?(botMode?10:8):NET.host?5+3*(NET.peers.length+1):NET.goal||8}
+function goal(){return !NET?(botMode?10:8):NET.host?5+3*((NET.peers||[]).length+1):NET.goal||8}
 function resetTeam(){TK=0;BOSS=null;if(BFX)setFx(0);P.down=0;P.rev=0;P.dying=0;if(NET){NET.extra=0;NET.cd=0;NET.last=null}}
 function setFx(v){if(v==BFX)return;if(v){oldTod=tod;if(v==2){tod=2;applyTime()}}else if(BFX==2){tod=oldTod;applyTime()}BFX=v}
-const toAll=m=>NET.peers.forEach(c=>c.send(m));
+const toAll=m=>(NET.peers||[]).forEach(c=>c.send(m));
 // ===== ขอบเขตป่า =====
 function edgeLim(){return mapId?250:360}
 function keepIn(o){const L=edgeLim();o.x=Math.max(-L,Math.min(L,o.x));o.z=Math.max(-L,Math.min(L,o.z))}
@@ -56487,7 +56487,7 @@ function host(){if(!netConnect())return;sock.emit('create',r=>{const code=r.code
   sock.on('peer-leave',({id})=>{NET.peers=NET.peers.filter(x=>x.peer!=id);if(NET.av[id]){scene.remove(NET.av[id]);delete NET.av[id]}count();syncLobby()});
   sock.on('msg',({from,m})=>{const c=NET.peers.find(x=>x.peer==from);if(!c)return;if(m.t=='ready'){c.cls=m.cls;c.ready=!!m.ready;syncLobby();return}if(!run)return;if(m.t=='pos'){c.pos=m;moveAv(NET.av,from,m)}else if(m.t=='shot'){NL=Math.min(100,NL+m.loud);NET.last={x:m.x,z:m.z};attract(m.x,m.z,c.pos&&c.pos.c==3)}
     else if(m.t=='fire'){spawnTracer(m);if(NET.av[from])NET.av[from].recoil=1;NET.peers.forEach(o=>{if(o!=c)o.send(m)})}
-    else if(m.t=='hit')hostHit(from,m,c);else if(m.t=='flyhit')flyHit(m.i,m.dm);else if(m.t=='item'){gone(m.n);toAll(m)}else if(m.t=='tag'&&dinos[m.i])dinos[m.i].tagT=Math.max(dinos[m.i].tagT||0,m.s)})})}
+    else if(m.t=='hit')hostHit(from,m,c);else if(m.t=='flyhit')flyHit(m.i,m.dm);else if(m.t=='item'){gone(m.n);toAll(m)}else if(m.t=='revive'){const c=(NET.peers||[]).find(x=>x.peer==m.id);if(c)try{c.send({t:'revived'})}catch(e){}}else if(m.t=='udrop'){spawnRemoteDrop(m);toAll(m)}else if(m.t=='utake'){removeRemoteDrop(m.id);toAll(m)}else if(m.t=='tag'&&dinos[m.i])dinos[m.i].tagT=Math.max(dinos[m.i].tagT||0,m.s)})})}
 function gone(n,t=90){const i=items[n];if(i){i.t=t;i.g.visible=false}}
 function effect(d,w){if(w.tag)d.tagT=w.tag;if(w.tranq)d.slow=w.tranq}
 function hostHit(id,m,c){const d=dinos[m.i];if(!d||d.state=='dead')return;effect(d,GUNS[m.g]);d.by=d.by||{};d.by[id]=(d.by[id]||0)+Math.min(d.hp,m.dm);d.hp-=m.dm;
@@ -56501,7 +56501,7 @@ function join(){const code=$('rc').value.trim();if(!/^\d{4}$/.test(code))return 
    else if(!run)return;else if(m.t=='snap'){TK=m.tk;NET.goal=m.goal;NL=m.nl;setFx(m.fx);m.d.forEach((n,i)=>{let d=dinos[i];if(!d){spawn(n.k);d=dinos[i];d.g.position.set(n.x,0,n.z)}if(n.b)makeBoss(d);if(n.state=='dead'){if(d.state!='dead')kill(d)}else{d.net=n;d.ip=netAim(d.ip,d.g.position,n.x,n.z);d.state=n.state;d.tagT=Math.max(d.tagT||0,n.tg)}});m.p.forEach(p=>moveAv(NET.av,p.id,p));for(const id in NET.av)if(!m.p.some(p=>p.id==id)){scene.remove(NET.av[id]);delete NET.av[id]}}
    else if(m.t=='fire'){spawnTracer(m);if(NET.av[m.id])NET.av[m.id].recoil=1}
    else if(m.t=='bm')bossMark(m);else if(m.t=='fl')flyNet(m.l);else if(m.t=='grab')grabbed(m.i,m.a);else if(m.t=='hurt'&&!P.car&&!P.kc&&!P.down&&!(m.j&&P.jy>.45)){const d=dinos[m.i];P.hp-=m.dmg;P.hurt=.6;P.shake=1.5;P.killer=d;P.kt=P.time;bite(d)}
-   else if(m.t=='kill')reward(m);else if(m.t=='item')gone(m.n);else if(m.t=='say')say(m.s,4);else if(m.t=='win'){P.win=8;say('ล้ม Alpha สำเร็จ รอยานรับกลับ',8)}});
+   else if(m.t=='kill')reward(m);else if(m.t=='item')gone(m.n);else if(m.t=='revived'){P.down=0;P.hp=Math.round(P.mhp*.3);P.food=Math.max(P.food,25);P.water=Math.max(P.water,25);gun.visible=true;say('เพื่อนชุบคุณแล้ว',3)}else if(m.t=='udrop')spawnRemoteDrop(m);else if(m.t=='utake')removeRemoteDrop(m.id);else if(m.t=='say')say(m.s,4);else if(m.t=='win'){P.win=8;say('ล้ม Alpha สำเร็จ รอยานรับกลับ',8)}});
   sock.on('closed',()=>{const g=run;netReset('ห้องปิดแล้ว');if(g)say('เจ้าของห้องออกจากเกม',9)});
   sock.emit('join',code,r=>{if(!r.ok)return netReset(r.error);NET={host:0,av:{},up:{send:m=>sock.emit('msg',{m})}};myReady=false;ns('เข้าห้อง '+code+' แล้ว เลือกตำแหน่งและกดพร้อมล่า');syncLobby()})}
 $('mk').onclick=()=>{audio();host()};$('jn').onclick=()=>{audio();join()};$('rdy').onclick=()=>{if(!NET)return;myReady=!myReady;syncLobby()};$('lv').onclick=()=>{if(sock)sock.emit('leave');netReset('ออกจากห้องแล้ว')};
@@ -57110,7 +57110,7 @@ let key=ori(),lay=load(key);
 const save=()=>{try{mem[key]=lay;localStorage.setItem(key,JSON.stringify(lay))}catch(e){}};
 let drag=null,sel,wasPause;
 const get=id=>lay[id]||(lay[id]={x:0,y:0,s:1});
-const apply=()=>{if(key!=ori()){key=ori();lay=load(key);drag=null}for(const id of ids){const v=get(id),b=$(id);b.style.translate=`${v.x*innerWidth}px ${v.y*innerHeight}px`;b.style.scale=v.s}};
+const apply=()=>{if(key!=ori()){key=ori();lay=load(key);drag=null}for(const id of ids){const v=get(id),b=$(id);if(innerWidth>innerHeight){b.style.translate='0px 0px';b.style.scale=1}else{b.style.translate=`${v.x*innerWidth}px ${v.y*innerHeight}px`;b.style.scale=v.s}}};
 // กันปุ่มหลุดขอบจอ
 const keep=id=>{const r=$(id).getBoundingClientRect(),v=get(id);if(!r.width)return;v.x+=(Math.max(0,-r.left)-Math.max(0,r.right-innerWidth))/innerWidth;v.y+=(Math.max(0,-r.top)-Math.max(0,r.bottom-innerHeight))/innerHeight;apply()};
 document.head.insertAdjacentHTML('beforeend','<style>body.edit #menu{display:none!important}body.edit .b,body.edit #bino,body.edit #pd button{display:block!important;z-index:9!important;cursor:move}body.edit #pd{display:flex!important}body.edit .sel-b{outline:3px solid #fff;outline-offset:3px}#cfg{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:#17261d}body.edit #cfg{display:flex}#cfg div{width:min(260px,70vw);text-align:center;font-size:13px}#cfg input{width:100%}#cfg button{width:auto;height:auto;border-radius:8px;padding:8px 14px;margin:4px}</style>');
@@ -57594,7 +57594,7 @@ function uPhys(d,dt){const p=d.g.position,r=d.g.rotation;
     if(Math.hypot(d.vx,d.vz)<.12&&Math.abs(r.x)+Math.abs(r.z)<.03){d.rest=1;r.x=r.z=0}}}}
  const q=Math.hypot(P.x-p.x,P.z-p.z);if(q>2.2)d.armed=1;return q}
 const uDropItem=dropItem;dropItem=function(a){const had=a=='med'?P.med:P.bag[a];if(uBusy())return;uDropItem(a);if(a!='torch'&&had>0)uDrop({type:a})};
-const uDropGun=dropGun;dropGun=function(i){if(uBusy())return;const gi=load[i],b=P.box[i],n=load.length;if(gi===undefined)return;const ammo=i==slot?P.ammo:b.ammo,res=i==slot?P.res:b.res;uDropGun(i);if(load.length<n)uDrop({type:'gun',gun:gi,ammo,res})};
+const uDropGun=dropGun;dropGun=function(i){if(uBusy())return;const gi=load[i],b=P.box[i],n=load.length;if(gi===undefined)return;const ammo=i==slot?P.ammo:b.ammo,res=i==slot?P.res:b.res;const sc=b.sc||0;uDropGun(i);if(load.length<n){if(sc&&P.bag['sc'+sc]>0)P.bag['sc'+sc]--;uDrop({type:'gun',gun:gi,ammo,res,sc})}};
 // หยิบปืนใหม่จนช่องเต็ม ปืนเก่าก็ตกลงพื้นด้วย
 const uTake=take;take=function(i){const n=Math.min(2,load.length),gi=load[n];let old=null;if(i.type=='gun'&&gi!==undefined&&!GUNS[gi].knife)old={type:'gun',gun:gi,ammo:n==slot?P.ammo:P.box[n].ammo,res:n==slot?P.res:P.box[n].res};uTake(i);if(old)uDrop(old)};
 const uSupplies=supplies;supplies=function(){uStop();uToss=null;for(const d of uDrops)scene.remove(d.g);uDrops=[];uSupplies()};
@@ -57911,8 +57911,7 @@ revBtn.addEventListener('pointerdown',e=>{e.preventDefault();revDown=true});
 addEventListener('pointerup',()=>{revDown=false;revHold=0;revBtn.textContent='+'});
 function downedNear(){if(typeof P==='undefined'||!P)return null;
  if(typeof BOTS!=='undefined')for(const b of BOTS)if(b.down&&Math.hypot(b.x-P.x,b.z-P.z)<4)return{bot:b};
- if(typeof NET!=='undefined'&&NET)for(const c of NET.peers){const g=NET.av&&NET.av[c.peer];
-  if(g&&g.visible&&g.down&&Math.hypot(g.position.x-P.x,g.position.z-P.z)<4)return{peer:c,g}}
+ if(typeof NET!=='undefined'&&NET&&NET.av)for(const [id,g] of Object.entries(NET.av)){if(g&&g.visible&&g.down&&Math.hypot(g.position.x-P.x,g.position.z-P.z)<4)return{peerId:id,g}}
  return null}
 function reviveTick(dt){const t=(typeof run!=='undefined'&&run)?downedNear():null;
  revBtn.style.display=t?'block':'none';if(!t){revHold=0;revBtn._t0=0;return}
@@ -57921,7 +57920,52 @@ function reviveTick(dt){const t=(typeof run!=='undefined'&&run)?downedNear():nul
  if(typeof say==='function')say('กำลังชุบเพื่อน '+Math.ceil(5-revHold)+' วิ',.3);
  if(revHold>=5){revHold=0;revDown=false;revBtn.textContent='+';
   if(t.bot){t.bot.down=0;t.bot.hp=50}
-  if(t.peer){t.g.down=0;try{t.peer.send({t:'revive'})}catch(e){}}
+  if(t.peerId){t.g.down=0;if(NET&&NET.host){const c=(NET.peers||[]).find(x=>x.peer==t.peerId);if(c)try{c.send({t:'revived'})}catch(e){}}else if(NET&&NET.up)try{NET.up.send({t:'revive',id:t.peerId})}catch(e){}}
   if(typeof say==='function')say('ชุบเพื่อนสำเร็จ!',2.5)}}
 </script>
+
+<script>
+// ===== ซิงก์ของที่โยนให้เพื่อน: ปืน/ไอเทมที่ทิ้งเห็นทุกเครื่อง เก็บแล้วหายทุกเครื่อง =====
+function spawnRemoteDrop(m){if(uDrops.some(d=>d._id===m.id))return;
+ const sx=P.x,sz=P.z,sy=P.yaw,sp=P.pitch;P.x=m.x;P.z=m.z;P.yaw=m.yaw;P.pitch=m.pitch||0;
+ uDrop({...m.o,_r:1,_id:m.id});P.x=sx;P.z=sz;P.yaw=sy;P.pitch=sp;
+ const d=uDrops[uDrops.length-1];if(d&&m.v){d.g.position.set(m.v[0],m.v[1],m.v[2]);d.vx=m.v[3];d.vy=m.v[4];d.vz=m.v[5];d.rx=m.v[6];d.ry=m.v[7];d.rz=m.v[8]}}
+function removeRemoteDrop(id){const n=uDrops.findIndex(d=>d._id===id);
+ if(n>=0){scene.remove(uDrops[n].g);uDrops.splice(n,1)}}
+const _uDrop=uDrop;uDrop=function(o){_uDrop(o);const d=uDrops[uDrops.length-1];if(!d)return;
+ if(o._id)d._id=o._id;
+ if(typeof NET!=='undefined'&&NET&&!o._r){d._id=Date.now()+'_'+Math.random().toString(36).slice(2,7);
+  const m={t:'udrop',id:d._id,o:{type:o.type,gun:o.gun,sc:o.sc,ammo:o.ammo,res:o.res},
+   x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch,
+   v:[d.g.position.x,d.g.position.y,d.g.position.z,d.vx,d.vy,d.vz,d.rx,d.ry,d.rz]};
+  NET.host?toAll(m):NET.up.send(m)}};
+const _uTake=uTake_;uTake_=function(d,p){
+ if(typeof NET!=='undefined'&&NET&&d._id){const m={t:'utake',id:d._id};NET.host?toAll(m):NET.up.send(m)}
+ _uTake(d,p)};
+</script>
+
+<style>
+@media (orientation:landscape) and (pointer:coarse), (orientation:landscape) and (max-height:500px){
+ .b{width:46px!important;height:46px!important;font-size:11px!important;border-width:1.5px!important;transform:none!important}
+ #fire{right:14px!important;bottom:12px!important;width:62px!important;height:62px!important}
+ #zoom{right:88px!important;bottom:12px!important}
+ #rel{right:142px!important;bottom:12px!important}
+ #duck{right:196px!important;bottom:12px!important}
+ #swap{right:88px!important;bottom:66px!important}
+ #jb{left:152px!important;bottom:12px!important;width:52px!important;height:52px!important}
+ #hb{left:212px!important;bottom:12px!important}
+ #sb{left:266px!important;bottom:12px!important}
+ #mapb{right:14px!important;top:118px!important;bottom:auto!important;width:42px!important;height:42px!important}
+ #ir{right:62px!important;top:118px!important;bottom:auto!important;width:42px!important;height:42px!important}
+ #bino{right:110px!important;top:118px!important;bottom:auto!important;width:42px!important;height:42px!important}
+ #breath{right:158px!important;top:118px!important;bottom:auto!important;width:42px!important;height:42px!important}
+ #pz{left:8px!important;top:8px!important;width:38px!important;height:38px!important}
+ #reviveBtn{right:88px!important;bottom:118px!important;width:44px!important;height:44px!important;font-size:24px!important}
+ #joy{width:84px!important;height:84px!important}
+ #joy i{left:24px!important;top:24px!important;width:34px!important;height:34px!important}
+ #bagbar{left:50%!important;right:auto!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%) scale(.9)!important;transform-origin:bottom center!important;max-width:44vw!important;display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:center!important;align-items:center!important}
+ #bagbar button{width:auto!important;height:auto!important;min-height:30px!important;padding:4px 7px!important;font-size:11px!important;white-space:nowrap!important}
+ #bagbar img{height:26px!important}
+}
+</style>
 </body></html>
