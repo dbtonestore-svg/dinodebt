@@ -58049,4 +58049,45 @@ body.edit .sel-x{outline:3px solid #fff!important;outline-offset:3px}
  applyX();
 }
 </script>
+
+<style>
+/* จอยเดิน: ต่ำลงอีกนิด หัวจอยไม่โดนท่าทางเลื่อนจอยกเลิก */
+@media (pointer:coarse){
+ #joy{bottom:calc(34px + env(safe-area-inset-bottom,0px))!important;touch-action:none!important}
+ #joy i{pointer-events:none!important;touch-action:none!important}
+}
+@media (pointer:coarse) and (orientation:portrait){
+ #joy{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+}
+/* แนวนอนจัดใหม่: ขวา = ยิง กระโดด ส่องกล้อง บรรจุ ย่อง สลับ / ซ้าย = จอย + ยา + สกิล */
+@media (orientation:landscape) and (pointer:coarse), (orientation:landscape) and (max-height:500px){
+ #fire{right:14px!important;bottom:12px!important}
+ #jb{left:auto!important;right:88px!important;bottom:12px!important;width:52px!important;height:52px!important}
+ #zoom{right:88px!important;bottom:72px!important}
+ #rel{right:148px!important;bottom:12px!important}
+ #duck{right:202px!important;bottom:12px!important}
+ #swap{right:148px!important;bottom:72px!important}
+ #hb{left:142px!important;right:auto!important;bottom:12px!important}
+ #sb{left:142px!important;right:auto!important;bottom:66px!important}
+}
+</style>
+<script>
+// รับทัชจอยเดินแบบสำรอง (iOS/เบราว์เซอร์ที่ pointer หลุด) + ฟัง move/up ที่ window
+{const j=document.getElementById('joy');let tid=null;
+ const setT=(x,y)=>{const r=j.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),l=Math.max(1,Math.hypot(dx,dy)/42);
+  mv={x:dx/l/42,y:dy/l/42};j.firstChild.style.transform=`translate(${mv.x*36}px,${mv.y*36}px)`};
+ const endT=()=>{tid=null;mv={x:0,y:0};j.firstChild.style.transform=''};
+ j.addEventListener('touchstart',e=>{if(!run||document.body.classList.contains('edit'))return;e.preventDefault();e.stopPropagation();
+  const t=e.changedTouches[0];tid=t.identifier;setT(t.clientX,t.clientY)},{passive:false});
+ addEventListener('touchmove',e=>{if(tid===null)return;for(const t of e.changedTouches)if(t.identifier===tid){e.preventDefault();setT(t.clientX,t.clientY)}},{passive:false});
+ addEventListener('touchend',e=>{for(const t of e.changedTouches)if(t.identifier===tid)endT()});
+ addEventListener('touchcancel',e=>{for(const t of e.changedTouches)if(t.identifier===tid)endT()});
+ // pointer: ฟังที่ window กันนิ้วลากออกนอกวงแล้วค่าค้าง/หลุด
+ let pid=null;
+ j.addEventListener('pointerdown',e=>{if(run&&!document.body.classList.contains('edit'))pid=e.pointerId});
+ addEventListener('pointermove',e=>{if(e.pointerId===pid&&run)setT(e.clientX,e.clientY)});
+ addEventListener('pointerup',e=>{if(e.pointerId===pid){pid=null;if(tid===null)endT()}});
+ addEventListener('pointercancel',e=>{if(e.pointerId===pid){pid=null;if(tid===null)endT()}});
+}
+</script>
 </body></html>
