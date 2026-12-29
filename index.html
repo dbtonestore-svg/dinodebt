@@ -56882,7 +56882,7 @@ const mt=c=>new T.MeshLambertMaterial({color:c}),bx=(g,c,w,h,d,x,y,z)=>{const m=
 
 let M=null,CS=null,bones=[],seen=new Set,fl=null,last3=-1;
 const hud=Q('dd','position:fixed;top:56px;left:50%;transform:translateX(-50%);color:#fff;background:#000a;padding:6px 10px;font-size:13px;text-align:center;pointer-events:none;z-index:6;display:none');
-const body=Q('bd','position:fixed;left:8px;top:40%;z-index:6;display:none;pointer-events:none;font-size:12px;color:#fff;text-align:center');
+const body=Q('bd','position:fixed;left:4px;bottom:118px;z-index:6;display:none;pointer-events:none;font-size:10px;color:#fff;text-align:center;transform:scale(.62);transform-origin:left bottom');
 const PN=['หัว','แขน','ขา','เท้า'];
 function hurtPart(k){P.st=P.st||[0,0,0,0];P.dm[k]=Math.min(2,(P.dm[k]||0)+1);P.st[k]=0}
 function drawBody(){const st=P.st||[0,0,0,0];body.innerHTML=PN.map((n,i)=>`<div style="margin:2px auto;width:${[24,48,32,40][i]}px;height:${[24,20,30,12][i]}px;background:${['#4a6','#e0b020','#d33'][P.dm[i]||0]};border-radius:${i?3:12}px">${n}</div>`).join('')+PN.map((n,i)=>P.dm[i]==2?`<div style="font-size:10px">${n}: แดง→เย็บ</div>`:P.dm[i]==1?`<div style="font-size:10px">${n}: เหลือง→พัน/เลือด</div>`:'').join('')+'ยา '+P.med}
@@ -57290,11 +57290,11 @@ guide.onclick=()=>{const d=document.createElement('div');d.style.cssText='positi
   Object.entries(by).map(([c,l])=>`<section style="background:#1b2a20;border-radius:12px;padding:10px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">${ammoSvg(c)}<div><b style="font-size:17px;color:#e8a62a">${c}</b><br><small>ใช้ได้ ${l.length} กระบอก</small></div></div>${grid(150,l.map(gun).join(''))}</section>`).join('')+`<h3>อาวุธประชิด</h3>${grid(150,GUNS.map((w,i)=>w.knife?gun(i):'').join(''))}</div>`;
  d.querySelector('button').onclick=()=>d.remove();document.body.append(d)};
 // ===== อาการของผู้เล่น =====
-const sym=document.createElement('div');sym.id='sym';sym.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:3;pointer-events:none;display:none;width:min(360px,60vw);text-align:center;font:12px Kanit,sans-serif;color:#fff';document.body.append(sym);
+const sym=document.createElement('div');sym.style.cssText='position:fixed;left:6px;top:38%;z-index:3;pointer-events:none;display:none;width:132px;text-align:left;font:10px Kanit,sans-serif;color:#fff';document.body.append(sym);
 setInterval(()=>{const on=run&&P&&!CS&&!P.kc&&$('big').hidden;sym.style.display=on?'block':'none';if(!on)return;const d=P.dm||[],f=Math.min(P.food,P.water),a=[];
  if(P.hp<30)a.push('🩸 บาดเจ็บสาหัส');if(P.water<50)a.push(P.water<=10?'💧 ขาดน้ำรุนแรง':'💧 กระหายน้ำ');if(P.food<50)a.push(P.food<=10?'🍖 หิวจัด':'🍖 หิว');if(f<50)a.push(f<=10?'วิ่งไม่ได้':'วิ่งช้าลง');
  ['หัวกระแทก ภาพโคลง','แขนเจ็บ เล็งส่าย บรรจุช้า','ขาเจ็บ เดินช้า กระโดดไม่ได้','เท้าเจ็บ เดินช้า กระโดดไม่ได้'].forEach((t,i)=>{if(d[i])a.push('🤕 '+t)});
- sym.innerHTML=a.map(t=>`<span style="display:inline-block;background:#7a1f1fdd;border-radius:6px;padding:2px 8px;margin:2px">${t}</span>`).join('')},300);
+ sym.innerHTML=a.map(t=>`<span style="display:inline-block;background:#7a1f1fdd;border-radius:6px;padding:1px 5px;margin:1px">${t}</span>`).join('')},300);
 // ===== เดินอ้อมสิ่งกีดขวาง =====
 let tg_,tgW;function nearTrunk(x,z,r){if(tgW!==trunks){tgW=trunks;tg_=new Map;for(const t of trunks){const k=(t[0]>>3)+','+(t[1]>>3);(tg_.get(k)||tg_.set(k,[]).get(k)).push(t)}}
  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const t of tg_.get(((x>>3)+i)+','+((z>>3)+j))||[])if(Math.hypot(x-t[0],z-t[1])<r+.45*t[2])return true;return false}
@@ -57323,7 +57323,7 @@ setInterval(()=>{if(!run||!P||CS||paused||!dinos.length)return;if(ecoW!==dinos[0
 // ===== เข็มทิศ + ทิศ N E W S =====
 const _nr=drawRadar;drawRadar=function(){_nr();const g=rc,c=Math.cos(P.yaw),n=Math.sin(P.yaw);g.save();g.font='700 22px Kanit,sans-serif';g.textAlign='center';g.textBaseline='middle';
  for(const[t,x,z]of[['N',0,-1],['E',1,0],['S',0,1],['W',-1,0]]){const a=132+(x*c-z*n)*114,b=132+(x*n+z*c)*114;g.fillStyle='#000b';g.beginPath();g.arc(a,b,14,0,7);g.fill();g.fillStyle=t=='N'?'#ff6b55':'#fff';g.fillText(t,a,b+1)}g.restore()};
-const cmp=document.createElement('canvas');cmp.id='cmp';cmp.width=640;cmp.height=96;cmp.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 80px);transform:translateX(-50%);width:min(320px,52vw);z-index:4;pointer-events:none;display:none';document.body.append(cmp);
+const cmp=document.createElement('canvas');cmp.width=640;cmp.height=96;cmp.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 52px);transform:translateX(-50%);width:min(210px,36vw);z-index:4;pointer-events:none;display:none';document.body.append(cmp);
 function goalPos(){if(!M)return;if(M.out)return[0,0,'จุดนัดพบ'];if(M.boss)return M.boss.state=='dead'?null:[M.boss.g.position.x,M.boss.g.position.z,'Alpha'];
  if(bones.length){const d=b=>Math.hypot(b.position.x-P.x,b.position.z-P.z),b=bones.reduce((a,b)=>d(b)<d(a)?b:a);return[b.position.x,b.position.z,'ฟอสซิล']}const q=cell(M.i);return[q[0],q[1],'ภารกิจ']}
 function compass(){requestAnimationFrame(compass);const on=run&&!CS&&P&&!P.kc&&$('big').hidden;cmp.style.display=on?'block':'none';if(!on)return;
@@ -57986,21 +57986,11 @@ const _pick=pick_;pick_=function(id){_pick(id);let pv=document.getElementById('c
 @media(pointer:coarse) and (orientation:landscape){#runb{display:block}}
 #runb.on{background:#e8a62a;color:#14201a}</style>
 <script>
-(function(){var r=document.getElementById('radar');if(r){r.title='แตะเพื่อเปิดแผนที่';r.addEventListener('pointerdown',function(e){if(!matchMedia('(pointer:coarse)').matches)return;e.stopPropagation();if(typeof run!=='undefined'&&!run)return;openMap(true)});}
+(function(){var r=document.getElementById('radar');if(r){r.title='แตะเพื่อเปิดแผนที่';r.addEventListener('pointerdown',function(e){e.stopPropagation();if(typeof run!=='undefined'&&!run)return;openMap(true)});}
 var b=document.createElement('button');b.id='runb';b.textContent='🏃 วิ่ง';document.body.appendChild(b);
 function set(v){window.runHold=v;b.classList.toggle('on',!!v)}
 b.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();b.setPointerCapture(e.pointerId);set(1)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){b.addEventListener(ev,function(){set(0)})});
 setInterval(function(){b.style.display=(matchMedia('(pointer:coarse) and (orientation:landscape)').matches&&typeof run!=='undefined'&&run&&!document.body.classList.contains('menu'))?'block':'none'},300);})();
 </script>
-
-<style>
-/* ย่อ/ย้าย HUD เฉพาะมือถือ (จอสัมผัส) เท่านั้น PC คงเดิมทุกอย่าง */
-@media(pointer:coarse){
-#cmp{width:min(210px,36vw)!important;top:calc(env(safe-area-inset-top,0px) + 52px)!important}
-#sym{left:6px!important;top:38%!important;bottom:auto!important;transform:none!important;width:132px!important;text-align:left!important;font-size:10px!important}
-#sym span{padding:1px 5px!important;margin:1px!important}
-#bd{left:4px!important;top:auto!important;bottom:118px!important;font-size:10px!important;transform:scale(.62);transform-origin:left bottom}
-}
-</style>
 </body></html>
