@@ -56001,7 +56001,6 @@ function biteBuffer(size){const R_=ac.sampleRate,n=R_*1.8|0,buf=ac.createBuffer(
   if(i%380==0)gate=Math.random()**2;wet+=(lp2-lp-wet)*.18;if(t>.25&&t<1.35)v+=wet*gate*2.2*Math.sin((t-.25)/1.1*3.14);
   o[i]=Math.tanh(v*1.3)*.9}
  return buf}
-function flyBite(name){if(!audio())return;const big=/Quetzal/.test(name),src=ac.createBufferSource(),g=ac.createGain();src.buffer=biteBuffer(big?1.1:/Ptero/.test(name)?.55:.35);src.playbackRate.value=big?.9:1.35;g.gain.value=1;src.connect(g);g.connect(bus);src.start();const o=ac.createOscillator(),og=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(big?900:1600,ac.currentTime);o.frequency.exponentialRampToValueAtTime(big?350:700,ac.currentTime+.35);og.gain.setValueAtTime(.12,ac.currentTime);og.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.4);o.connect(og);og.connect(bus);o.start();o.stop(ac.currentTime+.42)}
 function bite(d){if(audio()){const src=ac.createBufferSource(),g=ac.createGain();const herb=HIT[d.K.name];src.buffer=herb?hitBuffer(d.K.name):biteBuffer(Math.min(1.3,d.K.s));src.playbackRate.value=herb?1:1.15-Math.min(1.3,d.K.s)*.2;g.gain.value=1;src.connect(g);g.connect(bus);src.start()}
  // เลือดแบบบล็อกสี่เหลี่ยม กระเด็นจากกลางจอ
  const b=$('blood'),C=['#c4121a','#9c0d12','#76080c','#e0242a'],u=Math.max(6,Math.round(Math.min(innerWidth,innerHeight)/45));let h='';
@@ -56095,7 +56094,7 @@ const sight=new T.Ray(),tmp=new T.Vector3();
 function step(dt){ambience(dt);vision();if(P.kc)return killcam(dt);
  const hid=cover.some(([x,z,s])=>Math.abs(P.x-x)<1.4*s&&Math.abs(P.z-z)<1.4*s);let top=0;
  let fx=mv.x+(keys.KeyD||0)-(keys.KeyA||0),fz=mv.y+(keys.KeyS||0)-(keys.KeyW||0);
- const len=Math.hypot(fx,fz),fuel=Math.min(P.food,P.water),sprint=fuel>10&&!P.duck&&(!scoped&&(keys.ShiftLeft||keys.ShiftRight||window.runHold)||Math.hypot(mv.x,mv.y)>.95),sp=(P.duck?2.5:sprint?(fuel>=50?9:6.6+2.4*(fuel-10)/40):5)*(cls==1?1.1:cls==3?.9:1)*(W.spd||1)*(P.down?.15:1);
+ const len=Math.hypot(fx,fz),fuel=Math.min(P.food,P.water),sprint=fuel>10&&!P.duck&&(!scoped&&(keys.ShiftLeft||keys.ShiftRight)||Math.hypot(mv.x,mv.y)>.95),sp=(P.duck?2.5:sprint?(fuel>=50?9:6.6+2.4*(fuel-10)/40):5)*(cls==1?1.1:cls==3?.9:1)*(W.spd||1)*(P.down?.15:1);
  if(len>0){const k=sp*dt/Math.max(1,len),c=Math.cos(P.yaw),s=Math.sin(P.yaw);P.x+=(fx*c+fz*s)*k;P.z+=(fz*c-fx*s)*k;P.bob+=dt*sp*1.6}
  push(P,.6);keepIn(P);
  for(const[x,z,ts]of trunks){const dx=P.x-x,dz=P.z-z,q=Math.hypot(dx,dz);const tr=.45+.5*ts;if(q<tr&&q>0){P.x=x+dx/q*tr;P.z=z+dz/q*tr}}keepIn(P);
@@ -56302,7 +56301,7 @@ function flyTick(dt){if(flyM!==M)flyReset();const host=!NET||NET.host;
     if(f.mode=='bite'){f.land=3;f.bt=0}else if(near){f.grab=.01;f.ga=(t.me?P.yaw:t.o.yaw)+Math.PI;if(t.me)grabbed(i,f.ga);else t.c.send({t:'grab',i,a:f.ga})}else f.ret=1}}
   else if(f.land>0){f.land-=dt;const t=f.vt,dx=t.o.x-p.x,dz=t.o.z-p.z,r=Math.hypot(dx,dz)||1,air=t.me&&P.car;
    if(r>2.2){const v=Math.min(r,2.6*dt);p.x+=dx/r*v;p.z+=dz/r*v}p.y=H(p.x,p.z)+.3;f.g.rotation.y=Math.atan2(dx,dz);f.biting=r<=3&&!air;
-   if(f.biting&&(f.bt-=dt)<=0){f.bt=1;if(t.b)t.b.send({dmg:8});else if(t.c)t.c.send({t:'hurt',i:-1,dmg:8,fn:f.name});else if(!P.kc&&!P.down){P.hp-=8;P.hurt=.5;P.shake=1;P.killer=null;flyBite(f.name)}}
+   if(f.biting&&(f.bt-=dt)<=0){f.bt=1;if(t.b)t.b.send({dmg:8});else if(t.c)t.c.send({t:'hurt',i:-1,dmg:8});else if(!P.kc&&!P.down){P.hp-=8;P.hurt=.5;P.shake=1;P.killer=null}}
    if(f.land<=0){f.land=0;f.biting=0;f.ret=1}}
   else if(f.grab>0){f.grab+=dt;const t=f.vt,o=t.o,y=t.me?(P.car?P.car.y:H(o.x,o.z)):H(o.x,o.z)+(o.jy||0),u=Math.min(1,f.grab);
    p.lerp(new T.Vector3(o.x+Math.sin(f.ga)*5,y+3+Math.sin(last*.006)*.4,o.z+Math.cos(f.ga)*5),Math.min(1,dt*3+u*dt*4));
@@ -56501,7 +56500,7 @@ function join(){const code=$('rc').value.trim();if(!/^\d{4}$/.test(code))return 
   sock.on('msg',({m})=>{if(!NET)return;if(m.t=='lobby'){lobbyState=m.players||[];if(typeof m.tod==='number'){tod=m.tod;applyTime()}renderLobby();return}if(m.t=='wipe'){end('แพ้! ทั้งทีมล้มหมดแล้ว');return}if(m.t=='go'){tod=m.tod;seed=m.seed;homeSeed=seed;HOMES=null;seeded(()=>buildWorld(m.map));soloGo();dinos.forEach(d=>scene.remove(d.g));dinos=[];m.list.forEach(spawn);seeded(supplies);m.items.forEach((t,n)=>t&&gone(n,t));if(m.sx!==undefined){const a=Math.random()*6.28,r=4+Math.random()*4;P.x=m.sx+Math.cos(a)*r;P.z=m.sz+Math.sin(a)*r;push(P,.6);P.fy=undefined}else rndSpawn();sendT=0}
    else if(!run)return;else if(m.t=='snap'){TK=m.tk;NET.goal=m.goal;NL=m.nl;setFx(m.fx);m.d.forEach((n,i)=>{let d=dinos[i];if(!d){spawn(n.k);d=dinos[i];d.g.position.set(n.x,0,n.z)}if(n.b)makeBoss(d);if(n.state=='dead'){if(d.state!='dead')kill(d)}else{d.net=n;d.ip=netAim(d.ip,d.g.position,n.x,n.z);d.state=n.state;d.tagT=Math.max(d.tagT||0,n.tg)}});m.p.forEach(p=>moveAv(NET.av,p.id,p));for(const id in NET.av)if(!m.p.some(p=>p.id==id)){scene.remove(NET.av[id]);delete NET.av[id]}}
    else if(m.t=='fire'){spawnTracer(m);if(NET.av[m.id])NET.av[m.id].recoil=1}
-   else if(m.t=='bm')bossMark(m);else if(m.t=='fl')flyNet(m.l);else if(m.t=='grab')grabbed(m.i,m.a);else if(m.t=='hurt'&&!P.car&&!P.kc&&!P.down&&!(m.j&&P.jy>.45)){const d=dinos[m.i];P.hp-=m.dmg;P.hurt=.6;P.shake=1.5;P.killer=d||null;P.kt=P.time;if(d)bite(d);else flyBite(m.fn||'Pterosaur')}
+   else if(m.t=='bm')bossMark(m);else if(m.t=='fl')flyNet(m.l);else if(m.t=='grab')grabbed(m.i,m.a);else if(m.t=='hurt'&&!P.car&&!P.kc&&!P.down&&!(m.j&&P.jy>.45)){const d=dinos[m.i];P.hp-=m.dmg;P.hurt=.6;P.shake=1.5;P.killer=d;P.kt=P.time;bite(d)}
    else if(m.t=='kill')reward(m);else if(m.t=='item')gone(m.n);else if(m.t=='revived'){P.down=0;P.hp=Math.round(P.mhp*.3);P.food=Math.max(P.food,25);P.water=Math.max(P.water,25);gun.visible=true;say('เพื่อนชุบคุณแล้ว',3)}else if(m.t=='udrop')spawnRemoteDrop(m);else if(m.t=='utake')removeRemoteDrop(m.id);else if(m.t=='say')say(m.s,4);else if(m.t=='win'){P.win=8;say('ล้ม Alpha สำเร็จ รอยานรับกลับ',8)}});
   sock.on('closed',()=>{const g=run;netReset('ห้องปิดแล้ว');if(g)say('เจ้าของห้องออกจากเกม',9)});
   sock.emit('join',code,r=>{if(!r.ok)return netReset(r.error);NET={host:0,av:{},up:{send:m=>sock.emit('msg',{m})}};myReady=false;ns('เข้าห้อง '+code+' แล้ว เลือกตำแหน่งและกดพร้อมล่า');syncLobby()})}
@@ -57486,13 +57485,6 @@ function uArm(g){const a=uGrp(g,0,-.6,-.55);uBox(a,0x252f3d,.34,.1,.1,-.27);uBox
 const uArmAt=(a,t)=>a.position.set(-.3*(1-uWin(t,.05,.2))-.3*uWin(t,.86,1),-.23-.35*(1-uWin(t,.05,.2))-.35*uWin(t,.86,1),-.55);
 // แต่ละท่า: dur วินาที, at จังหวะที่ไอเทมออกฤทธิ์, look ก้ม(+)/เงย(-), sit ย่อตัว, stay หยุดเดิน
 const UA={
- water:{dur:2.8,at:.8,make(g){const c=uGrp(g);uCyl(c,0xbfe6ff,.04,.16);const liq=uCyl(c,0x3aa8ff,.036,.12,0,-.015);uCyl(c,0xd8f2ff,.02,.035,0,.095);const cap=uCyl(c,0x1f6fd0,.021,.025,0,.12);uCyl(c,0xffffff,.041,.045,0,-.01);return{c,liq,cap}},
-  run(t,p,h){const at=uKey(t,[[0,.3,-.65,-.5],[.18,.08,-.2,-.52],[.3,.08,-.2,-.52],[.45,.015,-.13,-.35],[.76,.01,-.08,-.33],[.88,.12,-.24,-.5],[1,.35,-.75,-.45]]);p.c.position.copy(at);
-   p.c.rotation.set(2.05*uWin(t,.36,.5)-2.05*uWin(t,.76,.88),0,0);p.cap.position.set(.05*uWin(t,.22,.32),.12+.05*uWin(t,.22,.32),0);p.cap.rotation.z=2.2*uWin(t,.2,.32);
-   const d=uWin(t,.45,.78);p.liq.scale.y=1-d*.75;p.liq.position.y=-.015-d*.04;
-   h[1].position.set(at.x+.07,at.y-.03,at.z+.06);h[0].visible=t>.14&&t<.4;h[0].position.copy(uKey(t,[[0,-.3,-.5,-.5],[.24,at.x+.02,at.y+.13,at.z+.03],[.3,at.x+.07,at.y+.16,at.z+.03],[.4,-.3,-.5,-.5]]))},
-  look:t=>-.32*uWin(t,.42,.57)*(1-uWin(t,.76,.88)),
-  cues:[[.24,()=>uT(1400,900,.15,.05,'square')],[.52,()=>uT(300,140,.25,.1)],[.62,()=>uT(290,135,.25,.1)],[.72,()=>uT(280,130,.25,.1)],[.84,()=>uN('bandpass',1000,.12,.25)]]},
  soda:{dur:2.6,at:.8,look:0,make(g){const c=uGrp(g);uCyl(c,0xd92b2b,.043,.13);uCyl(c,0xc8ced4,.039,.012,0,.07);uCyl(c,0xf4f4f4,.0445,.035);const tab=uBox(c,0x99a0a8,.016,.006,.028,0,.08,.012);return{c,tab}},
   run(t,p,h){const at=uKey(t,[[0,.3,-.65,-.5],[.18,.08,-.2,-.52],[.3,.08,-.2,-.52],[.45,.015,-.14,-.36],[.74,.01,-.09,-.34],[.86,.12,-.24,-.5],[1,.35,-.75,-.45]]);p.c.position.copy(at);
    p.c.rotation.set(1.95*uWin(t,.34,.48)-1.95*uWin(t,.76,.86),0,0);p.tab.rotation.x=-.8*uWin(t,.24,.28);
@@ -57981,16 +57973,6 @@ const _pick=pick_;pick_=function(id){_pick(id);let pv=document.getElementById('c
  pv.innerHTML=id?('ตัวอย่างปุ่มที่เลือก<br><div class="pv" style="width:'+Math.round(56*v.s)+'px;height:'+Math.round(56*v.s)+'px;font-size:'+Math.round(20*v.s)+'px">'+((document.getElementById(id)?.title||'●')[0])+'</div>'+(document.getElementById(id)?.title||id)+' · '+Math.round(v.s*100)+'% · ลากปุ่มในฉากหลังเพื่อย้าย'):'แตะปุ่มในฉากหลังเพื่อเลือก แล้วลากย้าย / เลื่อนแถบย่อ-ขยาย'};
 </script>
 
-<style>@media(pointer:coarse){#mapb{display:none!important}}#radar{pointer-events:auto!important;cursor:pointer}
-#runb{display:none;position:fixed;left:148px;bottom:22px;width:58px;height:58px;border-radius:50%;z-index:8;background:#0009;color:#fff;border:2px solid #fff8;font:700 13px Kanit,sans-serif;touch-action:none}
-@media(pointer:coarse) and (orientation:landscape){#runb{display:block}}
-#runb.on{background:#e8a62a;color:#14201a}</style>
-<script>
-(function(){var r=document.getElementById('radar');if(r){r.title='แตะเพื่อเปิดแผนที่';r.addEventListener('pointerdown',function(e){e.stopPropagation();if(typeof run!=='undefined'&&!run)return;openMap(true)});}
-var b=document.createElement('button');b.id='runb';b.textContent='🏃 วิ่ง';document.body.appendChild(b);
-function set(v){window.runHold=v;b.classList.toggle('on',!!v)}
-b.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();b.setPointerCapture(e.pointerId);set(1)});
-['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){b.addEventListener(ev,function(){set(0)})});
-setInterval(function(){b.style.display=(matchMedia('(pointer:coarse) and (orientation:landscape)').matches&&typeof run!=='undefined'&&run&&!document.body.classList.contains('menu'))?'block':'none'},300);})();
-</script>
+<style>@media(pointer:coarse){#mapb{display:none!important}}#radar{pointer-events:auto!important;cursor:pointer}</style>
+<script>(function(){var r=document.getElementById('radar');if(!r)return;r.title='แตะเพื่อเปิดแผนที่';r.addEventListener('pointerdown',function(e){e.stopPropagation();if(typeof run!=='undefined'&&!run)return;openMap(true)});})();</script>
 </body></html>
