@@ -57101,7 +57101,7 @@ const DEF_={fire:['ยิง','<path d="M9 21h6v-9c0-4-1.500-7-3-9-1.500 2-3 5-3
  hb:['ใช้ยา','<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'],
  sb:['สกิล','<path d="M13 2L4 14h7l-1 8 10-13h-7z"/>'],
  bino:['กล้องสองตา','<circle cx="6.500" cy="15" r="4.500"/><circle cx="17.500" cy="15" r="4.500"/><path d="M11 14h2M4 12l2-7h3l1 8M20 12l-2-7h-3l-1 8"/>'],
- pz:['หยุดเกม','<path d="M8 4v16M16 4v16"/>']};
+ pz:['หยุดเกม','<path d="M8 4v16M16 4v16"/>'],swap:['สลับอาวุธ','<path d="M4 7h13l-3-3M20 17H7l3 3"/>']};
 const ids=Object.keys(DEF_);
 for(const id of ids){const b=$(id);b.innerHTML=ico(DEF_[id][1]);b.title=DEF_[id][0];b.setAttribute('aria-label',DEF_[id][0])}
 const ori=()=>innerWidth>innerHeight?'dino-btn3-l':'dino-btn3-p',mem={};
@@ -57110,7 +57110,7 @@ let key=ori(),lay=load(key);
 const save=()=>{try{mem[key]=lay;localStorage.setItem(key,JSON.stringify(lay))}catch(e){}};
 let drag=null,sel,wasPause;
 const get=id=>lay[id]||(lay[id]={x:0,y:0,s:1});
-const apply=()=>{if(key!=ori()){key=ori();lay=load(key);drag=null}for(const id of ids){const v=get(id),b=$(id);if(innerWidth>innerHeight){b.style.translate='0px 0px';b.style.scale=1}else{b.style.translate=`${v.x*innerWidth}px ${v.y*innerHeight}px`;b.style.scale=v.s}}};
+const apply=()=>{if(key!=ori()){key=ori();lay=load(key);drag=null}for(const id of ids){const v=get(id),b=$(id);if(innerWidth>innerHeight&&matchMedia('(hover:hover) and (pointer:fine)').matches){b.style.translate='0px 0px';b.style.scale=1}else{b.style.translate=`${v.x*innerWidth}px ${v.y*innerHeight}px`;b.style.scale=v.s}}};
 // กันปุ่มหลุดขอบจอ
 const keep=id=>{const r=$(id).getBoundingClientRect(),v=get(id);if(!r.width)return;v.x+=(Math.max(0,-r.left)-Math.max(0,r.right-innerWidth))/innerWidth;v.y+=(Math.max(0,-r.top)-Math.max(0,r.bottom-innerHeight))/innerHeight;apply()};
 document.head.insertAdjacentHTML('beforeend','<style>body.edit #menu{display:none!important}body.edit .b,body.edit #bino,body.edit #pd button{display:block!important;z-index:9!important;cursor:move}body.edit #pd{display:flex!important}body.edit .sel-b{outline:3px solid #fff;outline-offset:3px}#cfg{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:#17261d}body.edit #cfg{display:flex}#cfg div{width:min(260px,70vw);text-align:center;font-size:13px}#cfg input{width:100%}#cfg button{width:auto;height:auto;border-radius:8px;padding:8px 14px;margin:4px}</style>');
@@ -58007,6 +58007,46 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.body.classLis
  j.addEventListener('pointerup',endJ);j.addEventListener('pointercancel',endJ);
  // กันโค้ดเดิมซ่อนจอยหลังปล่อยนิ้วบนจอ
  setInterval(()=>{if(run&&!document.body.classList.contains('pc')&&!document.body.classList.contains('menu')&&!document.body.classList.contains('paused'))j.style.display='block'},400);
+}
+</script>
+
+<style>
+body.edit #qb,body.edit #reviveBtn,body.edit #swap{display:block!important;z-index:9!important}
+body.edit #joy{display:block!important;z-index:9!important}
+body.edit #bagbar{display:flex!important;z-index:9!important;outline:2px dashed #ffd21f88}
+body.edit .sel-x{outline:3px solid #fff!important;outline-offset:3px}
+</style>
+<script>
+// ปุ่มที่เหลือ: ภารกิจ ชุบเพื่อน จอยสติ๊กเดิน แถบกระเป๋า/อาวุธ ย้าย+ขยายได้เหมือนปุ่มอื่น
+{const EX={qb:'ภารกิจ',reviveBtn:'ชุบเพื่อน',joy:'จอยสติ๊กเดิน',bagbar:'แถบกระเป๋าและอาวุธ'};
+ const oriX=()=>innerWidth>innerHeight?'dino-btnx-l':'dino-btnx-p';
+ let layX={};try{layX=JSON.parse(localStorage.getItem(oriX()))||{}}catch(e){}
+ const getX=id=>layX[id]||(layX[id]={x:0,y:0,s:1});
+ const pcX=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
+ const applyX=()=>{for(const id in EX){const el=document.getElementById(id);if(!el)continue;const v=getX(id);
+  if(pcX()&&innerWidth>innerHeight){el.style.translate='0px 0px';el.style.scale=1}
+  else{el.style.translate=`${v.x*innerWidth}px ${v.y*innerHeight}px`;el.style.scale=v.s}}};
+ const saveX=()=>{try{localStorage.setItem(oriX(),JSON.stringify(layX))}catch(e){}};
+ let selX=null,dragX=null;
+ const pickX=id=>{selX=id;for(const i in EX)document.getElementById(i)?.classList.toggle('sel-x',i==id);
+  if(id){try{pick_(null)}catch(e){}document.getElementById('cfn').textContent=EX[id]+' '+Math.round(getX(id).s*100)+'%';
+   document.getElementById('cfs').value=getX(id).s*100;
+   setTimeout(()=>{const pv=document.getElementById('cfgPreview');if(pv&&selX==id)pv.innerHTML='ตัวอย่างที่เลือก<br>'+EX[id]+' · '+Math.round(getX(id).s*100)+'% · ลากในฉากหลังเพื่อย้าย'},0)}};
+ for(const n of['pointerdown','pointerup','click'])addEventListener(n,e=>{
+  if(!document.body.classList.contains('edit'))return;
+  const id=e.target instanceof Node?Object.keys(EX).find(i=>document.getElementById(i)?.contains(e.target)):null;if(!id)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(n=='pointerdown'){pickX(id);dragX={id,x:e.clientX,y:e.clientY}}
+  if(n=='pointerup')dragX=null},true);
+ addEventListener('pointermove',e=>{if(!dragX)return;const v=getX(dragX.id);
+  v.x+=(e.clientX-dragX.x)/innerWidth;v.y+=(e.clientY-dragX.y)/innerHeight;
+  dragX.x=e.clientX;dragX.y=e.clientY;applyX()},true);
+ addEventListener('pointerup',()=>{if(dragX){dragX=null;saveX()}},true);
+ document.getElementById('cfs').addEventListener('input',e=>{if(!selX)return;
+  getX(selX).s=e.target.value/100;applyX();saveX();pickX(selX)});
+ document.getElementById('cfr').addEventListener('click',()=>{layX={};applyX();saveX();pickX(null)});
+ addEventListener('resize',()=>{try{layX=JSON.parse(localStorage.getItem(oriX()))||{}}catch(e){}applyX()});
+ applyX();
 }
 </script>
 </body></html>
