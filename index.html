@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8">
 <title>เกาะปลดหนี้ (Dino Debt)</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="เกมยิงมุมมองบุคคลที่หนึ่ง ล่าไดโนเสาร์ในป่า 3 มิติ ย่อง เล็งกล้อง และหลบนักล่า เล่นได้ทั้งมือถือและคอม A first-person dinosaur hunting game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&display=swap" rel="stylesheet">
@@ -58107,7 +58108,6 @@ body.pc #runb,body.pc .mcfg{display:none!important}
  r.addEventListener('pointerup',e=>{e.stopPropagation();if(run&&!document.body.classList.contains('edit'))setTimeout(()=>openMap(true),60)});
 }
 // จอแนวนอนมือถือ: พับกล่องภารกิจไว้ก่อน ไม่ให้บังปุ่ม
-if(matchMedia('(pointer:coarse) and (orientation:landscape)').matches)$('mfold').click();
 // เสียงสัตว์ปีก: ร้องตอนโฉบ กัด และจับผู้เล่น ทุกตัว
 {const cry=(f,hit)=>{const p=f.g.position,v=Math.max(.2,.9-Math.hypot(p.x-P.x,p.z-P.z)/220);
   let h=0;for(const c of f.name)h=(h*31+c.charCodeAt(0))%997;const q=520+h%480;
@@ -58117,5 +58117,20 @@ if(matchMedia('(pointer:coarse) and (orientation:landscape)').matches)$('mfold')
   if((f.dive&&!f.sd)||(car&&!f.sc))cry(f);
   f.sd=!!f.dive;f.sc=car;f.bs=(f.bs||0)-dt;
   if(f.biting&&f.bs<=0){f.bs=.9;cry(f,1)}}}}
+</script>
+<div id="rot"><div style="font-size:54px">📱↻</div><b>หมุนโทรศัพท์เป็นแนวนอน</b><p>ถ้าจอไม่หมุน ให้ปิด “ล็อกการหมุนจอ”<br>iPhone: ศูนย์ควบคุม · Android: แถบตั้งค่าด่วน</p><button id="rotx">เล่นแนวตั้งต่อ</button></div>
+<style>
+#rot{position:fixed;inset:0;z-index:100;background:#14201a;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#rotx{width:auto;height:auto;border-radius:10px;padding:10px 18px}
+</style>
+<script>
+{const box=$('rot'),mq=matchMedia('(orientation:portrait) and (pointer:coarse)');let skip=false,held_=false,folded=false;
+ setInterval(()=>{const show=mq.matches&&!skip&&run;box.style.display=show?'flex':'none';
+  if(show&&!paused&&!NET){paused=true;held_=true;keys={};mv={x:0,y:0}}else if(!show&&held_){paused=false;held_=false}
+  if(run&&!folded&&matchMedia('(orientation:landscape) and (pointer:coarse)').matches){folded=true;$('mfold').click()}},300);
+ $('rotx').onclick=()=>{skip=true};
+ $('go').addEventListener('click',()=>{skip=false;if(matchMedia('(pointer:coarse)').matches)goFS()});
+ addEventListener('orientationchange',()=>{for(const ms of[250,700])setTimeout(()=>dispatchEvent(new Event('resize')),ms)});
+}
 </script>
 </body></html>
