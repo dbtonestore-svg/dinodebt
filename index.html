@@ -56110,7 +56110,7 @@ function step(dt){ambience(dt);vision();if(P.kc)return killcam(dt);
  for(const i of items){if(i.t>0){if((i.t-=dt)<=0)i.g.visible=true}else if(Math.hypot(P.x-i.x,P.z-i.z)<1.7)take(i)}
  botTick(dt);bossTick(dt);brawlScan(dt);flyTick(dt);weather(dt);fleet(dt);if(P.win&&(P.win-=dt)<=0)return end('ภารกิจสำเร็จ');
  for(const d of dinos){if(d.state=='dead')continue;if(NET&&!NET.host){ghost(d,dt);const gp=d.g.position,gdx=P.x-gp.x,gdz=P.z-gp.z,gq=Math.hypot(gdx,gdz),gto=Math.atan2(gdx,gdz),gr=(P.duck?24:45)*Math.min(1,.013/(P.fog||.011))*(hid?(P.duck?.2:.6):1),gf=Math.abs(Math.atan2(Math.sin(gto-(d.h||0)),Math.cos(gto-(d.h||0))));let grate=0;if(gq<gr&&gf<1.2){sight.origin.set(gp.x,gp.y+2.5*d.K.s,gp.z);sight.direction.set(gdx,H(P.x,P.z)+1.5-sight.origin.y,gdz);const gL=sight.direction.length();sight.direction.normalize();if(!solids.some(b=>sight.intersectBox(b,tmp)&&tmp.distanceTo(sight.origin)<gL))grate=(1-gq/gr)*1.8+.35}if(gq<hear)grate=Math.max(grate,(1-gq/hear)*1.8+.3);d.see=P.noise&&gq<25?1:Math.max(0,Math.min(1,(d.see||0)+(grate?grate*dt:-.3*dt)));if(!d.K.eat&&gq<zone(d))d.see=1;top=Math.max(top,d.see);continue}if(d.ox||d.oz){d.g.position.x-=d.ox;d.g.position.z-=d.oz;d.ox=d.oz=0}d.aim=null;
-  const A=target(d),p=d.g.position,dx=A.x-p.x,dz=A.z-p.z,q=Math.hypot(dx,dz),to=Math.atan2(dx,dz);
+  const A=target(d)||P,p=d.g.position,dx=(A.x??P.x)-p.x,dz=(A.z??P.z)-p.z,q=Math.hypot(dx,dz),to=Math.atan2(dx,dz);
   d.t-=dt;d.cd-=dt;d.tired-=dt;if(d.hp<d.lhp){d.tired=0;d.lost=d.out=0;d.lx=d.prey=undefined}d.lhp=d.hp;if(d.state!='chase'){d.since=0;d.brawl=0;d.lock_=0;d.lost=d.out=0;d.lx=d.prey=undefined}else if(d.ch&&d.ch.elite)d.t=9;
   if(A!==P){if(!(d.tired>0)&&q<(d.K.eat?30:zone(d))){d.state='chase';d.t=5}}else{
    // การมองเห็น: อยู่หน้าไดโนเสาร์ ไม่มีกำแพงบัง และพุ่มหญ้าช่วยซ่อน
@@ -56581,7 +56581,7 @@ setInterval(()=>{if(edge&&freeMouse())look(edge*(scoped?14:12),0);const hide=run
 addEventListener('wheel',e=>{if(run&&!paused)setScope(e.deltaY<0)},{passive:true});
 // ---- หยุดเกม และกลับหน้าเมนู ----
 const pauseBox=document.createElement('div');
-pauseBox.style.cssText='position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#14201ae6';
+pauseBox.style.cssText='position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#14201ae6';
 pauseBox.innerHTML='<b style="font-size:24px">หยุดเกม</b><button id="cont">เล่นต่อ</button><button id="home">กลับหน้าเมนู</button>';document.body.append(pauseBox);
 for(const b of pauseBox.querySelectorAll('button'))b.style.cssText='width:220px;height:auto;border-radius:10px;padding:12px';
 const pauseBtn=document.createElement('button');pauseBtn.className='b';pauseBtn.textContent='หยุด (P)';
@@ -56797,11 +56797,11 @@ document.head.insertAdjacentHTML('beforeend','<style>#times,#sb,[data-t=t0],[dat
 document.querySelector('[data-t=t3]').textContent='แมพ';document.querySelector('[data-t=t3]').click();
 // ===== ภารกิจเสริม: สะสมกระดูก (ทำหรือไม่ก็ได้) =====
 function bossKind(){const l=LAND.filter(k=>KINDS[k].eat&&k!=M.k);return l[Math.random()*l.length|0]}
-const mbox=document.createElement('div');mbox.id='mbox';mbox.style.cssText='position:fixed;left:8px;top:150px;z-index:6;background:#000a;color:#fff;border-radius:8px;font:12px Kanit,sans-serif;line-height:1.35;width:200px;box-sizing:border-box;word-break:break-word;display:none;overflow:hidden';
+const mbox=document.createElement('div');mbox.id='mbox';mbox.style.cssText='position:fixed;left:auto;right:12px;top:calc(112px + env(safe-area-inset-top,0px));z-index:6;background:#000a;color:#fff;border-radius:8px;font:12px Kanit,sans-serif;line-height:1.35;width:200px;box-sizing:border-box;word-break:break-word;display:none;overflow:hidden';
 mbox.innerHTML='<button id="mfold" style="width:100%;height:auto;border:0;border-radius:0;background:#1d2b22;color:#ffd21f;font:700 13px Kanit,sans-serif;padding:5px 8px;text-align:left;cursor:pointer;pointer-events:auto">▼ ภารกิจ</button><div id="mbody" style="padding:6px 8px"><div id="mmain"></div><hr style="border:0;border-top:1px solid #ffffff33;margin:5px 0"><div id="mside"></div></div>';
 document.body.append(mbox);const sq=mbox.querySelector('#mside');
 let mfolded=false;mbox.querySelector('#mfold').onclick=e=>{mfolded=!mfolded;mbox.querySelector('#mbody').style.display=mfolded?'none':'block';e.target.textContent=(mfolded?'▶':'▼')+' ภารกิจ'};
-document.head.insertAdjacentHTML('beforeend','<style>#qt{display:none!important}@media(orientation:portrait){#mbox{top:198px!important;width:164px!important}}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>#qt{display:none!important}@media(orientation:portrait){#mbox{top:calc(112px + env(safe-area-inset-top,0px))!important;right:8px!important;left:auto!important;width:170px!important}}</style>');
 setInterval(()=>{const h=document.getElementById('dd');if(h)h.style.visibility='hidden'},300);
 const _sq=step;step=function(dt){_sq(dt);if(gun.userData.lh)gun.userData.lh.visible=!W.knife;if(W.knife){}if(!run||!M)return;
  if(!M.sides){const all=[...new Set(dinos.map(d=>+d.k))].filter(k=>k!=M.k&&!(M.prev||[]).includes(k)),ks=all.sort(()=>Math.random()-.5).slice(0,3);M.sides=ks.map(k=>({k,need:3,got:0}));M.left=900;M.seen=new Set(dinos.filter(d=>d.state=='dead'));
@@ -57945,27 +57945,39 @@ const _uTake=uTake_;uTake_=function(d,p){
 </script>
 
 <style>
+#mbox{left:auto!important;right:12px!important;top:calc(112px + env(safe-area-inset-top,0px))!important;width:186px!important;max-width:46vw!important;pointer-events:none}
+#mbox #mfold{pointer-events:auto}
+body.paused .b,body.paused #bagbar,body.paused #joy,body.paused #pd,body.paused #reviveBtn,body.paused #qb{display:none!important}
+#cfg{inset:auto!important;left:8px!important;top:8px!important;right:auto!important;bottom:auto!important;width:min(300px,88vw)!important;background:#14201add!important;border:1px solid #f1ead233!important;border-radius:14px!important;padding:10px!important;align-items:flex-start!important;justify-content:flex-start!important}
+#cfg>div{width:100%!important;text-align:left!important}
+#cfgPreview{margin:8px 0;padding:8px;background:#0006;border-radius:10px;text-align:center;font:600 12px Kanit,sans-serif}
+#cfgPreview .pv{margin:4px auto;border:2px solid #ffd21f;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#ffd21f;background:#0008}
+body.edit #cfg{display:block!important}
 @media (orientation:landscape) and (pointer:coarse), (orientation:landscape) and (max-height:500px){
  .b{width:46px!important;height:46px!important;font-size:11px!important;border-width:1.5px!important;transform:none!important}
  #fire{right:14px!important;bottom:12px!important;width:62px!important;height:62px!important}
- #zoom{right:88px!important;bottom:12px!important}
- #rel{right:142px!important;bottom:12px!important}
- #duck{right:196px!important;bottom:12px!important}
- #swap{right:88px!important;bottom:66px!important}
+ #zoom{right:88px!important;bottom:12px!important} #rel{right:142px!important;bottom:12px!important}
+ #duck{right:196px!important;bottom:12px!important} #swap{right:88px!important;bottom:66px!important}
  #jb{left:152px!important;bottom:12px!important;width:52px!important;height:52px!important}
- #hb{left:212px!important;bottom:12px!important}
- #sb{left:266px!important;bottom:12px!important}
+ #hb{left:212px!important;bottom:12px!important} #sb{left:266px!important;bottom:12px!important}
  #mapb{right:14px!important;top:118px!important;bottom:auto!important;width:42px!important;height:42px!important}
  #ir{right:62px!important;top:118px!important;bottom:auto!important;width:42px!important;height:42px!important}
  #bino{right:110px!important;top:118px!important;bottom:auto!important;width:42px!important;height:42px!important}
  #breath{right:158px!important;top:118px!important;bottom:auto!important;width:42px!important;height:42px!important}
  #pz{left:8px!important;top:8px!important;width:38px!important;height:38px!important}
  #reviveBtn{right:88px!important;bottom:118px!important;width:44px!important;height:44px!important;font-size:24px!important}
- #joy{width:84px!important;height:84px!important}
- #joy i{left:24px!important;top:24px!important;width:34px!important;height:34px!important}
+ #joy{width:84px!important;height:84px!important} #joy i{left:24px!important;top:24px!important;width:34px!important;height:34px!important}
  #bagbar{left:50%!important;right:auto!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%) scale(.9)!important;transform-origin:bottom center!important;max-width:44vw!important;display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:center!important;align-items:center!important}
  #bagbar button{width:auto!important;height:auto!important;min-height:30px!important;padding:4px 7px!important;font-size:11px!important;white-space:nowrap!important}
  #bagbar img{height:26px!important}
 }
 </style>
+<script>
+const _pauseObs=new MutationObserver(()=>{document.body.classList.toggle('paused',pauseBox.style.display=='flex'||document.getElementById('qw').style.display=='flex')});
+_pauseObs.observe(pauseBox,{attributes:true,attributeFilter:['style']});_pauseObs.observe(document.getElementById('qw'),{attributes:true,attributeFilter:['style']});
+const _pick=pick_;pick_=function(id){_pick(id);let pv=document.getElementById('cfgPreview');
+ if(!pv){pv=document.createElement('div');pv.id='cfgPreview';cfg.querySelector('div').append(pv)}
+ const v=id?{s:(+document.getElementById('cfs').value)/100}:null;
+ pv.innerHTML=id?('ตัวอย่างปุ่มที่เลือก<br><div class="pv" style="width:'+Math.round(56*v.s)+'px;height:'+Math.round(56*v.s)+'px;font-size:'+Math.round(20*v.s)+'px">'+((document.getElementById(id)?.title||'●')[0])+'</div>'+(document.getElementById(id)?.title||id)+' · '+Math.round(v.s*100)+'% · ลากปุ่มในฉากหลังเพื่อย้าย'):'แตะปุ่มในฉากหลังเพื่อเลือก แล้วลากย้าย / เลื่อนแถบย่อ-ขยาย'};
+</script>
 </body></html>
