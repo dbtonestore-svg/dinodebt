@@ -1588,7 +1588,7 @@ addEventListener('wheel',e=>{if(run&&!open_&&document.pointerLockElement)swap(Ma
 addEventListener('keydown',e=>{if(e.code=='KeyX'&&!e.repeat&&run&&!paused&&P&&!P.kc){dropGun(slot);hud2()}});
 function useItem(a){const c=a=='med'?P.med:P.bag[a];if(c>0&&USE[a][1]()!=='no'){if(a=='med')P.med--;else if(a!='torch')P.bag[a]--;say('ใช้ '+USE[a][0],1.5);drawBody()}hud2()}
 bagUI.onpointerdown=e=>{e.stopPropagation();e.preventDefault();const a=e.target.closest('button')?.dataset.a;if(!a)return;
- if(a=='dna'){dnaScan();return}if(a=='unsc'){detachOptic();return}if(a=='drop'){dropM^=1;hud2()}else if(dropM&&a!='bag'){a[0]=='s'?dropGun(+a[1]):dropItem(a);hud2()}else if(a=='bag')toggleBag();else if(a[0]=='s')useSlot(+a[1]);else useItem(a)};
+ if(a=='dna'){dnaScan();return}if(a=='unsc'){detachOptic();return}if(a=='drop'){dropM^=1;hud2()}else if(dropM&&a!='bag'){/^s\d$/.test(a)?dropGun(+a[1]):dropItem(a);hud2()}else if(a=='bag')toggleBag();else if(/^s\d$/.test(a))useSlot(+a[1]);else useItem(a)};
 addEventListener('keydown',e=>{if(!run||!P)return;if(e.code=='Tab'){e.preventDefault();if(!e.repeat&&!paused)toggleBag()}else if(open_&&/^Digit[1-9]$/.test(e.code)){const q=bagUI.querySelectorAll('[data-i]')[e.code[5]-1];if(q)useItem(q.dataset.a)}else if(/^Digit[123]$/.test(e.code))useSlot(+e.code[5]-1)});
 function clockTod(){const h=new Date().getHours();return h>=5&&h<10?3:h<16?0:h<19?1:2}
 tod=clockTod();applyTime();
