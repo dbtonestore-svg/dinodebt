@@ -56250,7 +56250,7 @@ function hunt(d,q,dx,dz,to,dt,A){const c=d.ch||(d.ch=chaser(d)),reach=rch(d);
  if(d.act)return Math.min(fight(d,q,dx,dz,to,dt),c.sp);
  if(!seen){ // ตามไปจุดที่เห็นล่าสุด แล้วเดินวนค้นหา
   const x=d.lx-d.g.position.x,z=d.lz-d.g.position.z;if(Math.hypot(x,z)>5){d.h=Math.atan2(x,z);return c.sp*.85}d.h+=dt*1.4;return 2.5}
- if(q>reach+6){d.h=to;return c.sp}
+ if(q>reach+6)return packHunt(d,q,to,dt,c,reach)
  return Math.min(fight(d,q,dx,dz,to,dt),c.sp)}
 var brawlT=0;
 function brawlScan(dt){if((brawlT-=dt)>0||(NET&&!NET.host))return;brawlT=1;
@@ -56789,7 +56789,7 @@ function hud2(){if(!P||!P.bag)return;const btn=(t,a,on)=>`<button data-a="${a}" 
 function toggleBag(){open_^=1;if(open_){bagUI.relock=!!document.pointerLockElement;wasLocked=false;held=0;keys={};if(bagUI.relock)document.exitPointerLock()}else if(bagUI.relock)lockMouse();hud2()}
 var dropM=0;
 function dropItem(a){if(a=='torch')return say('ทิ้งคบไฟไม่ได้',1.5);if(a=='med'){if(P.med)P.med--}else if(P.bag[a])P.bag[a]--;say('ทิ้ง '+USE[a][0],1.5)}
-function dropGun(i){const g=GUNS[load[i]];if(!g||g.knife&&!g.ml)return say('ทิ้งมีดไม่ได้',1.5);Object.assign(P.box[slot],{ammo:P.ammo,res:P.res});returnOptic(P.box[i]);const cur=load[slot];load.splice(i,1);P.box.splice(i,1);slot=Math.max(0,load.indexOf(cur));P.rl=0;setScope(false);equip(load[slot]);P.ammo=P.box[slot].ammo;P.res=P.box[slot].res;say('ทิ้ง '+g.name,1.5)}
+function dropGun(i){const g=GUNS[load[i]];if(!g)return;Object.assign(P.box[slot],{ammo:P.ammo,res:P.res});returnOptic(P.box[i]);const cur=load[slot];load.splice(i,1);P.box.splice(i,1);slot=Math.max(0,load.indexOf(cur));P.rl=0;setScope(false);equip(load[slot]);P.ammo=P.box[slot].ammo;P.res=P.box[slot].res;say('ทิ้ง '+g.name,1.5)}
 addEventListener('wheel',e=>{if(run&&!open_&&document.pointerLockElement)swap(Math.sign(e.deltaY))},{passive:true});
 addEventListener('keydown',e=>{if(e.code=='KeyX'&&!e.repeat&&run&&!paused&&P&&!P.kc){dropGun(slot);hud2()}});
 function useItem(a){const c=a=='med'?P.med:P.bag[a];if(c>0&&USE[a][1]()!=='no'){if(a=='med')P.med--;else if(a!='torch')P.bag[a]--;say('ใช้ '+USE[a][0],1.5);drawBody()}hud2()}
@@ -57960,7 +57960,7 @@ const x=document.createElement('button');x.id='mapx';x.textContent='✕ ปิ�
 const gunLight=()=>!!(typeof P!=='undefined'&&P&&P.box&&P.box[slot]&&P.box[slot].att&&P.box[slot].att.lt=='at_light');
 addEventListener('keydown',e=>{if(e.code!='KeyL'||e.repeat||!run||paused)return;
  if(!gunLight())return say('ปืนนี้ไม่ได้ติดไฟฉาย (ติดจากกระเป๋าก่อน)',2);
- if(!torch){torch=new THREE.SpotLight(0xfff2cc,2.4,65,.42,.5);torch.visible=false;cam.add(torch,torch.target);torch.target.position.set(.05,-.05,-12)}
+ if(!torch){torch=new T.SpotLight(0xfff2cc,3.2,70,.46,.45);torch.visible=false;cam.add(torch,torch.target);torch.target.position.set(.05,-.05,-12)}
  torch.visible=!torch.visible;say('ไฟฉายติดปืน '+(torch.visible?'เปิด':'ปิด'),1.2);click(2)});
 setInterval(()=>{if(torch&&torch.visible&&!gunLight())torch.visible=false},250);
 </script>
@@ -58328,25 +58328,57 @@ addEventListener('keydown',e=>{
   f.g.rotation.y=Math.atan2(x-p.x,z-p.z);p.set(x,sinkY+Math.sin(f.a*4)*.25,z)}}
 </script>
 <script>
-// ===== สัตว์น้ำ: ไม่วาร์ปกลับวงว่ายวน ว่ายกลับเอง =====
-{const _sw2=swim;swim=function(f,dt,host){
-  const p=f.g.position;
-  if(f.hp<=0){f.g.rotation.z=Math.PI;p.y=-6.5;return}
-  if(f.hh===undefined){const b=new T.Box3().setFromObject(f.g);f.hh=Math.max(1,b.max.y-b.min.y)}
-  const sinkY=-5-f.hh*.38;
-  if(!host){if(f.to)p.lerp(f.to,Math.min(1,dt*10));return}
-  const inWater=run&&P&&P.hp>0&&!P.down&&!P.kc&&H(P.x,P.z)<-5.2;
-  const dx=P.x-p.x,dz=P.z-p.z,q=Math.hypot(dx,dz);
-  let tx,tz,sp,ty=sinkY,stop=0;
-  if(inWater&&q<50){tx=P.x;tz=P.z;sp=7.5;ty=q<6?-5.6:sinkY;stop=3.2;
-   f.state='chase';f.legs=f.m.legs||[];f.K.eat=1;f.K.len=7;f.k=8;
-   if(q<4.2&&(f.bt=(f.bt||0)-dt)<=0){f.bt=1.1;
-    if(!NET||NET.host){P.hp-=14;P.hurt=.6;P.shake=1.2;P.killer=f;P.kt=P.time;roar(f,4,dx,dz);say(f.name+' กัดคุณในน้ำ!',2)}}}
-  else{f.a+=dt*.25;tx=f.cx+Math.cos(f.a)*f.r;tz=f.cz+Math.sin(f.a)*f.r;sp=4}
-  const mx=tx-p.x,mz=tz-p.z,mq=Math.hypot(mx,mz);
-  if(mq>stop){const v=Math.min(mq-stop,sp*dt);p.x+=mx/mq*v;p.z+=mz/mq*v;
-   f.g.rotation.y=Math.atan2(mx,mz)}
-  p.y+=(ty+Math.sin(last*.002+f.cx)*.2-p.y)*Math.min(1,dt*2);
-  if(f.m.neck)f.m.neck.rotation.z=Math.sin(last*.006)*.25}}
+// ===== แพทเทิร์นเข้าล่า: ฝูงแยกมุมโอบ =====
+function packHunt(d,q,to,dt,c,reach){const st=STYLE[d.K.name]||'surge';d.ct=(d.ct||0)+dt;
+ const mates=dinos.filter(o=>o.k==d.k&&o.state=='chase'&&o.K.eat),idx=Math.max(0,mates.indexOf(d));
+ const slot=[0,.75,-.75,1.35,-1.35,1.9,-1.9][idx]??(idx%2?1:-1)*2.2;
+ const fade=Math.min(1,Math.max(0,(q-reach-4)/22));let h=to+slot*fade,sp=c.sp;
+ if(st=='zigzag'){h+=Math.sin(d.ct*4.5+idx*1.7)*.7;sp*=1.12}
+ else if(st=='circle'){h+=(idx%2?1:-1)*.9*fade;sp*=1.05}
+ else if(st=='ambush'){const cy=d.ct%4;sp*=cy<2.2?.35:1.7;if(cy<2.2)h+=Math.sin(d.ct*2+idx)*.4}
+ else if(st=='charge'){const cy=d.ct%3.2;if(cy<.7){d.hop=Math.abs(Math.sin(cy*14))*.15;sp=0}else sp*=1.55}
+ else if(st=='pounce'){const cy=d.ct%2;if(q<20&&cy<.7){d.hop=Math.sin(cy/.7*Math.PI)*2;sp*=1.8}else sp*=.85}
+ else if(st=='surge'){sp*=.8+.55*Math.max(0,Math.sin(d.ct*1.6+idx));h+=Math.sin(d.ct*.9+idx*2)*.2}
+ else sp*=.95+.1*Math.sin(d.ct*2+idx*3);
+ d.h=h;return sp}
+// ===== สัตว์น้ำไม่วาร์ปกลับวง =====
+{const _sw2=swim;swim=function(f,dt,host){const p=f.g.position;
+ if(f.hp<=0){f.g.rotation.z=Math.PI;p.y=-6.5;return}
+ if(f.hh===undefined){const b=new T.Box3().setFromObject(f.g);f.hh=Math.max(1,b.max.y-b.min.y)}
+ const sinkY=-5-f.hh*.38;
+ if(!host){if(f.to)p.lerp(f.to,Math.min(1,dt*10));return}
+ const inWater=run&&P&&P.hp>0&&!P.down&&!P.kc&&H(P.x,P.z)<-5.2;
+ const dx=P.x-p.x,dz=P.z-p.z,q=Math.hypot(dx,dz);let tx,tz,sp,ty=sinkY,stop=0;
+ if(inWater&&q<50){tx=P.x;tz=P.z;sp=7.5;ty=q<6?-5.6:sinkY;stop=3.2;f.state='chase';f.legs=f.m.legs||[];f.K.eat=1;f.K.len=7;f.k=8;
+  if(q<4.2&&(f.bt=(f.bt||0)-dt)<=0){f.bt=1.1;if(!NET||NET.host){P.hp-=14;P.hurt=.6;P.shake=1.2;P.killer=f;P.kt=P.time;roar(f,4,dx,dz);say(f.name+' กัดคุณในน้ำ!',2)}}}
+ else{f.a+=dt*.25;tx=f.cx+Math.cos(f.a)*f.r;tz=f.cz+Math.sin(f.a)*f.r;sp=4}
+ const mx=tx-p.x,mz=tz-p.z,mq=Math.hypot(mx,mz);
+ if(mq>stop){const v=Math.min(mq-stop,sp*dt);p.x+=mx/mq*v;p.z+=mz/mq*v;f.g.rotation.y=Math.atan2(mx,mz)}
+ p.y+=(ty+Math.sin(last*.002+f.cx)*.2-p.y)*Math.min(1,dt*2);
+ if(f.m.neck)f.m.neck.rotation.z=Math.sin(last*.006)*.25}}
+// ===== ช่องอาวุธ: ประชิดชิ้นเดียว / ปืนสูงสุด 2 แทนช่องที่ select =====
+{const _dg=dropGun;dropGun=function(i){if(load.length<=1)return say('ต้องเหลืออาวุธอย่างน้อย 1 ชิ้น',1.5);_dg(i)};
+ const _tk=take;take=function(i){
+  if(i.type!='gun')return _tk(i);
+  const w=GUNS[i.gun];
+  if(w.knife){ // อาวุธประชิด: แทนชิ้นเดิม ทิ้งชิ้นเก่า ถือได้ชิ้นเดียว
+   const mi=load.findIndex(g=>GUNS[g].knife);
+   i.t=240;i.g.visible=false;pickAnim(i);
+   if(NET&&!i.loot){const m={t:'item',n:items.indexOf(i)};NET.host?toAll(m):NET.up.send(m)}
+   if(mi<0){load.unshift(i.gun);P.box.unshift({ammo:1,res:0,sc:0});slot++;useSlot(0)}
+   else{const old=load[mi];load[mi]=i.gun;P.box[mi]={ammo:1,res:0,sc:0};
+    if(slot==mi){equip(load[mi]);P.ammo=1;P.res=0;hud2()}else useSlot(mi);
+    if(old!==i.gun)uDrop({type:'gun',gun:old,ammo:1,res:0,sc:0})}
+   say('เก็บ '+w.name,1.5);click(2);drawBody();hud2();return}
+  // ปืน: มีครบ 2 กระบอกแล้ว แทนช่องที่ select อยู่ (ช่อง 2 หรือ 3)
+  const guns=load.map((g,k)=>k).filter(k=>!GUNS[load[k]].knife);
+  let swapped=false;
+  if(guns.length>=2&&!W.knife&&slot<2&&load.length>=3){swapped=true;
+   // สลับช่องที่ select ไปตำแหน่งท้าย ให้โค้ดเดิมแทนช่องนั้นพอดี
+   [load[slot],load[2]]=[load[2],load[slot]];[P.box[slot],P.box[2]]=[P.box[2],P.box[slot]];
+   Object.assign(P.box[2],{ammo:P.ammo,res:P.res});slot=2;equip(load[2]);P.ammo=P.box[2].ammo;P.res=P.box[2].res}
+  _tk(i);
+  if(swapped){[load[1],load[2]]=[load[2],load[1]];[P.box[1],P.box[2]]=[P.box[2],P.box[1]];
+   slot=1;equip(load[1]);P.ammo=P.box[1].ammo;P.res=P.box[1].res;hud2()}}}
 </script>
 </body></html>
