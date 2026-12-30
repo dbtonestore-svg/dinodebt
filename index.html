@@ -55198,24 +55198,29 @@ const d=col[1],R=m.root,N=m.neck,h=N.children.filter(c=>c.type=='Group').pop()||
 ()=>{h.scale.setScalar(1.55);many(4,i=>B(h,iv,.25,.6,1.3,1+i*.45,-.4))},
 ()=>two(z=>many(7,i=>B(R,d,.6,.5,.6,-2+i*.65,4.4,z*.7)))][n-30]();return m};
 // สัตว์ยุคไทรแอสซิก (ยืมโครงร่างจากตัวที่ใกล้เคียง) [ชื่อ,ขนาด,เร็ว,หนัก,พลัง,โครงต้นแบบ]
-const TRI=[['Coelophysis',50,3.2,.7,.8,3],['Eoraptor',44,3.3,.65,.75,3],['Herrerasaurus',62,2.7,.95,1.05,0],['Postosuchus',70,2.1,1.2,1.2,19],['Plateosaurus',72,1.8,1.25,1,21],['Placerias',62,1.7,1.3,1,38],['Desmatosuchus',62,1.6,1.3,.95,5]];
+const TRI=[['Coelophysis',50,3.2,.7,.8,3],['Eoraptor',44,3.3,.65,.75,3],['Herrerasaurus',62,2.7,.95,1.05,0],['Postosuchus',70,2.1,1.2,1.2,19],['Plateosaurus',72,1.8,1.25,1,21],['Placerias',62,1.7,1.3,1,38],['Desmatosuchus',62,1.6,1.3,.95,5],['Liliensternus',56,2.9,.8,.9,3],['Staurikosaurus',48,3.1,.65,.8,3],['Saturnalia',46,2.6,.7,.7,3],['Mussaurus',44,2.2,.75,.65,3],['Riojasaurus',68,1.9,1.2,.95,3]];
 const TB=D.length;TRI.forEach(a=>D.push([...a.slice(0,5),3]));
 const mTri=model;// โมเดลเฉพาะ 7 ตัวไทรแอสซิก: c=สี[ลำตัว,ลาย,ท้อง] bd=ลำตัว[ยาว,สูง,กว้าง] hip=สูงสะโพก q=สี่ขา lt=ความหนาขา
 // nk=คอ[ยื่น,ยก,หนา] sk=กะโหลก[ยาว,สูง] sn=ปาก[ยาว,สูง] tl=หาง[ยาว,หนา]
 const TM=[
-{c:[0xc98a3e,0x6e3f1c,0xf0ddb0],bd:[2.8,1.2,1.1],hip:2.6,lt:.45,nk:[2,1.7,.55],sk:[1,.8],sn:[1.7,.35],tl:[6,.8]},
-{c:[0x7d9a3c,0x3f5220,0xe4dca8],bd:[2.2,1.4,1.2],hip:2,lt:.45,nk:[.9,1,.65],sk:[1.1,1],sn:[.7,.5],tl:[3.6,.8]},
+{c:[0xc98a3e,0x6e3f1c,0xf0ddb0],bd:[2.8,1.2,1.1],hip:2.6,lt:.45,nk:[2,1.7,.55],sk:[1,.8],sn:[1.7,.35],tl:[6,.8],arm:.75},
+{c:[0x7d9a3c,0x3f5220,0xe4dca8],bd:[2.2,1.4,1.2],hip:2,lt:.45,nk:[.9,1,.65],sk:[1.1,1],sn:[.7,.5],tl:[3.6,.8],arm:.65},
 {c:[0x8c4a36,0x3d1f18,0xd9b890],bd:[3.6,2.1,1.8],hip:2.7,lt:.8,nk:[1.2,1.2,1.2],sk:[1.8,1.3],sn:[1.6,.8],tl:[5.4,1.3],arm:1},
 {c:[0x55603a,0x2b3220,0xc9bd8e],bd:[4.8,2,2.2],hip:2.3,q:1,lt:.9,nk:[1,.6,1.5],sk:[2,1.6],sn:[1.7,1],tl:[4.6,1.4],plate:1},
 {c:[0x6f8f6a,0x3c5a46,0xe8e0bc],bd:[3.6,2.4,2],hip:2.6,lt:.9,nk:[2.4,3.4,.8],sk:[1,.75],sn:[.8,.5],tl:[6,1.6],arm:1},
 {c:[0x9a7b62,0x5c4434,0xd8c6a8],bd:[3.8,2.7,2.8],hip:1.7,q:1,lt:1.1,nk:[.6,.2,2],sk:[1.6,1.6],sn:[.7,1.1],tl:[1.4,.9],tusk:1},
-{c:[0x6b6f4a,0x3a3d26,0xbfb48c],bd:[5.2,1.7,2.4],hip:1.7,q:1,lt:.85,nk:[1.1,.1,1],sk:[1.1,.9],sn:[.8,.6],tl:[5,1.2],spike:1}];
+{c:[0x6b6f4a,0x3a3d26,0xbfb48c],bd:[5.2,1.7,2.4],hip:1.7,q:1,lt:.85,nk:[1.1,.1,1],sk:[1.1,.9],sn:[.8,.6],tl:[5,1.2],spike:1},
+{c:[0xb06a3a,0x5e3418,0xf0d9a8],bd:[3,1.3,1.1],hip:2.7,lt:.5,nk:[1.8,1.5,.55],sk:[1,.8],sn:[1.6,.35],tl:[6.4,.8],arm:.8},
+{c:[0x9a5a44,0x4a2a1c,0xe8cfa0],bd:[2.4,1.2,1],hip:2.3,lt:.45,nk:[1.4,1.2,.5],sk:[.9,.75],sn:[1.3,.35],tl:[5.6,.7],arm:.7},
+{c:[0x7a8a4a,0x3f4a26,0xe4dcb0],bd:[2.2,1.3,1.1],hip:2,lt:.45,nk:[1.2,1.4,.5],sk:[.8,.7],sn:[.8,.4],tl:[4.6,.7],arm:.65},
+{c:[0x8a7a5a,0x4f4230,0xece0c0],bd:[2.4,1.6,1.4],hip:1.9,lt:.55,nk:[1.6,2,.55],sk:[.8,.65],sn:[.7,.4],tl:[4.2,.8],arm:.7},
+{c:[0x6a7a52,0x36402a,0xe0d8b4],bd:[3.8,2.4,2.1],hip:2.5,lt:.9,nk:[2.2,3,.75],sk:[.95,.7],sn:[.75,.45],tl:[5.6,1.4],arm:1}];
 function triModel(n){const s=TM[n],[a,b,c]=s.c,root=new THREE.Group(),legs=[],[bl,bh,bw]=s.bd,by=s.hip+bh*.25,iv=0xf2e6c4;
  B(root,a,bl,bh,bw,0,by);B(root,c,bl*.85,bh*.35,bw*.9,0,by-bh*.42);
  for(let i=0;i<3;i++)B(root,b,bl*.12,bh*.55,bw+.04,-bl*.3+i*bl*.28,by+bh*.24);
  for(const x of s.q?[bl*.36,-bl*.36]:[-.3])for(const z of[1,-1]){const h=s.hip,l=grp(root,x,h,z*(bw*.5));
   B(l,a,s.lt*1.4,h*.5,s.lt,0,-h*.2);B(l,b,s.lt*.8,h*.55,s.lt*.8,.1,-h*.65);B(l,a,s.lt*1.7,.4,s.lt*1.1,.3,-h+.2);B(l,iv,.25,.22,s.lt,s.lt+.35,-h+.14);legs.push(l)}
- if(s.arm)for(const z of[1,-1]){B(root,a,.45,1.3,.45,bl*.45,by-bh*.45,z*bw*.5,.5);B(root,b,.9,.35,.4,bl*.45+.6,by-bh*.45-.7,z*bw*.5);for(const k of[-.12,.12])B(root,iv,.45,.12,.1,bl*.45+1.2,by-bh*.45-.75,z*bw*.5+k)}
+ if(s.arm)for(const z of[1,-1]){const k=s.arm;B(root,a,.45*k,1.3*k,.45*k,bl*.45,by-bh*.45,z*bw*.5,.5);B(root,b,.9*k,.35*k,.4*k,bl*.45+.6*k,by-bh*.45-.7*k,z*bw*.5);for(const j of[-.12,.12])B(root,iv,.45*k,.12*k,.1*k,bl*.45+1.2*k,by-bh*.45-.75*k,z*bw*.5+j*k)}
  const[tn,tt]=s.tl,tail=grp(root,-bl/2,by);for(let i=0;i<6;i++){const k=1-i*.14;B(tail,i%2?b:a,tn/6+.25,tt*k,tt*k,-(i+.5)*tn/6,-i*.06)}
  const[hx,hy,nt]=s.nk,neck=grp(root,bl/2-.2,by+bh*.15),len=Math.hypot(hx,hy);for(let i=0;i<5;i++){const k=i/4;B(neck,a,len/5+nt*.6,nt*(1.2-k*.3),nt*(1.2-k*.3),hx*k,hy*k,0,Math.atan2(hy,hx))}
  const h=grp(neck,hx+.3,hy),[sl,sh]=s.sk,[nl,nh]=s.sn;
@@ -55243,7 +55248,7 @@ m.root.updateMatrixWorld(true);const z=new THREE.Box3().setFromObject(h).getSize
 let k=Math.min(1,L/z.x,H/z.y,W/z.z);if(z.x<2.1)k=2.1/z.x;h.scale.multiplyScalar(k);return m};
 // ประเภทอาหาร: p=กินพืช f=กินปลา o=กินทั้งพืชและสัตว์ นอกนั้นกินเนื้อ
 const DIET={};[['p','Triceratops Stegosaurus Ankylosaurus Brachiosaurus Therizinosaurus Pachycephalosaurus Parasaurolophus Iguanodon Styracosaurus Amargasaurus Kentrosaurus Corythosaurus Argentinosaurus Diplodocus Nodosaurus Protoceratops Torosaurus Maiasaura Ouranosaurus'],['f','Spinosaurus Baryonyx Pterodactyl Mosasaurus Plesiosaurus Ichthyosaurus'],['o','Oviraptor Gallimimus Deinocheirus Troodon']].forEach(([k,v])=>v.split(' ').forEach(n=>DIET[n]=k));
-for(const n of['Plateosaurus','Placerias','Desmatosuchus'])DIET[n]='p';
+for(const n of['Plateosaurus','Placerias','Desmatosuchus','Mussaurus','Riojasaurus'])DIET[n]='p';DIET['Saturnalia']='o';
 const diet=c=>DIET[D[c][0]]||'m',ICON={m:['🍖'],p:['🌿'],f:['🐟'],o:['🍖','🌿']},DNAME={m:'กินเนื้อ',p:'กินพืช',f:'กินปลา',o:'กินทั้งพืชและสัตว์'},
 lifeIcons=(c,n)=>Array.from({length:n},(_,i)=>ICON[diet(c)][i%ICON[diet(c)].length]).join('');
 // ฟันและปากตามประเภทอาหาร
@@ -55349,8 +55354,9 @@ function ruins(){solids=[];const by={};SITES.forEach(([sx,sz],k)=>{const y=H(sx,
   LABS[ERA][k%7](b,cyl)});
  for(const c in by){const m=new T.Mesh(cubes(by[c]),mat(+c));m.castShadow=m.receiveShadow=c<GL;m.frustumCulled=false;world.add(m)}
  function mat(c){return new T.MeshLambertMaterial({color:c&0xffffff,transparent:c>=GL,opacity:c>=GL?.4:1})}}
-function bump(o,r){if(!trunks)return;for(const[x,z,ts]of trunks){const dx=o.x-x,dz=o.z-z,m=r+.25+.45*ts;if(Math.abs(dx)>m||Math.abs(dz)>m)continue;const q=Math.hypot(dx,dz)||.01;if(q<m){o.x=x+dx/q*m-dz/q*.03;o.z=z+dz/q*m+dx/q*.03}}}
-function push(o,r){bump(o,Math.min(r,1.4));for(const q of solids){if(q.walk&&o===P)continue;const a=q.min.x-r,b=q.max.x+r,c=q.min.z-r,d=q.max.z+r;if(o.x>a&&o.x<b&&o.z>c&&o.z<d){const m=Math.min(o.x-a,b-o.x,o.z-c,d-o.z);if(m==o.x-a)o.x=a;else if(m==b-o.x)o.x=b;else if(m==o.z-c)o.z=c;else o.z=d}}}
+function bump(o,r){if(!trunks)return;for(const[x,z,ts,f]of trunks){if(f==1&&o!==P)continue;const dx=o.x-x,dz=o.z-z,m=r+.25+.45*ts;if(Math.abs(dx)>m||Math.abs(dz)>m)continue;const q=Math.hypot(dx,dz)||.01;if(q<m){o.x=x+dx/q*m-dz/q*.03;o.z=z+dz/q*m+dx/q*.03}}}
+const lowBox=q=>q.max.y-H((q.min.x+q.max.x)/2,(q.min.z+q.max.z)/2)<1.3;
+function push(o,r,dino){bump(o,Math.min(r,1.4));for(const q of solids){if(q.walk&&o===P||dino&&lowBox(q))continue;const a=q.min.x-r,b=q.max.x+r,c=q.min.z-r,d=q.max.z+r;if(o.x>a&&o.x<b&&o.z>c&&o.z<d){const m=Math.min(o.x-a,b-o.x,o.z-c,d-o.z);if(m==o.x-a)o.x=a;else if(m==b-o.x)o.x=b;else if(m==o.z-c)o.z=c;else o.z=d}}}
 var ERA=1,ECOC=[0x74ad45,0x2f5f34,0x4c5e3c,0x8fae55,0xc07a48,0x7d776c,0xb9a878];
 function buildWorld(id){mapId=id;SITES=sitesFor(id).map(([x,z])=>[x,z,'city']);if(world)scene.remove(world);world=new T.Group();scene.add(world);const L_=[0,4,6,8].includes(id);
 const gg=new T.PlaneGeometry(1120,1120,220,220).toNonIndexed();gg.rotateX(-Math.PI/2);
@@ -55378,7 +55384,8 @@ if(L_){[[[[8,.9,8,0,10,0]],0x1f4d2b],[[[6,.9,6,0,12,0],[2.4,.7,2.4,2.8,8,1]],0x2
 rnd=R;
 if(L_)scatter(cubes([[.14,.7,.14,0,.3,0],[.14,.45,.14,.3,.2,.15],[.14,.55,.14,-.2,.25,.3]]),lam(0x9ccc4c),3500,.5,1.2,0,[1,.4,.5,.5,.04,.2]);
 if(L_)scatter(cubes([[.2,.9,.2,0,.45,0],[1.4,.16,.45,0,.9,0],[.45,.16,1.4,0,1.05,0]]),lam(0x3f8f45),500,.6,1.3,1,[.35,1,.7,.5,0,.08]);
-scatter(cubes([[1.6,1,1.3,0,.3,0],[.9,.7,.9,.8,.2,.5],[.8,.5,.7,-.2,.9,0]]),lam(id==1?0x241e1c:0x9a968a),id==1?260:90,.5,2,1,[.1,.12,.05,.3,.7,1],1);
+const rocks_=scatter(cubes([[1.6,1,1.3,0,.3,0],[.9,.7,.9,.8,.2,.5],[.8,.5,.7,-.2,.9,0]]),lam(id==1?0x241e1c:0x9a968a),id==1?260:90,.5,2,1,[.1,.12,.05,.3,.7,1],1);
+trunks.push(...rocks_.filter(r=>r[2]>=.8).map(([x,z,k])=>[x,z,k*1.8,2]));
 if(ERA==2)scatter(cubes([[.08,.4,.08,0,.2,0],[.3,.2,.3,0,.5,0]]),id==1?new T.MeshBasicMaterial({color:0xff8a2a}):lam(0xffd21f),300,.6,1.2,0,[1,.12,.2,.25,0,.1]);
 const white=new T.MeshBasicMaterial({color:id==1?0x6b5a55:0xf4fbff,fog:false}),puff=cubes([[18,4,10,0,0,0],[9,4,8,7,3,0],[10,3,7,-10,-1,2]]);
 for(let i=0;i<22;i++){const c=new T.Mesh(puff,white);c.position.set(R()*440-220,55+R()*30,R()*440-220);world.add(c)}
@@ -55394,7 +55401,7 @@ cover=[];
  // ปรง
   const CY=[.5,.6,.2,.3,.25,.1],TF=[.04,1,.5,.35,0,0];
   if(!id)for(const[c,e,sd]of[[0xa4512f,4,61],[0x6f6a62,5,67]]){const w=[0,0,0,0,0,0];w[e]=1;trunks.push(...put([[3,3,2.6,0,1.5,0],[1.8,2.4,1.8,.3,4,0],[1.6,1.4,1.6,2,.7,.8]],c,22,.8,1.8,1,sd,w).map(([x,z,k])=>[x,z,k*3]))}
- trunks.push(...put([[.55,1.3,.55,0,.65,0],[.7,.2,.7,0,.5,0],[.7,.2,.7,0,1,0]],0x6b4a2c,lush?170:40,1,2.8,1,23,CY).map(([x,z,k])=>[x,z,k*.6]));
+ trunks.push(...put([[.55,1.3,.55,0,.65,0],[.7,.2,.7,0,.5,0],[.7,.2,.7,0,1,0]],0x6b4a2c,lush?170:40,1,2.8,1,23,CY).map(([x,z,k])=>[x,z,k*.6,1]));
  const frond=[];for(const[x,z]of[[1,0],[-1,0],[0,1],[0,-1]])for(let k=1;k<4;k++)frond.push([x?.55:.4-k*.08,.12,z?.55:.4-k*.08,x*k*.45,1.55+(k==1?.2:k==2?.15:-.1),z*k*.45]);
  put(frond,lush?0x2f8f4a:0x6a5a34,lush?170:40,1,2.8,1,23,CY);
  // เฟิร์นต้น และหญ้าถอดปล้อง
@@ -55416,7 +55423,7 @@ const KINDS={};for(const i of LAND){const[name,,spd,w,pow]=DB.D[i],eat=DB.diet(i
  KINDS[i]={name,eat,s:sc,w,hp:Math.max(200,Math.round(w*w*(w<.9?500:700))),v:Math.min(9.5,4.5+spd*1.6),pts:Math.round(w*pow*(eat?400:200)),dmg:Math.max(8,Math.min(35,Math.round(17*pow*w)))};KINDS[i].hp=Math.round(KINDS[i].hp*.8);KINDS[i].dmg=Math.round(KINDS[i].dmg*.75)}
 // ===== ขนาดจริง [ความยาว,ความสูง] หน่วยเมตร (1 หน่วยในเกม = 1 ม.) =====
 const REAL={'T-Rex':[12.3,5],'Triceratops':[9,3.4],'Stegosaurus':[9,4.3],'Velociraptor':[2.1,1],'Spinosaurus':[14.5,5.8],'Ankylosaurus':[7.5,2.5],'Brachiosaurus':[22,12],'Allosaurus':[9,3.8],'Carnotaurus':[8,3.5],'Dilophosaurus':[6.5,2.6],'Therizinosaurus':[10,6],'Pachycephalosaurus':[4.8,2.3],'Parasaurolophus':[9.5,4.2],'Compsognathus':[1.2,.65],'Oviraptor':[2.2,1.4],'Dimetrodon':[3.8,2],'Sarcosuchus':[10,2.4],'Giganotosaurus':[13,5.8],'Iguanodon':[10,4],'Styracosaurus':[5.5,2.8],'Gallimimus':[6,3],'Amargasaurus':[10,4.2],'Kentrosaurus':[5,2.3],'Corythosaurus':[9,4],'Microraptor':[1,.55],'Yutyrannus':[9,3.8],'Baryonyx':[9,3.3],'Carcharodontosaurus':[12.5,5.3],'Ceratosaurus':[6,2.7],'Deinonychus':[3.4,1.6],'Utahraptor':[6,2.6],'Argentinosaurus':[32,14],'Diplodocus':[27,8.5],'Nodosaurus':[5.5,2.2],'Protoceratops':[2.2,1.1],'Torosaurus':[8.5,3.5],'Maiasaura':[8,3.5],'Ouranosaurus':[8,3.8],'Deinocheirus':[11,5.5],'Troodon':[2.4,1.2],'Majungasaurus':[7,3],'Archaeopteryx':[.8,.45],'Deinosuchus':[11,2.5]};
-Object.assign(REAL,{Coelophysis:[3,1],Eoraptor:[1.2,.6],Herrerasaurus:[4.5,1.6],Postosuchus:[5,2],Plateosaurus:[8,3],Placerias:[3.5,1.6],Desmatosuchus:[4.5,1.4]});
+Object.assign(REAL,{Coelophysis:[3,1],Eoraptor:[1.2,.6],Herrerasaurus:[4.5,1.6],Postosuchus:[5,2],Plateosaurus:[8,3],Placerias:[3.5,1.6],Desmatosuchus:[4.5,1.4],Liliensternus:[5.2,1.5],Staurikosaurus:[2.2,.8],Saturnalia:[1.5,.6],Mussaurus:[3,1.2],Riojasaurus:[6.5,2.2]});
 for(const i of LAND){const K=KINDS[i],v=REAL[K.name];K.old=K.s;const m=DB.model(i);m.root.updateMatrixWorld(true);const z=new T.Box3().setFromObject(m.root).getSize(new T.Vector3());
  const[L,Ht]=v||[z.x*K.s,z.y*K.s],a=L/z.x,b=Ht/z.y;K.sv=[a,b,Math.sqrt(a*b)];K.s=Math.max(.3,Math.sqrt(a*b));K.len=L;K.ht=Ht}
 const rch=d=>Math.max(2.2,d.K.len*(d.boss?1.4:1)*.45+1.2);
@@ -55600,7 +55607,7 @@ function trace(){cam.updateMatrixWorld();ray.setFromCamera({x:(R()-.5)*2*W.spr/c
  {const fh=ray.intersectObjects(FLY.filter(f=>f.hp>0).map(f=>f.g),true)[0],dh=ray.intersectObjects(dinos.map(d=>d.g),true)[0];if(fh&&(!dh||fh.distance<dh.distance)){let o=fh.object;while(o&&!FLY.some(f=>f.g==o))o=o.parent;const i=FLY.findIndex(f=>f.g==o);bleed(fh,ray.ray.direction,4);if(FLY[i])FLY[i].bleed=12;const w=weakHit(FLY[i]),fd=W.dmg*(w.best||1);if(NET&&!NET.host)NET.up.send({t:'flyhit',i,dm:fd});else flyHit(i,fd,1);say(w.best?'เข้าจุดตาย: '+w.part:'ยิงโดน '+FLY[i].name+'!',1.5);return}}
  const hit=ray.intersectObjects(dinos.filter(d=>d.state!='dead').map(d=>d.g),true)[0];if(!hit)return;
  const p=new T.Vector3(),o=ray.ray.origin,v=ray.ray.direction;for(let s=2;s<hit.distance;s+=2){ray.ray.at(s,p);if(p.y<H(p.x,p.z))return}
- for(const[x,z,ts]of trunks){const s=((x-o.x)*v.x+(z-o.z)*v.z)/(v.x*v.x+v.z*v.z);if(s>0&&s<hit.distance&&Math.hypot(o.x+v.x*s-x,o.z+v.z*s-z)<.5*ts)return}
+ for(const[x,z,ts,f]of trunks){if(f==2)continue;const s=((x-o.x)*v.x+(z-o.z)*v.z)/(v.x*v.x+v.z*v.z);if(s>0&&s<hit.distance&&Math.hypot(o.x+v.x*s-x,o.z+v.z*s-z)<.5*ts)return}
  const bp=new T.Vector3();for(const q of solids)if(ray.ray.intersectBox(q,bp)&&bp.distanceTo(o)<hit.distance)return;
  bleed(hit,v);const d=hit.object.userData.d,hd=hit.object.userData.head;const{best,part}=weakHit(d);const dm=W.dmg*(best?best:bodyMul(d))*(W.pel>1?Math.max(.15,Math.min(1,1-(hit.distance-15)/25)):1),dmc=Math.min(dm,hitCap(d));
  if(W.bow)d.bolts=(d.bolts||0)+1;
@@ -55832,9 +55839,23 @@ function roarBuffer(name){
  }
  return buf
 }
+Object.assign(ROAR,{
+ Coelophysis:[520,1.5,.3,58,.3,.3,3,.08,2],Eoraptor:[680,1.4,.24,64,.25,.34,3,.08,2],
+ Herrerasaurus:[240,.8,.7,30,.4,.14,2,.05,0],Postosuchus:[90,.6,1.1,16,.6,.05,1,.04,3],
+ Plateosaurus:[130,.9,1.2,12,.25,.07,2,.04,4],Placerias:[110,.8,1,10,.3,.06,2,.03,4],
+ Desmatosuchus:[150,.85,.8,14,.35,.09,2,.04,4],Liliensternus:[340,1.3,.4,48,.3,.24,3,.08,2],
+ Staurikosaurus:[560,1.5,.26,62,.28,.32,3,.08,2],Saturnalia:[620,1.3,.22,56,.2,.36,3,.07,2],
+ Mussaurus:[420,1.2,.35,40,.2,.26,3,.06,2],Riojasaurus:[120,.9,1.1,11,.25,.07,2,.04,4],
+ Dimorphodon:[900,1.4,.16,72,.3,.4,4,.1,2],Pterodactyl:[760,1.5,.2,66,.3,.38,3,.1,2],
+ Quetzalcoatlus:[300,1.2,.5,34,.35,.2,2,.07,2],Eudimorphodon:[940,1.4,.15,74,.3,.42,4,.1,2],
+ Ichthyosaurus:[480,1.3,.4,44,.4,.24,3,.06,3],Plesiosaurus:[220,.8,.9,20,.45,.12,2,.05,3],
+ Mosasaurus:[84,.55,1.6,14,.6,.04,1,.04,3],Kronosaurus:[96,.6,1.4,15,.55,.05,1,.04,3]});
+for(const k of LAND){const K=KINDS[k];if(!ROAR[K.name]){const f=Math.max(45,420/(K.s+.6));
+ ROAR[K.name]=[f,K.eat?.7:1.1,Math.min(2,.4+K.s*.25),K.eat?26:14,.4,Math.max(.03,.3/(K.s+1)),K.s<1?3:2,.05,K.eat?0:4]}}
 let previewRoar=null;
 function stopPreviewRoar(){if(previewRoar){try{previewRoar.stop();previewRoar.disconnect()}catch(e){}previewRoar=null}}
 function carnRoar(name,vol,pan,isPreview){
+ if(!ROAR[name])ROAR[name]=[300,1,.5,30,.35,.18,2,.06,2];
  if(!audio()||!(vol>=.02))return;
  if(isPreview)stopPreviewRoar();
  pan=pan||0;
@@ -55847,7 +55868,7 @@ function carnRoar(name,vol,pan,isPreview){
  src.start()
 }
 function roar(d,q,dx,dz){if(ROAR[d.K.name]){const[v_,p_]=hear3(d,q,dx,dz,110);d.open=1.2;return carnRoar(d.K.name,v_,p_)}
-const v=+d.k,f=330/(d.K.s+.55)*(1+(v*5%11-5)*.06),st=d.K.eat?STYLE[d.K.name]||'surge':'herb',[vol,pan]=hear3(d,q,dx,dz,110);d.open=1.2;
+const v=+(d.k??7),f=330/(d.K.s+.55)*(1+(v*5%11-5)*.06),st=d.K.eat?STYLE[d.K.name]||'surge':'herb',[vol,pan]=hear3(d,q,dx,dz,110);d.open=1.2;
  const say_=(ms,a,b,len,type,hiss)=>setTimeout(()=>{if(run)sfx(vol,pan,(n,o)=>{o(a,b,.9,len,type);o(a*1.03+v%7,b*.96,.5,len,'sawtooth');n('bandpass',a*(hiss||4),.45,len*.8)})},ms);
  if(st=='surge')say_(0,f*1.3,f*.45,1.4+v%3*.2,'sawtooth');else if(st=='charge'){say_(0,f,f*.6,.25,'square');say_(320,f*1.2,f*.5,.8,'square')}
  else if(st=='zigzag')for(let i=0;i<3+v%3;i++)say_(i*110,f*3,f*4.2,.08,'triangle');else if(st=='pounce'){say_(0,f*1.6,f*3.1,.3,'sawtooth',3);say_(330,f*2.8,f*1.2,.5,'square',3)}
@@ -56074,35 +56095,37 @@ function step(dt){ambience(dt);vision();if(P.kc)return killcam(dt);
  const drain=(len?(sprint?1.6:1):.55)*(P.duck?.8:1)*(W.heavy?1.4:1);P.food=Math.max(0,P.food-.12*drain*dt);P.water=Math.max(0,P.water-.18*drain*dt);
  if(!P.food||!P.water){P.hp=Math.max(0,P.hp-(!P.food&&!P.water?4:2)*dt);if(!P.msg)say(!P.water?'กระหายน้ำ หาน้ำดื่มด่วน':'หิวมาก หาอาหารด่วน')}
  if(!lava()&&H(P.x,P.z)<-4.8)P.water=Math.min(100,P.water+12*dt);
- for(const i of items){if(i.t>0){if((i.t-=dt)<=0)i.g.visible=true}else if(Math.hypot(P.x-i.x,P.z-i.z)<1.7)take(i)}
+ for(const i of items){if(i.t>0){if((i.t-=dt)<=0)i.g.visible=true}else{const _pd=Math.hypot(P.x-i.x,P.z-i.z);if(_pd<2.2&&(window.__pickD===undefined||_pd<window.__pickD)){window.__pickD=_pd;window.__nearItem=i}}}
  botTick(dt);bossTick(dt);brawlScan(dt);flyTick(dt);weather(dt);fleet(dt);if(P.win&&(P.win-=dt)<=0)return end('ภารกิจสำเร็จ');
  for(const d of dinos){if(d.state=='dead')continue;if(NET&&!NET.host){ghost(d,dt);const gp=d.g.position,gdx=P.x-gp.x,gdz=P.z-gp.z,gq=Math.hypot(gdx,gdz),gto=Math.atan2(gdx,gdz),gr=(P.duck?24:45)*Math.min(1,.013/(P.fog||.011))*(hid?(P.duck?.2:.6):1),gf=Math.abs(Math.atan2(Math.sin(gto-(d.h||0)),Math.cos(gto-(d.h||0))));let grate=0;if(gq<gr&&gf<1.2){sight.origin.set(gp.x,gp.y+2.5*d.K.s,gp.z);sight.direction.set(gdx,H(P.x,P.z)+1.5-sight.origin.y,gdz);const gL=sight.direction.length();sight.direction.normalize();if(!solids.some(b=>sight.intersectBox(b,tmp)&&tmp.distanceTo(sight.origin)<gL))grate=(1-gq/gr)*1.8+.35}if(gq<hear)grate=Math.max(grate,(1-gq/hear)*1.8+.3);d.see=P.noise&&gq<25?1:Math.max(0,Math.min(1,(d.see||0)+(grate?grate*dt:-.3*dt)));if(!d.K.eat&&gq<zone(d))d.see=1;top=Math.max(top,d.see);continue}if(d.ox||d.oz){d.g.position.x-=d.ox;d.g.position.z-=d.oz;d.ox=d.oz=0}d.aim=null;
   const A=target(d)||P,p=d.g.position,dx=(A.x??P.x)-p.x,dz=(A.z??P.z)-p.z,q=Math.hypot(dx,dz),to=Math.atan2(dx,dz);
-  d.t-=dt;d.cd-=dt;d.tired-=dt;if(d.hp<d.lhp){d.tired=0;d.lost=d.out=0;d.lx=d.prey=undefined}d.lhp=d.hp;if(d.state!='chase'){d.since=0;d.brawl=0;d.lock_=0;d.lost=d.out=0;d.lx=d.prey=undefined}else if(d.ch&&d.ch.elite)d.t=9;
-  if(A!==P){if(!(d.tired>0)&&q<(d.K.eat?30:zone(d))){d.state='chase';d.t=5}}else{
+  d.t-=dt;d.cd-=dt;d.tired-=dt;if(d.hp<d.lhp){d.tired=0;d.lost=d.out=0;d.lx=d.prey=undefined}d.lhp=d.hp;if(d.state!='chase'){d.seen_=false;d.since=0;d.brawl=0;d.lock_=0;d.lost=d.out=0;d.lx=d.prey=undefined}else if(d.ch&&d.ch.elite)d.t=9;
+  if(A!==P){if(!(d.tired>0)&&q<(d.K.eat?30:zone(d))&&keeps(d,A,q,30)){d.state='chase';d.t=5}}else{
    // การมองเห็น: อยู่หน้าไดโนเสาร์ ไม่มีกำแพงบัง และพุ่มหญ้าช่วยซ่อน
   const range=(P.duck?24:45)*Math.min(1,.013/(P.fog||.011))*(hid?(P.duck?.2:.6):1),face=Math.abs(Math.atan2(Math.sin(to-(d.rh??d.h)),Math.cos(to-(d.rh??d.h))));
   let rate=0;if(q<range&&face<1.2){sight.origin.set(p.x,p.y+2.5*d.K.s,p.z);sight.direction.set(dx,H(P.x,P.z)+1.5-sight.origin.y,dz);const L=sight.direction.length();sight.direction.normalize();
-   if(!solids.some(b=>sight.intersectBox(b,tmp)&&tmp.distanceTo(sight.origin)<L))rate=(1-q/range)*1.8+.35}
+   if(!hidden(p.x,p.z,P.x,P.z)&&!solids.some(b=>sight.intersectBox(b,tmp)&&tmp.distanceTo(sight.origin)<L))rate=(1-q/range)*1.8+.35}
   if(q<hear)rate=Math.max(rate,(1-q/hear)*1.8+.3);
   d.see=d.tired>0?0:P.noise&&q<25?1:Math.max(0,Math.min(1,(d.see||0)+(rate?rate*dt:-.3*dt)));top=Math.max(top,d.see);
-  if(!d.K.eat&&!(d.tired>0)&&q<zone(d)){if(d.state!='chase')say(d.K.name+'ปกป้องอาณาเขต!');d.state='chase';d.t=5;d.see=1;top=1}
+  if(!d.K.eat&&!(d.tired>0)&&q<zone(d)&&keeps(d,A,q,45)){if(d.state!='chase')say(d.K.name+'ปกป้องอาณาเขต!');d.state='chase';d.t=5;d.see=1;top=1}
   else if(d.see>=1){if(d.K.eat){if(d.state!='chase')say(d.K.name+'เห็นคุณแล้ว!');d.state='chase';d.t=7}else if(d.state!='chase'){d.state='flee';d.t=5}}}
   if(d.t<=0){d.state=d.state=='idle'&&R()<.5?'walk':'idle';d.t=2+R()*4;d.h+=R()*3-1.5}
   if(d.lure){const l=d.lure;if(d.state=='chase'||d.state=='flee'||(l.t-=dt)<0||Math.hypot(l.x-p.x,l.z-p.z)<8)d.lure=null;else{d.state='walk';d.t=1;d.run=l.run;d.h=Math.atan2(l.x-p.x,l.z-p.z)}}
-  if(d.boss){d.state='chase';d.t=9;d.lure=null;d.esc=0}
+  if(d.boss&&!(d.tired>0)&&q<60&&d.state!='chase'&&keeps(d,A,q,60)){d.state='chase';d.t=9}
+   if(d.boss&&d.state=='chase'){d.t=9;d.lure=null;d.esc=0;giveUp(d,A,q,to,dt,{mem:8,far:90})}
   let v=0;d.hop=0;if(d.state!='chase')d.act=null;if(d.state=='chase'){v=d.boss?bossFight(d,q,dx,dz,to,dt):hunt(d,q,dx,dz,to,dt,A);if(d.slow>0)v*=.5}
    else if(d.state=='flee'){d.h=to+Math.PI;v=d.K.v}else if(d.state=='walk')v=d.lure&&d.run?d.K.v*.8:2;
   // เลี้ยวกลับจากขอบแมพต่อเนื่อง 2 วินาที กันการสะบัดหัวไปมา
   if(!d.boss&&d.state!='chase'&&Math.max(Math.abs(p.x),Math.abs(p.z))>edgeLim()-8)d.esc=2;
   if(d.esc>0&&d.state!='chase'){d.esc-=dt;d.h=Math.atan2(-p.x,-p.z)}
   // มองล่วงหน้า แล้วเลี้ยวอ้อมสิ่งปลูกสร้าง
-  let want=v&&!d.sm?steer(d,p,v,dt):d.h;
+  if(!v||d.sm){d.chk=0;d.px=undefined;d.unstick=0}
+   let want=v&&!d.sm?steer(d,p,v,dt):d.h;
   // ค่อย ๆ หันและเร่งความเร็ว ตัวใหญ่เลี้ยวช้ากว่า
   if(d.rh===undefined){d.rh=d.h;d.cv=0;d.y=0}
   const diff=Math.atan2(Math.sin(want-d.rh),Math.cos(want-d.rh)),max=(d.state=='chase'?9:6)/(.7+d.K.s)*dt;
   d.rh+=Math.max(-max,Math.min(max,diff*Math.min(1,dt*8)));d.cv+=(v-d.cv)*Math.min(1,dt*4);d.y+=((d.hop||0)-d.y)*Math.min(1,dt*18);
-  p.x+=Math.sin(d.rh)*d.cv*dt;p.z+=Math.cos(d.rh)*d.cv*dt;push(p,Math.min(2.2,1.1*d.K.s));{const reach=2.8*d.K.s,h={x:p.x+Math.sin(d.rh)*reach,z:p.z+Math.cos(d.rh)*reach},hx=h.x,hz=h.z;bump(h,.4*d.K.s);p.x+=h.x-hx;p.z+=h.z-hz}keepIn(p);
+  p.x+=Math.sin(d.rh)*d.cv*dt;p.z+=Math.cos(d.rh)*d.cv*dt;push(p,Math.min(2.2,1.1*d.K.s),true);{const reach=2.8*d.K.s,h={x:p.x+Math.sin(d.rh)*reach,z:p.z+Math.cos(d.rh)*reach},hx=h.x,hz=h.z;bump(h,.4*d.K.s);p.x+=h.x-hx;p.z+=h.z-hz}keepIn(p);
   if(d.state=='chase'){const T_=d.aim||A,ex=p.x-T_.x,ez=p.z-T_.z,r=Math.hypot(ex,ez),mn=d.K.len*.4+.8;if(r<mn&&r>.01){p.x=T_.x+ex/r*mn;p.z=T_.z+ez/r*mn}} // ไม่ให้ตัวซ้อนทับเหยื่อ
   const amp=Math.min(1,d.cv/4);p.y=Math.max(H(p.x,p.z),d.swim?-5-.9*d.K.s:-999)+d.y+Math.abs(Math.sin(d.ph||0))*.12*d.K.s*amp;d.g.rotation.y=d.rh;
   d.m.tail.rotation.y=Math.sin((d.ph||0)*.5)*.25*amp;d.m.neck.rotation.z=Math.sin((d.ph||0)*2)*.05*amp;
@@ -56163,7 +56186,7 @@ function edgeWall(){let sd=7+mapId;const r=()=>(sd=sd*16807%2147483647)/21474836
  if(mapId)return;const many=(n,f)=>Array.from({length:n},()=>f(...spot(L-3)));
  inst(frond,0x4c9a34,many(6500,(x,y,z)=>{const k=.8+r()*1.6;return[x,y+.15,z,k,k*(1+r()),k,r()*6]}));
  inst(leaf,0x2f7d3a,many(1800,(x,y,z)=>{const k=1.2+r()*2;return[x,y+.5+r(),z,k,k*1.3,k,r()*6]}));
- inst(rock,0x55683c,many(320,(x,y,z)=>{const k=.4+r()*1.2;return[x,y,z,k*1.3,k*.7,k,r()*6]}));
+ inst(rock,0x55683c,many(320,(x,y,z)=>{const k=.4+r()*1.2;if(k>=.8)trunks.push([x,z,k*2.2,2]);return[x,y,z,k*1.3,k*.7,k,r()*6]}));
  inst(trunk,0x4a3824,many(220,(x,y,z)=>[x,y+.45,z,.45,4+r()*4,.45,r()*6,Math.PI/2]))}
 // ===== ดวงตา Alpha =====
 function alphaEyes(d){const h=d.m.head;if(!h)return;let at=(d.m.eyes||[]).filter(e=>e.material.color.getHex()==0xffd21f).map(e=>[e.parent,e.position.clone()]);
@@ -56194,6 +56217,8 @@ function bossTick(dt){for(let i=BF.length-1;i>=0;i--){const f=BF[i];f.t+=dt;let 
  if(done){scene.remove(f.o);BF.splice(i,1)}}
  for(const d of dinos)if(d.glow&&d.state!='dead'){const k=1+.18*Math.sin(last*.008);for(const g of d.glow)g.scale.set(1.5*k,1.1*k,1)}}
 function bossFight(d,q,dx,dz,to,dt){const p=d.g.position,reach=rch(d);let s=d.sm;
+ if(!s&&!d.seen_){d.act=null; // ไม่เห็นเหยื่อ: ไปจุดที่เห็นล่าสุดแล้ววนหา ไม่ใช้ท่าพิเศษ
+  const x=d.lx-p.x,z=d.lz-p.z;if(Math.hypot(x,z)>5){d.h=Math.atan2(x,z);return d.K.v}d.h+=dt*1.4;return 2.5}
  if(!s){d.scd=(d.scd===undefined?3:d.scd)-dt;
   if(d.scd<=0&&!d.act&&q<40){const k=d.next=((d.next??-1)+1)%3,len=Math.min(45,q+14),m={t:'bm',k,len,a:to,x:k==1?p.x+dx:p.x,z:k==1?p.z+dz:p.z};
    s=d.sm={...m,t:0,x0:p.x,z0:p.z,hit:new Set};bossMark(m,d);if(NET&&NET.host)toAll(m);roar(d,q,dx,dz)}
@@ -56207,13 +56232,20 @@ function bossFight(d,q,dx,dz,to,dt){const p=d.g.position,reach=rch(d);let s=d.sm
  return 0}
 // ===== นิสัยการไล่ล่า: สายตื๊อ / นักล่าทั่วไป / กินพืช =====
 function chaser(d){const K=d.K,n=[...K.name].reduce((a,c)=>a+c.charCodeAt(0),0),k=Math.max(0,Math.min(1,(K.v-4.5)/5));
- if(/Carnotaurus|Utahraptor|Giganotosaurus/.test(K.name))return{elite:1,sp:8.9,mem:20,far:125};
- return K.eat?{sp:6.6+k*2,mem:12+n%6,far:85+n%20}:{sp:5.2+k*1.8,mem:5+n%3,far:45}}
+ if(/Carnotaurus|Utahraptor|Giganotosaurus/.test(K.name))return{elite:1,sp:8.9,mem:8,far:80};
+ return K.eat?{sp:6.6+k*2,mem:5,far:60}:{sp:5.2+k*1.8,mem:3,far:40}}
 // ไดโนเสาร์ยังเห็นเหยื่อไหม: ใกล้มากได้กลิ่น, ไม่งั้นต้องไม่มีสิ่งก่อสร้างบัง (หมอบในพุ่มหญ้าช่วยซ่อน)
-function keeps(d,A,q,far){if(q<14)return true;if(q>far)return false;
+function hidden(x,z,tx,tz){const vx=tx-x,vz=tz-z,L2=vx*vx+vz*vz||1;return trunks.some(([a,b,w,f])=>{if(f==1||f==2&&w<2.5)return false;const k=((a-x)*vx+(b-z)*vz)/L2;return k>.08&&k<.92&&Math.hypot(x+vx*k-a,z+vz*k-b)<.5*w})}
+// เลิกล่าเมื่อคลาดสายตานานเกินจำ หรือเหยื่อหนีไกลเกินไป
+function giveUp(d,A,q,to,dt,c){const seen=d.seen_=keeps(d,A,q,c.far);
+ if(seen||d.lx===undefined){d.lost=0;d.lx=A.x;d.lz=A.z}else d.lost+=dt;
+ d.out=q>c.far?(d.out||0)+dt:0;
+ if(d.lost<=c.mem&&d.out<=4)return false;
+ d.tired=10;d.lost=d.out=0;d.lx=d.prey=undefined;d.state='walk';d.t=4;d.see=0;d.seen_=false;d.act=d.sm=null;d.brawl=d.threat=0;d.h=to+Math.PI;if(A===P)say(d.K.name+' คลาดสายตา เลิกตามแล้ว',2);return true}
+function keeps(d,A,q,far){if(q<8)return true;if(q>far)return false;
  if(A===P&&P.duck&&cover.some(([x,z,c])=>Math.abs(P.x-x)<1.4*c&&Math.abs(P.z-z)<1.4*c))return false;
  const p=d.g.position;sight.origin.set(p.x,p.y+2.5*d.K.s,p.z);sight.direction.set(A.x-p.x,H(A.x,A.z)+1.5-sight.origin.y,A.z-p.z);const L=sight.direction.length();sight.direction.normalize();
- return !solids.some(b=>sight.intersectBox(b,tmp)&&tmp.distanceTo(sight.origin)<L)}
+ return !hidden(p.x,p.z,A.x,A.z)&&!solids.some(b=>sight.intersectBox(b,tmp)&&tmp.distanceTo(sight.origin)<L)}
 function hunt(d,q,dx,dz,to,dt,A){const c=d.ch||(d.ch=chaser(d)),reach=rch(d);
  if(d.threat>0){const f=d.foe;if(!f||f.state=='dead'){d.threat=0}else{d.h=Math.atan2(f.g.position.x-d.g.position.x,f.g.position.z-d.g.position.z);if((d.threat-=dt)<=0)d.brawl=6;return 0}}
  if(d.brawl>0){d.brawl-=dt;const f=d.foe;
@@ -56223,11 +56255,9 @@ function hunt(d,q,dx,dz,to,dt,A){const c=d.ch||(d.ch=chaser(d)),reach=rch(d);
    if(r>Math.max(reach+f.K.s,(d.K.len+f.K.len)*.55))return Math.min(8,c.sp);
    if(d.cd<=0){d.act={t:0,st:moveOf(d),done:1};d.cd=windT(d)+1.2;roar(d,q,dx,dz)}return 0}}
  d.since=(d.since||0)+dt;d.t=Math.max(d.t,3);
- const seen=keeps(d,A,q,c.far);
- if(seen||d.lx===undefined){d.lost=0;d.lx=A.x;d.lz=A.z}else d.lost+=dt;
- d.out=q>c.far?(d.out||0)+dt:0;
+ if(giveUp(d,A,q,to,dt,c))return 2;
+ const seen=d.seen_;
  if(c.elite&&!d.lock_&&A===P){d.lock_=1;say('⚠ '+d.K.name+' ล็อกเป้าคุณแล้ว! หาที่กำบังให้พ้นสายตา',3)}
- if(d.lost>c.mem||d.out>6){d.tired=6;d.lost=d.out=0;d.lx=d.prey=undefined;d.state='walk';d.t=4;d.see=0;d.act=null;d.h=to+Math.PI;if(A===P)say(d.K.name+' คลาดสายตา เลิกตามแล้ว',2);return 2}
  if(d.act)return Math.min(fight(d,q,dx,dz,to,dt),c.sp);
  if(!seen){ // ตามไปจุดที่เห็นล่าสุด แล้วเดินวนค้นหา
   const x=d.lx-d.g.position.x,z=d.lz-d.g.position.z;if(Math.hypot(x,z)>5){d.h=Math.atan2(x,z);return c.sp*.85}d.h+=dt*1.4;return 2.5}
@@ -56451,7 +56481,7 @@ function walk(g,moved){g.ph=(g.ph||0)+moved*2.6;const a=moved>.002?.6:0;g.legs.f
 function netAim(o,p,x,z){const now=performance.now(),far=o&&Math.hypot(x-o.x,z-o.z)>25;return{fx:far?x:p.x,fz:far?z:p.z,x,z,t:now,dur:Math.min(300,Math.max(100,o?now-o.t:100))}}
 function netAt(o){const u=Math.min(1,(performance.now()-o.t)/o.dur);return[o.fx+(o.x-o.fx)*u,o.fz+(o.z-o.fz)*u]}
 const turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
-function moveAv(map,id,p){let g=map[id];if(g&&NET&&map===NET.av&&g.visible&&!p.alive&&!p.dn)dropCorpse(g.nm||'ผู้เล่น',g.position.x,g.position.z);if(!g){g=map[id]=avatar(p.col,[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0));g.position.set(p.x,H(p.x,p.z),p.z);g.rotation.y=p.yaw}g.s=netAim(g.s,g.position,p.x,p.z);g.yaw=p.yaw;g.pitch=p.pitch||0;g.duck=!!p.dk;g.jyT=p.jy||0;g.visible=!!p.alive||!!p.dn;g.down=!!p.dn;g.rotation.order='YXZ';g.rotation.x=p.dn?-1.45:0;g.med=p.c==2&&!p.dn;setTag(g,p.n);setAvGun(g,p.g);g.rlp=p.rl||0}
+function moveAv(map,id,p){let g=map[id];if(g&&NET&&map===NET.av&&g.visible&&!p.alive&&!p.dn)dropCorpse(g.nm||'ผู้เล่น',g.position.x,g.position.z,undefined,p.inv);if(!g){g=map[id]=avatar(p.col,[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0));g.position.set(p.x,H(p.x,p.z),p.z);g.rotation.y=p.yaw}g.s=netAim(g.s,g.position,p.x,p.z);g.yaw=p.yaw;g.pitch=p.pitch||0;g.duck=!!p.dk;g.jyT=p.jy||0;g.visible=!!p.alive||!!p.dn;g.down=!!p.dn;g.rotation.order='YXZ';g.rotation.x=p.dn?-1.45:0;g.med=p.c==2&&!p.dn;setTag(g,p.n);setAvGun(g,p.g);g.rlp=p.rl||0}
 function avTick(dt){for(const g of Object.values(NET.av)){if(!g.s)continue;const[x,z]=netAt(g.s);{const mm=Math.hypot(x-g.position.x,z-g.position.z);g.moving=mm>.002?1:0;walk(g,mm)}g.jy=(g.jy||0)+((g.jyT||0)-(g.jy||0))*Math.min(1,dt*14);g.dk=(g.dk||0)+((g.duck?1:0)-(g.dk||0))*Math.min(1,dt*10);if(g.body){g.body.position.y=-.38*g.dk;g.body.rotation.x=.22*g.dk}if(g.gunG){g.gunG.rotation.x=g.pitch||0;if(g.recoil>0){g.recoil=Math.max(0,g.recoil-dt*6);g.gunG.position.z=-.2+g.recoil*.18}else g.gunG.position.z=-.2;gunPose(g,g.rlp)}g.legs.forEach(l=>l.scale.y=1-.32*g.dk);g.position.set(x,H(x,z)+g.jy,z);g.rotation.y=turn(g.rotation.y,g.yaw,Math.min(1,dt*12))}}
 function kill(d){d.state='dead';d.act=null;haul(d);d.g.rotation.z=1.45;d.g.position.y+=.8*d.K.s}
 let sock=null;
@@ -56501,7 +56531,7 @@ function fieldTick(dt){const looking=(W&&W.tag);let h=null;if(looking){cam.updat
   if(!(d.tagT>0))return;d.tagT-=dt;let m=MK[i];if(!m){m=MK[i]=new T.Mesh(new T.OctahedronGeometry(.6),new T.MeshBasicMaterial({color:0xff2bd6,depthTest:false,fog:false}));m.renderOrder=9;scene.add(m)}m.visible=true;m.position.set(d.g.position.x,d.g.position.y+d.K.s*4+1.5,d.g.position.z)});
  if(NET&&P.hp>0&&Object.values(NET.av).some(g=>g.visible&&g.med&&Math.hypot(g.position.x-P.x,g.position.z-P.z)<15))P.hp=Math.min(P.mhp,P.hp+3*dt)}
 function extra(dt){fieldTick(dt);downTick(dt);if(NET&&NET.host)hostTick(dt);binoTick(dt);NL=Math.max(0,NL-7*dt);const b=nbar.lastElementChild.firstElementChild;b.style.width=NL+'%';b.style.background=NL>65?'#e2452c':NL>30?'#e8a62a':'#9fd65a';
- for(let i=tracers.length-1;i>=0;i--){const o=tracers[i];o.t-=dt;if(o.ln.material&&o.ln.material.transparent)o.ln.material.opacity=Math.max(0,o.t/.16);if(o.t<=0){scene.remove(o.ln);tracers.splice(i,1)}}if(!NET)return;avTick(dt);if((sendT-=dt)>0)return;sendT=.1;const me={t:'pos',n:PNAME,x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch,dk:P.duck?1:0,jy:P.jy||0,alive:P.hp>0,dn:P.down>0,g:GUNS.indexOf(W),rl:P.rl?1-P.rl/rlT():0};if(!NET.host)return NET.up.send(me);
+ for(let i=tracers.length-1;i>=0;i--){const o=tracers[i];o.t-=dt;if(o.ln.material&&o.ln.material.transparent)o.ln.material.opacity=Math.max(0,o.t/.16);if(o.t<=0){scene.remove(o.ln);tracers.splice(i,1)}}if(!NET)return;avTick(dt);if((sendT-=dt)>0)return;sendT=.1;const me={t:'pos',n:PNAME,x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch,dk:P.duck?1:0,jy:P.jy||0,alive:P.hp>0,dn:P.down>0,g:GUNS.indexOf(W),rl:P.rl?1-P.rl/rlT():0,inv:typeof invOf=='function'?invOf():undefined};if(!NET.host)return NET.up.send(me);
  const d=dinos.map(d=>({x:d.g.position.x,z:d.g.position.z,ry:d.rh||0,state:d.state,tg:d.tagT||0,k:d.k,b:d.boss||0,act:d.act&&{t:d.act.t,st:d.act.st}}));
  NET.peers.forEach(c=>c.send({t:'snap',ms:window.misOut(),d,tk:TK,goal:goal(),nl:NL,fx:BFX,p:[{...me,id:'host'},...NET.peers.filter(o=>o!=c&&o.pos).map(o=>({...o.pos,id:o.peer})),...BOTS.map((b,i)=>({id:'bot'+i,n:b.name+' (บอท)',x:b.x,z:b.z,yaw:b.yaw,alive:!b.down,dn:b.down>0,g:DEF[i%DEF.length],rl:b.rl>0?1-b.rl/2.2:0,col:BOTCOL[i]}))]}))}
 // ---- โหมดร่วมทีมกับบอท ----
@@ -56509,14 +56539,14 @@ const BOTNAME=['เอก','ฟ้า','ก้อง'],BOTCOL=[0x3a7bd5,0x3fa85a
 function botTeam(){BOTS.forEach(b=>{scene.remove(b.g);scene.remove(b.line)});BOTS=[];if(!botMode||(NET&&!NET.host))return;TK=0;
  BOTNAME.forEach((name,i)=>{const g=avatar(BOTCOL[i],i);setTag(g,name+' (บอท)');g.rotation.order='YXZ';
   const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial({color:0xffe28a}));line.visible=false;line.frustumCulled=false;scene.add(line);
-  const b={name,g,line,x:P.x+(i-1)*3,z:P.z+3,yaw:P.yaw,hp:100,down:0,rev:0,cd:1+i*.4,flash:0,
+  const b={name,g,line,x:P.x+(i-1)*3,z:P.z+3,yaw:P.yaw,hp:100,down:0,rev:0,cd:1+i*.4,flash:0,inv:{guns:[{gi:DEF[i%DEF.length],ammo:GUNS[DEF[i%DEF.length]].mag,res:GUNS[DEF[i%DEF.length]].res,sc:0}],bag:{bandage:2,ammo:1},med:1},
    send(m){if(b.down)return;b.hp-=m.dmg;if(b.hp<=0){b.hp=0;b.down=15;b.rev=0;say(b.name+' ล้มแล้ว! เข้าไปยืนใกล้ ๆ เพื่อช่วย',3)}}};BOTS.push(b)})}
 const botRay=new T.Ray(),botHit=new T.Vector3();
 function clear(a,c){botRay.origin.copy(a);botRay.direction.copy(c).sub(a);const L=botRay.direction.length();botRay.direction.normalize();return !solids.some(q=>botRay.intersectBox(q,botHit)&&botHit.distanceTo(a)<L)}
 function botTick(dt){if(!botMode||(NET&&!NET.host))return;
  BOTS.forEach((b,i)=>{b.flash-=dt;if(b.flash<=0)b.line.visible=false;
   if(b.down){const who=[P.hp>0&&{x:P.x,z:P.z},...(NET?NET.peers.map(c=>c.pos&&c.pos.alive&&!c.pos.dn&&c.pos):[])].filter(o=>o&&Math.hypot(o.x-b.x,o.z-b.z)<2.5),near=who.length>0;if(!near)b.down-=dt;b.rev=near?b.rev+dt:0;if(near&&!P.msg)say('กำลังช่วย '+b.name+'...',.3);
-   if(b.rev>=5){b.down=0;b.hp=60;say(b.name+' ลุกขึ้นแล้ว',2)}else if(b.down<=0){dropCorpse(b.name,b.x,b.z,BOTCOL[i]);b.down=0;b.hp=100;b.x=P.x+25;b.z=P.z+25}}
+   if(b.rev>=5){b.down=0;b.hp=60;say(b.name+' ลุกขึ้นแล้ว',2)}else if(b.down<=0){dropCorpse(b.name,b.x,b.z,BOTCOL[i],b.inv);b.down=0;b.hp=100;b.x=P.x+25;b.z=P.z+25}}
   else{const done=!NET&&!M&&TK>=goal(),sos=NET&&(P.down>0?P:NET.peers.map(c=>c.pos).find(o=>o&&o.dn)),lead=NET&&!(P.hp>0)?NET.peers.map(c=>c.pos).find(o=>o&&o.alive)||P:P,dist=d=>Math.hypot(d.g.position.x-b.x,d.g.position.z-b.z);
    // เลือกเป้า: ตัวที่กำลังไล่ทีมในระยะใกล้ก่อน ไม่งั้นล่าตัวใกล้สุดที่เพื่อนยังไม่จอง
    const alive=done?[]:dinos.filter(d=>d.state!='dead'),threat=alive.filter(d=>d.state=='chase'&&dist(d)<30).sort((x,y)=>dist(x)-dist(y))[0];
@@ -56912,7 +56942,7 @@ let aiT=0;const go_=(d,x,z,run)=>{d.lure={x,z,t:6,run}};
 function ai(dt){for(const d of dinos){if(d.hauled){d.g.visible=false;continue}const p=d.g.position;d.g.visible=Math.hypot(p.x-P.x,p.z-P.z)<180;if(d.state=='idle'&&!d.K.eat&&!d.lure)d.g.rotation.x=Math.max(0,Math.sin(last*.0012+p.x))*.07;else if(d.state!='dead')d.g.rotation.x=d.eating?.2+Math.sin(last*.006)*.09:0}
  if((aiT-=dt)>0||(NET&&!NET.host))return;aiT=.6; // AI รันที่เจ้าของห้องเท่านั้น
  for(const d of dinos){if(d.state=='dead'||d==M.boss)continue;const p=d.g.position,L=d.lead;d.home=d.home||{x:p.x,z:p.z};
-  if(d.state=='chase'){for(const o of dinos)if(o!=d&&o.k==d.k&&o.state!='dead'&&o.g.position.distanceTo(p)<35){o.state='chase';o.t=Math.max(o.t||0,d.t)}continue}
+  if(d.state=='chase'){if(d.seen_)for(const o of dinos)if(o!=d&&o.k==d.k&&o.state!='dead'&&o.state!='chase'&&!(o.tired>0)&&o.g.position.distanceTo(p)<35){o.state='chase';o.t=Math.max(o.t||0,d.t)}continue}
   if(/Tyranno|Rex/i.test(d.K.name)){let prey=null;for(const o of dinos)if(/Stego/i.test(o.K.name)&&o.state!='dead'&&o.g.position.distanceTo(p)<130){prey=o;break}
    if(prey&&Math.hypot(p.x-P.x,p.z-P.z)>60&&Math.sin(last*.00012+d.home.x)>.3){const q=prey.g.position;go_(d,q.x,q.z,1);if(q.distanceTo(p)<30&&prey.state!='chase')go_(prey,q.x*2-p.x,q.z*2-p.z,1);if(q.distanceTo(p)<10){prey.hp-=25;if(prey.hp<=0){prey.eaten=1;kill(prey)}}continue}}
   if(L&&L.state!='dead'){const q=L.g.position;if(q.distanceTo(p)>10)go_(d,q.x+Math.random()*12-6,q.z+Math.random()*12-6,q.distanceTo(p)>25?1:0)}
@@ -56942,7 +56972,7 @@ function mapBg(){if(MAPBG&&MAPBG.t===trunks)return MAPBG;const N=600,step=840/N,
  // ต้นไม้และพุ่มจากตำแหน่งจริงในโลก
  const at=v=>(v+420)*N/840,dot=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
  for(const[x,z]of cover)dot(at(x),at(z),2,'#c3cf6e99');
- for(const[x,z,s]of trunks){if(ecoH(x,z)<-5)continue;const r=1.8+s*1.7,a=at(x),b=at(z);dot(a+2,b+2,r,'#0004');dot(a,b,r,'#2f5b32');dot(a-r*.3,b-r*.3,r*.5,'#5b8c46')}
+ for(const[x,z,s,f]of trunks){if(f==2||ecoH(x,z)<-5)continue;const r=1.8+s*1.7,a=at(x),b=at(z);dot(a+2,b+2,r,'#0004');dot(a,b,r,'#2f5b32');dot(a-r*.3,b-r*.3,r*.5,'#5b8c46')}
  c.t=trunks;return MAPBG=c}
 // ---- รูปไดโนเสาร์ (หันขวา) พิกัด -20..20
 const SHAPES={
@@ -57123,7 +57153,7 @@ const lb=pb.cloneNode();lb.textContent='ออกจากห้อง';lb.oncli
 apply()}
 
 // ===== 3 ยุค: ไทรแอสซิก → จูแรสซิก → ครีเทเชียส (ขนาดเท่าแมพแรก) =====
-const JUR=/Stego|Brachio|Diplodocus|Kentro|Dilopho|Allosaur|Ceratosaur|Compso|Archaeo/,TRIA=/Coelophysis|Eoraptor|Herrera|Postosuchus|Plateo|Placerias|Desmato/;
+const JUR=/Stego|Brachio|Diplodocus|Kentro|Dilopho|Allosaur|Ceratosaur|Compso|Archaeo/,TRIA=/Coelophysis|Eoraptor|Herrera|Postosuchus|Plateo|Placerias|Desmato|Lilien|Stauriko|Saturnalia|Mussaurus|Riojasaurus/;
 const ERAS=[
  {n:'ไทรแอสซิก',flip:[-1,1],fly:/Dimorpho/,has:n=>TRIA.test(n),
   col:[0xb58a55,0x5f6e3a,0x6a6a40,0x8a9452,0xb8603a,0x8e6a58,0xd0a878],
@@ -57157,7 +57187,12 @@ Herrerasaurus:'อาร์เจนตินา|นักล่าสองข�
 Postosuchus:'อเมริกาเหนือ|ญาติของจระเข้ ไม่ใช่ไดโนเสาร์ เป็นนักล่าตัวใหญ่ของยุค',
 Plateosaurus:'ยุโรป|กินพืชคอยาว ยืนสองขาได้',
 Placerias:'อเมริกาเหนือ|สัตว์กินพืชมีเขี้ยว เป็นญาติห่าง ๆ ของสัตว์เลี้ยงลูกด้วยนม',
-Desmatosuchus:'อเมริกาเหนือ|สัตว์เกราะกินพืช มีหนามยาวที่ไหล่'});
+Desmatosuchus:'อเมริกาเหนือ|สัตว์เกราะกินพืช มีหนามยาวที่ไหล่',
+Liliensternus:'ยุโรป|นักล่าสองขาตัวเพรียว ญาติยุคแรกของไดโนเสาร์กินเนื้อตัวใหญ่',
+Staurikosaurus:'บราซิล|ไดโนเสาร์กินเนื้อรุ่นแรก ๆ ตัวเล็กวิ่งเร็ว',
+Saturnalia:'บราซิล|กินทั้งพืชและสัตว์เล็ก คอยาวตัวเล็ก',
+Mussaurus:'อาร์เจนตินา|กินพืชคอยาว เดินสี่ขาตอนเด็ก สองขาตอนโต',
+Riojasaurus:'อาร์เจนตินา|กินพืชตัวใหญ่คอยาว ญาติของ Plateosaurus'});
 setEra(0);
 function dealSpecies(ks){const mix=a=>a.sort(()=>Math.random()-.5),key='dd_deck'+ERA;let deck=[];
  try{deck=JSON.parse(localStorage.getItem(key)||'[]').filter(k=>ks.includes(k))}catch(e){}
@@ -57362,8 +57397,8 @@ setInterval(()=>{const on=run&&P&&!CS&&!P.kc&&$('big').hidden;sym.style.display=
  sym.innerHTML=a.map(t=>`<span style="display:inline-block;background:#7a1f1fdd;border-radius:6px;padding:2px 8px;margin:2px">${t}</span>`).join('')},300);
 // ===== เดินอ้อมสิ่งกีดขวาง =====
 let tg_,tgW;function nearTrunk(x,z,r){if(tgW!==trunks){tgW=trunks;tg_=new Map;for(const t of trunks){const k=(t[0]>>3)+','+(t[1]>>3);(tg_.get(k)||tg_.set(k,[]).get(k)).push(t)}}
- for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const t of tg_.get(((x>>3)+i)+','+((z>>3)+j))||[])if(Math.hypot(x-t[0],z-t[1])<r+.45*t[2])return true;return false}
-function steer(d,p,v,dt){const r=Math.min(2.4,.6+d.K.s),look=4+d.K.s*2.5+v*.4,free=a=>[.35,.65,1].every(f=>{const x=p.x+Math.sin(a)*look*f,z=p.z+Math.cos(a)*look*f;return!nearTrunk(x,z,r)&&!solids.some(b=>x>b.min.x-r&&x<b.max.x+r&&z>b.min.z-r&&z<b.max.z+r)});
+ for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const t of tg_.get(((x>>3)+i)+','+((z>>3)+j))||[])if(t[3]!=1&&Math.hypot(x-t[0],z-t[1])<r+.45*t[2])return true;return false}
+function steer(d,p,v,dt){const r=Math.min(2.4,.6+d.K.s),look=Math.min(4+d.K.s*2.5+v*.4,d.state=='chase'?Math.max(1,Math.hypot((d.aim||d.tg&&(d.tg.pos||d.tg)||P).x-p.x,(d.aim||d.tg&&(d.tg.pos||d.tg)||P).z-p.z)-rch(d)*.5):1e9),free=a=>[.35,.65,1].every(f=>{const x=p.x+Math.sin(a)*look*f,z=p.z+Math.cos(a)*look*f;return!nearTrunk(x,z,r)&&!solids.some(b=>!lowBox(b)&&x>b.min.x-r&&x<b.max.x+r&&z>b.min.z-r&&z<b.max.z+r)});
  d.chk=(d.chk||0)+dt;if(d.chk>1){if(d.px!==undefined&&Math.hypot(p.x-d.px,p.z-d.pz)<.5){d.turn=-(d.turn||1);d.unstick=1.2}d.px=p.x;d.pz=p.z;d.chk=0}
  if(d.unstick>0){d.unstick-=dt;return d.h+(d.turn||1)*1.9}
  if(free(d.h)){d.turn=0;return d.h}const s=d.turn||(Math.random()<.5?1:-1);for(let k=1;k<7;k++)for(const q of[s,-s])if(free(d.h+q*k*.42)){d.turn=q;return d.h+q*k*.42}return d.h+Math.PI}
@@ -57679,7 +57714,7 @@ const uSupplies=supplies;supplies=function(){uStop();uToss=null;for(const d of u
  if(uAct&&uAct.def.stay){mv={x:0,y:0};for(const k of['KeyW','KeyA','KeyS','KeyD'])keys[k]=0}
  const ox=P.x,oz=P.z;_u(dt);if(!run||!P)return;P.uv={x:(P.x-ox)/Math.max(dt,.001),z:(P.z-oz)/Math.max(dt,.001)};if(Math.hypot(P.uv.x,P.uv.z)>15)P.uv={x:0,z:0};
  for(let n=uDrops.length-1;n>=0;n--){const d=uDrops[n],q=uPhys(d,dt);
-  if(d.rest&&d.armed&&q<1.4&&!uAct&&!grab&&!P.kc&&!P.down){uDrops.splice(n,1);const p=d.g.position;scene.remove(d.g);uTake_(d,p)}}
+  if(d.rest&&d.armed&&q<2.2&&!uAct&&!grab&&!P.kc&&!P.down&&(window.__dropD===undefined||q<window.__dropD)){window.__dropD=q;window.__nearDrop=d}}
  if(uToss){uToss.t+=dt/.45;const t=uToss.t,h=HANDS[0];if(t>=1||grab||uAct){uToss=null;if(!grab&&!uAct)h.visible=false}else{h.visible=true;h.position.copy(uKey(t,[[0,-.22,-.45,-.45],[.45,-.1,-.17,-.66],[1,-.3,-.55,-.45]]));h.rotation.set(.5-uWin(t,.2,.5),-.25,0)}}
  const a=uAct;if(!a)return;
  if(CS||P.kc||P.down||P.dying||P.car||slot!=a.slot||load[slot]!=a.gid||grab){uStop();return}
@@ -58235,5 +58270,52 @@ body.pc #lamp{display:none!important}
  const box=document.createElement('div');box.id='mkill';$('mside').after(box);
  setInterval(()=>{if(!M)return;const e=Object.entries(M.log||{});box.innerHTML=e.length?'<b>☠️ กำจัดแล้ว</b>'+e.map(([n,c])=>'<br>'+n+' × '+c).join(''):''},500);
 }
+</script>
+<script>
+// ===== รวมแพตช์: ศพเพื่อนของจริง / ของไม่เกิดใหม่ / กระสุนปืนไม่เท่ากัน / กด F เก็บของ =====
+function invOf(){return{guns:load.map((gi,i)=>({gi,ammo:i==slot?P.ammo:(P.box[i]&&P.box[i].ammo!=null?P.box[i].ammo:GUNS[gi].mag),res:i==slot?P.res:(P.box[i]&&P.box[i].res!=null?P.box[i].res:GUNS[gi].res),sc:(P.box[i]&&P.box[i].sc)||0})),bag:{...(P.bag||{})},med:P.med||0}}
+{const _dc=dropCorpse;dropCorpse=function(name,x,z,col,inv){
+  const loot=[];
+  if(inv){for(const g of inv.guns||[])loot.push(['gun',g.gi,g.sc||0,g.ammo,g.res]);
+    for(const [t,c] of Object.entries(inv.bag||{}))for(let i=0;i<c;i++)loot.push([t]);
+    for(let i=0;i<(inv.med||0);i++)loot.push(['med'])}
+  else loot.push(['bandage']);
+  const g=avatar(col),y=H(x,z);g.position.set(x,y+.15,z);g.rotation.x=-1.45;g.visible=true;scene.add(g);
+  let gm=null;const first=loot.find(l=>l[0]=='gun');
+  if(first){gm=gunMesh(first[1],first[2]||0);gm.position.set(x+.8,y,z);scene.add(gm)}
+  corpses.push({name,x,z,g,gm,loot});say(name+' เสียชีวิต ของตกอยู่ที่ศพ',3)}}
+{win2.onclick=e=>{const n=e.target.dataset.n;if(n===undefined||!open2)return;if(n=='x')return closeWin();
+  const c=open2,[type,gi,sc,ammo,res]=c.loot.splice(+n,1)[0];
+  if(type=='gun')scene.remove(c.gm);take({type,gun:gi,sc,ammo,res,loot:1,x:c.x,z:c.z,g:new T.Group()});drawWin()}}
+{const _g=gone;gone=function(n,t){_g(n,1e9)}
+ const _t=take;take=function(i){_t(i);if(!i.loot)i.t=1e9}}
+{const _sp=supplies;supplies=function(){_sp();
+  for(const i of items){if(i.type!='gun'||i.gun==null)continue;const w=GUNS[i.gun],r=Math.random();
+   if(r<.3){i.ammo=0;i.res=0}
+   else if(r<.6){i.ammo=Math.max(1,Math.ceil(w.mag*.25));i.res=Math.ceil(w.res*.25)}
+   else{i.ammo=w.mag;i.res=w.res}}}}
+const pickBtn=document.createElement('div');
+pickBtn.style.cssText='position:fixed;left:50%;top:56%;transform:translateX(-50%);z-index:8;display:none;padding:10px 18px;background:#14201aee;color:#fff;border:2px solid #7fd08a;border-radius:8px;font:600 15px Kanit,sans-serif;cursor:pointer';
+document.body.append(pickBtn);
+function pickName(o){return o.type=='gun'?GUNS[o.gun].name+(o.sc?' + กล้อง ×'+o.sc:''):ITEM[o.type][0]}
+function doPick(){
+ if(!run||!P||P.kc||P.down||CS)return false;
+ const it=window.__nearItem,dr=window.__nearDrop;
+ if(!it&&!dr)return false;
+ if(dr&&(!it||window.__dropD<=window.__pickD)){
+  const n=uDrops.indexOf(dr);if(n<0)return false;
+  uDrops.splice(n,1);const pos=dr.g.position;scene.remove(dr.g);uTake_(dr,pos);
+ }else take(it);
+ window.__nearItem=null;window.__nearDrop=null;pickBtn.style.display='none';return true}
+pickBtn.onpointerdown=e=>{e.stopPropagation();doPick()};
+addEventListener('keydown',e=>{
+ if(e.code=='KeyF'&&!e.repeat&&run&&(window.__nearItem||window.__nearDrop)){
+  if(doPick()){e.stopPropagation();e.preventDefault()}}},true);
+{const _s=step;step=function(dt){
+ window.__pickD=undefined;window.__dropD=undefined;window.__nearItem=null;window.__nearDrop=null;
+ _s(dt);
+ const o=(window.__nearDrop&&(!window.__nearItem||window.__dropD<=window.__pickD))?window.__nearDrop:window.__nearItem;
+ if(run&&o&&P&&!P.kc&&!P.down&&!CS){pickBtn.textContent='เก็บ '+pickName(o)+' (F)';pickBtn.style.display='block'}
+ else pickBtn.style.display='none'}}
 </script>
 </body></html>
