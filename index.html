@@ -55200,10 +55200,37 @@ const d=col[1],R=m.root,N=m.neck,h=N.children.filter(c=>c.type=='Group').pop()||
 // สัตว์ยุคไทรแอสซิก (ยืมโครงร่างจากตัวที่ใกล้เคียง) [ชื่อ,ขนาด,เร็ว,หนัก,พลัง,โครงต้นแบบ]
 const TRI=[['Coelophysis',50,3.2,.7,.8,3],['Eoraptor',44,3.3,.65,.75,3],['Herrerasaurus',62,2.7,.95,1.05,0],['Postosuchus',70,2.1,1.2,1.2,19],['Plateosaurus',72,1.8,1.25,1,21],['Placerias',62,1.7,1.3,1,38],['Desmatosuchus',62,1.6,1.3,.95,5]];
 const TB=D.length;TRI.forEach(a=>D.push([...a.slice(0,5),3]));
-const mTri=model;model=n=>mTri(n<TB?n:TRI[n-TB][5]);
+const mTri=model;// โมเดลเฉพาะ 7 ตัวไทรแอสซิก: c=สี[ลำตัว,ลาย,ท้อง] bd=ลำตัว[ยาว,สูง,กว้าง] hip=สูงสะโพก q=สี่ขา lt=ความหนาขา
+// nk=คอ[ยื่น,ยก,หนา] sk=กะโหลก[ยาว,สูง] sn=ปาก[ยาว,สูง] tl=หาง[ยาว,หนา]
+const TM=[
+{c:[0xc98a3e,0x6e3f1c,0xf0ddb0],bd:[2.8,1.2,1.1],hip:2.6,lt:.45,nk:[2,1.7,.55],sk:[1,.8],sn:[1.7,.35],tl:[6,.8]},
+{c:[0x7d9a3c,0x3f5220,0xe4dca8],bd:[2.2,1.4,1.2],hip:2,lt:.45,nk:[.9,1,.65],sk:[1.1,1],sn:[.7,.5],tl:[3.6,.8]},
+{c:[0x8c4a36,0x3d1f18,0xd9b890],bd:[3.6,2.1,1.8],hip:2.7,lt:.8,nk:[1.2,1.2,1.2],sk:[1.8,1.3],sn:[1.6,.8],tl:[5.4,1.3],arm:1},
+{c:[0x55603a,0x2b3220,0xc9bd8e],bd:[4.8,2,2.2],hip:2.3,q:1,lt:.9,nk:[1,.6,1.5],sk:[2,1.6],sn:[1.7,1],tl:[4.6,1.4],plate:1},
+{c:[0x6f8f6a,0x3c5a46,0xe8e0bc],bd:[3.6,2.4,2],hip:2.6,lt:.9,nk:[2.4,3.4,.8],sk:[1,.75],sn:[.8,.5],tl:[6,1.6],arm:1},
+{c:[0x9a7b62,0x5c4434,0xd8c6a8],bd:[3.8,2.7,2.8],hip:1.7,q:1,lt:1.1,nk:[.6,.2,2],sk:[1.6,1.6],sn:[.7,1.1],tl:[1.4,.9],tusk:1},
+{c:[0x6b6f4a,0x3a3d26,0xbfb48c],bd:[5.2,1.7,2.4],hip:1.7,q:1,lt:.85,nk:[1.1,.1,1],sk:[1.1,.9],sn:[.8,.6],tl:[5,1.2],spike:1}];
+function triModel(n){const s=TM[n],[a,b,c]=s.c,root=new THREE.Group(),legs=[],[bl,bh,bw]=s.bd,by=s.hip+bh*.25,iv=0xf2e6c4;
+ B(root,a,bl,bh,bw,0,by);B(root,c,bl*.85,bh*.35,bw*.9,0,by-bh*.42);
+ for(let i=0;i<3;i++)B(root,b,bl*.12,bh*.55,bw+.04,-bl*.3+i*bl*.28,by+bh*.24);
+ for(const x of s.q?[bl*.36,-bl*.36]:[-.3])for(const z of[1,-1]){const h=s.hip,l=grp(root,x,h,z*(bw*.5));
+  B(l,a,s.lt*1.4,h*.5,s.lt,0,-h*.2);B(l,b,s.lt*.8,h*.55,s.lt*.8,.1,-h*.65);B(l,a,s.lt*1.7,.4,s.lt*1.1,.3,-h+.2);B(l,iv,.25,.22,s.lt,s.lt+.35,-h+.14);legs.push(l)}
+ if(s.arm)for(const z of[1,-1]){B(root,a,.45,1.3,.45,bl*.45,by-bh*.45,z*bw*.5,.5);B(root,b,.9,.35,.4,bl*.45+.6,by-bh*.45-.7,z*bw*.5);for(const k of[-.12,.12])B(root,iv,.45,.12,.1,bl*.45+1.2,by-bh*.45-.75,z*bw*.5+k)}
+ const[tn,tt]=s.tl,tail=grp(root,-bl/2,by);for(let i=0;i<6;i++){const k=1-i*.14;B(tail,i%2?b:a,tn/6+.25,tt*k,tt*k,-(i+.5)*tn/6,-i*.06)}
+ const[hx,hy,nt]=s.nk,neck=grp(root,bl/2-.2,by+bh*.15),len=Math.hypot(hx,hy);for(let i=0;i<5;i++){const k=i/4;B(neck,a,len/5+nt*.6,nt*(1.2-k*.3),nt*(1.2-k*.3),hx*k,hy*k,0,Math.atan2(hy,hx))}
+ const h=grp(neck,hx+.3,hy),[sl,sh]=s.sk,[nl,nh]=s.sn;
+ B(h,a,sl,sh,1.6,.3,.2);B(h,a,nl,nh,1.1,.3+sl/2+nl/2-.1,.2-sh/2+nh/2);
+ const jaw=grp(h,.3,-sh/2+.15);B(jaw,c,sl/2+nl,.3,1,(sl/2+nl)/2,-.2);
+ for(const z of[.82,-.82]){B(h,0xffd21f,.45,.45,.08,.45,.35,z);B(h,0x111111,.18,.35,.1,.55,.35,z);B(h,b,.8,.25,.2,.35,.35+.4,z,-.2)}
+ if(s.tusk){B(h,0x3a2e24,.5,.8,1,.3+sl/2+nl,.1);for(const z of[.55,-.55])B(h,iv,.3,1.3,.3,.3+sl/2+.4,-sh/2-.3,z,.3)}
+ if(s.plate)for(let i=0;i<7;i++)for(const z of[.45,-.45])B(root,i%2?b:0x20241a,.55,.45,.55,-bl*.42+i*bl*.14,by+bh/2+.2,z,.3);
+ if(s.spike){for(let i=0;i<8;i++){B(root,b,.55,.4,bw+.3,-bl*.45+i*bl*.13,by+bh/2+.15);for(const z of[1,-1])B(root,iv,.25,.35,.7,-bl*.45+i*bl*.13,by+.3,z*(bw/2+.3))}
+  for(const z of[1,-1]){let x=bl*.28,y=by+bh*.45;for(let i=0;i<4;i++)B(root,iv,.65-i*.09,.55,.65-i*.08,x+i*i*.08,y+i*.3,z*(bw/2+.25+i*.36))}}
+ return{root,legs,wings:[],tail,neck,jaw}}
+model=n=>n<TB?mTri(n):triModel(n-TB);
 const model3=model;model=n=>{const m=model3(n);m.root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});return m};
 // สัดส่วนเฉพาะตัว [หัว,คอ,ขา,หาง]
-const SHAPE={'T-Rex':[1.45,.9,1.15,1.1],Triceratops:[1.35,.9,.75,.8],Stegosaurus:[.65,.8,.8,1.35],Velociraptor:[.9,1.15,1.35,1.3],Spinosaurus:[1.1,1.2,.8,1.25],Ankylosaurus:[.85,.7,.55,1.25],Brachiosaurus:[.7,1.25,1.2,1.1],Therizinosaurus:[.75,1.5,1.15,.7],Pachycephalosaurus:[1.3,.8,1.15,.9],Compsognathus:[1.35,1.1,1.25,1.3],Giganotosaurus:[1.3,1,1.1,1.25],Argentinosaurus:[.6,1.35,1.15,1.3],Diplodocus:[.6,1.25,.85,1.7],Gallimimus:[.7,1.5,1.5,1],Deinocheirus:[.85,1.3,1.25,.7],Sarcosuchus:[1.3,.7,.55,1.3],Deinosuchus:[1.4,.7,.55,1.3],Troodon:[1.35,1,1.25,1]};
+const SHAPE={Coelophysis:[1,1,1,1],Eoraptor:[1,1,1,1],Herrerasaurus:[1,1,1,1],Postosuchus:[1,1,1,1],Plateosaurus:[1,1,1,1],Placerias:[1,1,1,1],Desmatosuchus:[1,1,1,1],'T-Rex':[1.45,.9,1.15,1.1],Triceratops:[1.35,.9,.75,.8],Stegosaurus:[.65,.8,.8,1.35],Velociraptor:[.9,1.15,1.35,1.3],Spinosaurus:[1.1,1.2,.8,1.25],Ankylosaurus:[.85,.7,.55,1.25],Brachiosaurus:[.7,1.25,1.2,1.1],Therizinosaurus:[.75,1.5,1.15,.7],Pachycephalosaurus:[1.3,.8,1.15,.9],Compsognathus:[1.35,1.1,1.25,1.3],Giganotosaurus:[1.3,1,1.1,1.25],Argentinosaurus:[.6,1.35,1.15,1.3],Diplodocus:[.6,1.25,.85,1.7],Gallimimus:[.7,1.5,1.5,1],Deinocheirus:[.85,1.3,1.25,.7],Sarcosuchus:[1.3,.7,.55,1.3],Deinosuchus:[1.4,.7,.55,1.3],Troodon:[1.35,1,1.25,1]};
 const model4=model;model=n=>{const m=model4(n),d=D[n],w=d[3],[hd,nk,lg,tl]=SHAPE[d[0]]||(w>=1.3?[1,.8,.7,1]:w<=.85?[1.3,1.1,1.25,1.2]:[1,1,1,1]),N=m.neck,h=N.children.filter(c=>c.type=='Group').pop();
 N.children.forEach(c=>{c.position.x*=nk;c.position.y*=nk});if(h)h.scale.multiplyScalar(hd);m.tail.scale.x*=tl;m.legs.forEach(l=>l.scale.y=lg);
 const body=new THREE.Group();[...m.root.children].forEach(c=>body.add(c));m.root.add(body);
@@ -57042,7 +57069,7 @@ setInterval(()=>document.documentElement.classList.toggle('playing',!!run&&!paus
 cv.addEventListener('mousedown',()=>setTimeout(()=>{if(run&&!paused&&!document.pointerLockElement&&!lockTip&&Date.now()-lastTouch>800){lockTip=1;say('หน้าพรีวิวนี้อาจล็อกเมาส์ไม่ได้ ให้ดาวน์โหลดไฟล์แล้วเปิดใน Chrome',6)}},400));
 // ===== สารานุกรมไดโนเสาร์ =====
 document.head.insertAdjacentHTML('beforeend','<style>#t1>:not(#dinfo):not(#species){display:none!important}#dinfo{position:sticky;top:0;z-index:2;background:#22312a;max-height:40vh;overflow:auto}#species button[aria-pressed]{background:#ffffff0d!important;color:#f1ead2!important;border-color:#f1ead240!important}#species button.sel{outline:2px solid #e8a62a}</style>');
-function dinoPage(k,b){showDino(k);const K=KINDS[k],i=Object.keys(KINDS).indexOf(String(k));
+function dinoPage(k,b){showDino(k);const K=KINDS[k],i=keysK().indexOf(+k);
  const pack=/raptor|Tricera|Gallimimus|Compso|Parasaur|Coelo|Deinony/i.test(K.name)?'อยู่เป็นฝูง ตัวหนึ่งโจมตี ตัวใกล้ ๆ จะเข้าร่วม':/Rex|Tyranno/i.test(K.name)?'ล่าเดี่ยว และล่าสเตโกซอรัสเมื่ออยู่ใกล้':'มักอยู่ในถิ่นของตัวเอง';
  $('dinfo').insertAdjacentHTML('beforeend','<br>🗺️ บนเกาะ: '+label(i)+'<br>🐾 นิสัย: '+pack+'<br>💀 ฉากตาย: '+DEATH[deathType(K,killStyle(K.name),moveOf({K}))]);
  for(const o of $('species').children)o.classList.toggle('sel',o==b)}
@@ -58194,7 +58221,7 @@ body.pc #lamp{display:none!important}
 </script>
 <script>
 // ===== เป้าหมายล่า: ห้ามออกนอกพื้นที่ + ทุกคนเห็นเป้าหมายเดียวกันและยอดที่ถูกกำจัด =====
-{const R=75,idx=k=>keysK().indexOf(String(k));
+{const R=75,idx=k=>keysK().indexOf(+k);
  const center=d=>{if(d==M.boss||+d.k==M.k)return cell(M.i);const q=(M.sides||[]).find(q=>q.k==+d.k);return q?cell(idx(q.k)):null};
  const confine=()=>{for(const d of dinos){if(d.state=='dead'||d.hauled)continue;const c=center(d);if(!c)continue;
    const p=d.g.position,dx=p.x-c[0],dz=p.z-c[1],r=Math.hypot(dx,dz);
