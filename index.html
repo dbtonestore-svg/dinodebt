@@ -55607,7 +55607,7 @@ function trace(){cam.updateMatrixWorld();ray.setFromCamera({x:(R()-.5)*2*W.spr/c
  const p=new T.Vector3(),o=ray.ray.origin,v=ray.ray.direction;for(let s=2;s<hit.distance;s+=2){ray.ray.at(s,p);if(p.y<H(p.x,p.z))return}
  for(const[x,z,ts]of trunks){const s=((x-o.x)*v.x+(z-o.z)*v.z)/(v.x*v.x+v.z*v.z);if(s>0&&s<hit.distance&&Math.hypot(o.x+v.x*s-x,o.z+v.z*s-z)<.5*ts)return}
  const bp=new T.Vector3();for(const q of solids)if(ray.ray.intersectBox(q,bp)&&bp.distanceTo(o)<hit.distance)return;
- bleed(hit,v);const d=hit.object.userData.d,hd=hit.object.userData.head;const{best,part}=weakHit(d);const dm=W.dmg*(best?best:bodyMul(d))*(W.pel>1?Math.max(.15,Math.min(1,1-(hit.distance-15)/25)):1),dmc=Math.min(dm,hitCap(d));
+ bleed(hit,v);const d=hit.object.userData.d,hd=hit.object.userData.head;if(!d||!d.K)return;const{best,part}=weakHit(d);const dm=W.dmg*(best?best:bodyMul(d))*(W.pel>1?Math.max(.15,Math.min(1,1-(hit.distance-15)/25)):1),dmc=Math.min(dm,hitCap(d));
  if(W.bow)d.bolts=(d.bolts||0)+1;
  if(NET){const m={t:'hit',i:dinos.indexOf(d),dm:dmc,dist:hit.distance,best,g:GUNS.indexOf(W)};if(NET.host)hostHit('host',m);else{NET.up.send(m);say(best?'เข้าจุดตาย: '+part:'โดนลำตัว',1)}return}
  effect(d,W);d.hp-=dmc;
@@ -55642,7 +55642,7 @@ const spotR=d=>.12+.25*d.K.s;
 // สัตว์ปีก: หาตัวจากชิ้นส่วนที่เล็งโดน
 function flyOf(o){for(;o;o=o.parent){const f=FLY.find(f=>f.g==o);if(f)return f}}
 // จุดอ่อนที่สแกนติดแล้วและแนวกระสุนผ่าน (เอาจุดที่แรงสุด)
-function weakHit(d){const l=spots(d.K.name);let best=0,part='';if(scoped)for(const n of l.slice(0,Math.floor((d.scan||0)*l.length)))if(ray.ray.distanceToPoint(spotPos(d,n))<spotR(d)&&SPOT[n][1]>best){best=SPOT[n][1];part=SPOT[n][0]}return{best,part}}
+function weakHit(d){if(!d||!d.K)return{best:0,part:''};const l=spots(d.K.name);let best=0,part='';if(scoped)for(const n of l.slice(0,Math.floor((d.scan||0)*l.length)))if(ray.ray.distanceToPoint(spotPos(d,n))<spotR(d)&&SPOT[n][1]>best){best=SPOT[n][1];part=SPOT[n][0]}return{best,part}}
 // ===== สั่นและกลั้นหายใจ =====
 let air=100,hold=0,tired=0,sx=0,sy=0,sway=0,aim=null,aimT=0;
 function breathe(dt){const on=(hold||keys.ShiftLeft||keys.ShiftRight||keys.KeyB)&&scoped&&!tired&&air>0;P.on=on;air=Math.max(0,Math.min(100,air+(on?-12.5*(W.name=="AWM"?.7:1):18)*dt));if(!air)tired=1;if(air>40)tired=0;
@@ -55651,7 +55651,7 @@ function breathe(dt){const on=(hold||keys.ShiftLeft||keys.ShiftRight||keys.KeyB)
  $('bar').style.display=$('breath').style.display=scoped?'block':'none';$('bar').firstChild.style.width=air+'%';$('bar').firstChild.style.background=tired?'#e2452c':'#4fd8ff'}
 function vitals(dt){const box=$('vit');if(!scoped)for(const d of [...dinos,...FLY])d.scan=0;if(scoped){cam.updateMatrixWorld();ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects([...dinos.filter(d=>d.state!='dead'),...FLY.filter(f=>f.hp>0)].map(d=>d.g),true)[0];
   if(h&&!solids.some(b=>ray.ray.intersectBox(b,tmp)&&tmp.distanceTo(ray.ray.origin)<h.distance)){aim=h.object.userData.d||flyOf(h.object);aimT=.6}else aimT-=dt}else aimT=0;
- if(aimT<=0||!aim||aim.state=='dead'||aim.hp<=0){box.innerHTML='';return}
+ if(aimT<=0||!aim||!aim.K||aim.state=='dead'||aim.hp<=0){box.innerHTML='';return}
  const list=spots(aim.K.name);if(W.mg)aim.scan=1;else if(P.on)aim.scan=Math.min(1,(aim.scan||0)+dt/(Math.max(1,Math.min(1.5,.85+aim.K.s*.35))));
   box.innerHTML=`<div style="position:absolute;left:50%;top:62%;transform:translateX(-50%);color:#fff;text-shadow:0 1px 2px #000">${aim.scan>=1?'สแกนครบ':'กลั้นหายใจเพื่อสแกน '+Math.round((aim.scan||0)*100)+'%'}</div>`+list.slice(0,Math.floor((aim.scan||0)*list.length)).map(n=>{const v=spotPos(aim,n).project(cam);return v.z<1?`<div class="v" style="left:${(v.x+1)*50}%;top:${(1-v.y)*50}%"><span>${SPOT[n][0]} ×${SPOT[n][1]}</span></div>`:''}).join('')}
 for(const e of['pointerdown','pointerup','pointercancel','pointerleave'])$('breath').addEventListener(e,v=>{v.stopPropagation();v.preventDefault();hold=e=='pointerdown'?1:0});
@@ -57400,8 +57400,8 @@ guide.onclick=()=>{const d=document.createElement('div');d.style.cssText='positi
  [ICON.soda,'น้ำอัดลม','เครื่องดื่ม','💧 +35 🍖 +10',B],
  [ICON.food,'อาหารกระป๋อง','อาหาร','🍖 +55 💧 +5',Y],
  [ICON.camp,'ชุดกองไฟ','อุปกรณ์','❤️ +3/วิ นาน 90 วิ',G],
- ['<span style="font-size:22px">🧬</span>','เครื่องตรวจ DNA','มีติดตัวตั้งแต่เริ่ม','กด T ใกล้รอยเลือดหรือซาก','#4db3e6'],
- [ICON.ammo,'กล่องกระสุน','กระสุน','1 ชนิด จำนวน 2 แม็ก',G]];
+ [ICON.dna||'<span style="font-size:22px">🧬</span>','เครื่องตรวจ DNA','มีติดตัวตั้งแต่เริ่ม','กด T ใกล้รอยเลือดหรือซาก','#4db3e6'],
+ ...Object.keys(AMV).map(c=>[ICON['ammo_'+c]||ICON.ammo,'กระสุน '+c,'กล่องกระสุน','1 กล่อง = 2 แม็ก',G])];
  const type=w=>w.knife?'มีด':w.pist?'ปืนพก':w.mg?(w.heavy?'ปืนกลหนัก':'ปืนกลเบา'):w.bow?'หน้าไม้':w.pel>1?'ลูกซอง':w.tag||w.tranq?'ปืนพิเศษ':'ไรเฟิล',by={};GUNS.forEach((w,i)=>{if(!w.knife)(by[cal(w)]=by[cal(w)]||[]).push(i)});
  const gun=i=>{const w=GUNS[i];return`<div style="background:#2b3d32;border-radius:8px;padding:6px;text-align:center"><img src="${IMG[i]||''}" alt="${w.name}" style="width:100%;max-width:200px;aspect-ratio:2/1;object-fit:contain"><div><b>${w.name}</b></div><small>${type(w)} · แรง ${w.dmg} · แม็ก ${w.mag}</small></div>`};
  d.innerHTML=`<div style="position:sticky;top:0;z-index:1;background:#101a14;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:2px solid #e8a62a"><b style="font-size:20px">คู่มือเอาชีวิตรอด</b><button style="padding:8px 18px">ปิด</button></div><div style="max-width:900px;margin:auto;padding:12px 16px 40px"><h3>ไอเทม</h3>${grid(140,items.map(item).join(''))}<h3>กระสุนและปืน</h3><p>ปืนในกรอบเดียวกันใช้กระสุนร่วมกันได้ ต่างกรอบใช้ร่วมกันไม่ได้</p>`+
@@ -58696,5 +58696,117 @@ function packHunt(d,q,to,dt,c,reach){
   say('🔥 Alpha พุ่งกลับเข้ามาในอาณาเขต!',3)}
  else if(da>a.r-2){p.x=a.x+(p.x-a.x)/da*(a.r-2);
   p.z=a.z+(p.z-a.z)/da*(a.r-2);p.y=H(p.x,p.z)}}}
+</script>
+<script>
+// ===== อาณาเขตบอส: มีแค่บอสกับลูกสมุน ตัวอื่นหนีออก =====
+{const _s=step;step=function(dt){_s(dt);
+ if(!run||!M||!M.boss||M.boss.state=='dead'||!M.arena)return;
+ const a=M.arena;
+ for(const d of dinos){if(!d||!d.K||!d.g||d==M.boss||d.minion||d.state=='dead')continue;
+  const p=d.g.position,dx=p.x-a.x,dz=p.z-a.z,q=Math.hypot(dx,dz)||1;
+  if(q<a.r+12){const ux=dx/q,uz=dz/q;
+   d.state='flee';d.t=Math.max(d.t||0,2.5);d.see=1;d.lost=0;
+   d.h=Math.atan2(ux,uz);d.lure={x:a.x+ux*(a.r+35),z:a.z+uz*(a.r+35),t:3,run:1};
+   d.home={x:a.x+ux*(a.r+45),z:a.z+uz*(a.r+45)};d.tg=null;
+   if(q<a.r){const sp=(d.K.sp||6)*1.6;p.x+=ux*sp*dt;p.z+=uz*sp*dt;p.y=H(p.x,p.z)}}}
+ for(const f of FLY){if(!f||!f.g||f.hp<=0)continue;
+  const p=f.g.position,dx=p.x-a.x,dz=p.z-a.z,q=Math.hypot(dx,dz)||1;
+  if(q<a.r+8){p.x+=dx/q*16*dt;p.z+=dz/q*16*dt;p.y+=6*dt}}}}
+</script>
+<script>
+// ===== กล่องกระสุนแยกชนิด: โมเดลต่างกัน + ป้ายชื่อก่อนเก็บ =====
+{const CALS=['9×19 มม.','.22 LR','5.56×45 มม.','7.62×51 / .308','7.62×54R','7.92×57 มม.','9×39 มม.','.30-30','.338 Lapua','.408 CheyTac','.50 BMG','14.5×114 มม.','.470 Nitro','12 เกจ','ลูกดอกหน้าไม้','ลูกดอกยาสลบ','ลูกติดแท็ก'];
+ const SPEC={'9×19 มม.':[.45,0x3d5124,0xd9a441,.03,.13],'.22 LR':[.4,0x6b5a2a,0xd9a441,.024,.1],
+ '5.56×45 มม.':[.58,0x526b32,0xd9a441,.03,.2],'7.62×51 / .308':[.64,0x46543a,0xc98a3a,.036,.23],
+ '7.62×54R':[.64,0x5a4a2c,0xb87333,.036,.24],'7.92×57 มม.':[.66,0x4a4a52,0xc98a3a,.037,.25],
+ '9×39 มม.':[.56,0x3a4a44,0xd9a441,.04,.2],'.30-30':[.6,0x6b4423,0x8d8f94,.037,.22],
+ '.338 Lapua':[.72,0x37424e,0xd9a441,.042,.3],'.408 CheyTac':[.78,0x2e3440,0xd9a441,.045,.33],
+ '.50 BMG':[.86,0x2b3138,0xe8a62a,.052,.38],'14.5×114 มม.':[.95,0x22262a,0x555c64,.06,.44],
+ '.470 Nitro':[.8,0x5a3428,0x8d8f94,.055,.34],'12 เกจ':[.6,0x7a2a22,0xc0392b,.055,.24],
+ 'ลูกดอกหน้าไม้':[.7,0x3a4048,0xaab8c0,.018,.42],'ลูกดอกยาสลบ':[.62,0x4a2c5a,0xc95bd6,.03,.3],
+ 'ลูกติดแท็ก':[.55,0x24425a,0x35a8ff,.03,.26]};
+ const rollCal=()=>{const own=(load||[]).map(g=>GUNS[g]).filter(w=>w&&!w.knife);
+   if(own.length&&Math.random()<.75)return cal(own[Math.random()*own.length|0])||'9×19 มม.';
+   return CALS[Math.random()*CALS.length|0]};
+ const label=c=>{const cv=document.createElement('canvas');cv.width=320;cv.height=80;
+   const x=cv.getContext('2d');x.fillStyle='rgba(10,16,12,.82)';
+   x.beginPath();x.roundRect(6,10,308,58,14);x.fill();
+   x.strokeStyle='#e8a62a';x.lineWidth=4;x.stroke();
+   x.fillStyle='#ffd98a';x.font='bold 34px Kanit,sans-serif';
+   x.textAlign='center';x.textBaseline='middle';x.fillText(c,160,40);
+   const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false,transparent:true}));
+   sp.scale.set(1.7,.42,1);sp.position.y=1.05;return sp};
+ const build=(g,c)=>{const[w,col,tip,r,h]=SPEC[c]||SPEC['9×19 มม.'];
+   while(g.children.length)g.remove(g.children[0]);
+   const bx=(cc,bw,bh,bd,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(bw,bh,bd),flat(cc));
+     m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
+   bx(col,w,.4,w*.58,0,.2,0);bx(0x222620,w*1.04,.07,w*.62,0,.42,0);
+   bx(tip,w*1.01,.06,w*.6,0,.27,0);bx(0x222620,w*.4,.04,.06,0,.48,0);
+   for(let i=-1;i<=1;i++){const shell=new T.Mesh(new T.CylinderGeometry(r,r,h,10),flat(0xd9a441));
+     shell.position.set(i*w*.26,.45+h/2,0);g.add(shell);
+     const tp=new T.Mesh(new T.ConeGeometry(r,h*.45,10),flat(tip));
+     tp.position.set(i*w*.26,.45+h+h*.22,0);g.add(tp)}
+   g.add(label(c))};
+ window.__ammoBuild=build;
+ const _give=giveAmmo;
+ giveAmmo=function(){const it=window.__nearItem;
+   if(it&&it.type=='ammo'&&it.cal){const c=it.cal;
+     const w=GUNS.find(w=>cal(w)==c),n=((w&&w.mag)||12)*2;
+     const own=load.map((g,i)=>i).filter(i=>cal(GUNS[load[i]])==c);
+     if(!own.length){P.stash=P.stash||{};P.stash[c]=(P.stash[c]||0)+n;
+       return c+' +'+n+' (ยังไม่มีปืนที่ใช้ เก็บสำรองไว้)'}
+     if(own.includes(slot))P.res+=n;else P.box[own[0]].res+=n;
+     return c+' +'+n}
+   return _give()};
+ const _pn=pickName;
+ pickName=function(o){return o&&o.type=='ammo'&&o.cal?'กระสุน '+o.cal:_pn(o)};
+ const _s=step;step=function(dt){
+   for(const i of items)if(i.type=='ammo'&&!i.cal&&i.g){i.cal=rollCal();build(i.g,i.cal)}
+   _s(dt)}}
+</script>
+<script>
+// ===== ไอคอนคู่มือ: เครื่องตรวจ DNA + กล่องกระสุนแยกชนิด =====
+(function(){try{
+ const sc=new THREE.Scene(),c=new THREE.OrthographicCamera(),
+  l=new THREE.DirectionalLight(0xffffff,1.1);l.position.set(3,5,4);
+ sc.add(l,new THREE.HemisphereLight(0xffffff,0x555566,.95),new THREE.AmbientLight(0xffffff,.4));
+ const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+ r.setSize(200,200,false);
+ const shot=g=>{sc.add(g);
+  const b=new THREE.Box3().setFromObject(g),m=b.getCenter(new THREE.Vector3()),
+   z=b.getSize(new THREE.Vector3()),half=Math.max(z.x,z.y,z.z)*.72;
+  Object.assign(c,{left:-half,right:half,top:half,bottom:-half,near:.1,far:30});
+  c.updateProjectionMatrix();
+  c.position.set(m.x+half*1.6,m.y+half*1.1,m.z+half*2.2);c.lookAt(m);
+  r.render(sc,c);sc.remove(g);
+  return `<img src="${r.domElement.toDataURL()}" style="display:block;width:56px;height:56px;object-fit:contain;margin:auto;pointer-events:none">`};
+ // เครื่องตรวจ DNA: ตัวเครื่อง จอ เสาอากาศ หลอดตัวอย่าง เกลียว DNA
+ const dna=new THREE.Group();
+ const bx=(col,w,h,d,x,y,z,rz=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),flat(col));
+  m.position.set(x,y,z);m.rotation.z=rz;dna.add(m);return m};
+ bx(0x24425a,.62,.85,.18,0,.45,0);bx(0x16242e,.5,.34,.04,0,.62,.1);
+ bx(0x35c8ff,.42,.26,.02,0,.62,.13);
+ for(let i=0;i<5;i++){const t=i/4,a=t*6.28;
+  const s1=new THREE.Mesh(new THREE.SphereGeometry(.045,8,7),flat(0xff5a8a));
+  s1.position.set(Math.sin(a)*.13,.34+t*.22,.14);dna.add(s1);
+  const s2=new THREE.Mesh(new THREE.SphereGeometry(.045,8,7),flat(0x35c8ff));
+  s2.position.set(-Math.sin(a)*.13,.34+t*.22,.14);dna.add(s2)}
+ bx(0xe8a62a,.16,.07,.05,-.16,.14,.11);bx(0x8fbf5a,.16,.07,.05,.16,.14,.11);
+ const ant=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.55,6),flat(0x8d979f));
+ ant.position.set(.24,1.12,0);ant.rotation.z=-.25;dna.add(ant);
+ const tip=new THREE.Mesh(new THREE.SphereGeometry(.06,8,7),
+  new THREE.MeshBasicMaterial({color:0xffd21f}));
+ tip.position.set(.31,1.38,0);dna.add(tip);
+ const vial=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.3,10),flat(0x9a0f1e));
+ vial.position.set(-.42,.3,0);dna.add(vial);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.07,10),flat(0x7b3fc4));
+ cap.position.set(-.42,.48,0);dna.add(cap);
+ ICON.dna=shot(dna);
+ // กล่องกระสุน 17 ชนิด โมเดลเดียวกับในแมพ ไม่เอาป้ายชื่อ
+ for(const calName of Object.keys(AMV)){const g=new THREE.Group();
+  window.__ammoBuild(g,calName);
+  g.traverse(o=>{if(o.isSprite)o.visible=false});
+  ICON['ammo_'+calName]=shot(g)}
+ r.dispose();r.forceContextLoss&&r.forceContextLoss()}catch(e){console.warn(e)}})();
 </script>
 </body></html>
