@@ -56862,8 +56862,8 @@ function homes(){let sd=homeSeed||Math.floor(Math.random()*1e9)||99;const rn=()=
  for(const k of keysK()){const K=KINDS[k],e=bio(K.name);let got=null;for(let t=0;t<6000&&!got;t++){const x=rn()*700-350,z=rn()*700-350,y=ecoH(x,z),gap=t<2500?85:t<4500?60:35;
   if(eco(x,z)==e&&Math.hypot(x,z)>(K.eat?110:60)&&y>(e==3||e==2?-6.5:-4.5)&&(e!=3||y<-3)&&out.every(q=>Math.hypot(x-q[0],z-q[1])>gap))got=[x,z]}
   out.push(got||[0,0])}return out}
-const cell=i=>(HOMES=HOMES||homes())[i];
-const isle=i=>BN[bio(KINDS[keysK()[i]].name)];
+const cell=i=>(HOMES=HOMES||homes())[i]||[0,0];
+const isle=i=>{const K=KINDS[keysK()[i]];return K?BN[bio(K.name)]:''};
 const here=(x,z)=>eco(x,z);
 const label=i=>isle(i)+' (ถิ่น '+KINDS[keysK()[i]].name+')';
 const herd=d=>/raptor|Tricera|Gallimimus|Compso|Parasaur|Coelo|Deinony/i.test(d.K.name);
@@ -57120,9 +57120,17 @@ function setEra(i){ERA=i;const E=ERAS[i];ECOC=E.col;BN.splice(0,6,...E.bn);
  LAND.length=0;LAND.push(...land0.filter(k=>E.has(KINDS[k].name)));chosen.clear();LAND.forEach(k=>chosen.add(k));
  for(const b of $('species').children)b.style.display=chosen.has(+b.dataset.k)?'':'none';
  [...eraBox.children].forEach((b,j)=>{b.setAttribute('aria-pressed',i==j);b.style.background=i==j?'var(--hot)':'';b.style.color=i==j?'#14201a':''});
- NAMES[0]=E.n;HOMES=null;buildWorld(0);showDino(LAND[0]);menu()}
+ NAMES[0]=E.n;HOMES=null;M=null;buildWorld(0);showDino(LAND[0]);menu()}
 ERAS.forEach((E,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+E.n;b.style.cssText='font-size:13px;padding:8px 2px;white-space:nowrap;min-width:0';b.onclick=()=>{if(NET&&!NET.host)return say('เฉพาะหัวห้องเท่านั้นที่เลือกแมพได้',2);setEra(i)};eraBox.append(b)});
 $('go').before(eraBox);
+Object.assign(INFO,{
+Coelophysis:'อเมริกาเหนือ|นักล่าตัวเพรียววิ่งเร็ว ล่าสัตว์เล็ก',
+Eoraptor:'อาร์เจนตินา|ไดโนเสาร์ยุคแรกเริ่ม ตัวเล็กและคล่องแคล่ว',
+Herrerasaurus:'อาร์เจนตินา|นักล่าสองขารุ่นบุกเบิก',
+Postosuchus:'อเมริกาเหนือ|ญาติของจระเข้ ไม่ใช่ไดโนเสาร์ เป็นนักล่าตัวใหญ่ของยุค',
+Plateosaurus:'ยุโรป|กินพืชคอยาว ยืนสองขาได้',
+Placerias:'อเมริกาเหนือ|สัตว์กินพืชมีเขี้ยว เป็นญาติห่าง ๆ ของสัตว์เลี้ยงลูกด้วยนม',
+Desmatosuchus:'อเมริกาเหนือ|สัตว์เกราะกินพืช มีหนามยาวที่ไหล่'});
 setEra(0);
 function dealSpecies(ks){const mix=a=>a.sort(()=>Math.random()-.5),key='dd_deck'+ERA;let deck=[];
  try{deck=JSON.parse(localStorage.getItem(key)||'[]').filter(k=>ks.includes(k))}catch(e){}
