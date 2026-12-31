@@ -57081,7 +57081,7 @@ const _fg=fight;fight=function(d,...a){const h=P.hp,v=_fg(d,...a);if(P.hp<h){hur
 function heal(){if(run&&P.med&&(P.dm.some(v=>v)||P.hp<P.mhp)){P.med--;P.dm=P.dm.map(v=>v==2?2:0);P.hp=Math.min(P.mhp,P.hp+35);drawBody();say('ปฐมพยาบาลเรียบร้อย',2)}}
 function jump(){if(run&&!P.jy&&!P.dm[2]&&!P.dm[3]&&!P.down)P.vy=7}
 const _st=step;step=function(dt){
- if(CS){if(CS.timeout){CS.t+=dt;const t=CS.t,a=t*.35;cam.position.set(Math.sin(a)*30,H(0,0)+18,Math.cos(a)*30);cam.lookAt(0,H(0,0)+8,0);hud2_.style.display='block';hud2_.textContent=t<3?'☄️ อุกกาบาตลูกมหึมาทับผู้เล่น...':t<6?'🎙️ ผู้บรรยาย: “เฮลิคอปเตอร์หนีรอดไป... แต่ผู้เล่นไม่รอดออกไปจากเกาะนี้”':'';if(CS.h)CS.h.position.set(0,H(0,0)+38,0);if(t>=6){CS=null;hud2_.style.display='none';return end(NET?'ผู้เล่นทุกคนโดนอุกกาบาตลูกใหญ่ทับตายพร้อมกัน เฮลิคอปเตอร์หนีรอดไปแต่ไม่มีใครรอด':'หลังจากเหตุการณ์ล้างเผ่าพันธุ์บนเกาะไดโนเสาร์ เฮลิคอปเตอร์ของพวกเศรษฐีที่มารับนั้นได้หนีรอด แต่คุณกลับไม่ได้รอดออกไปจากเกาะนี้')}return}for(const d of dinos)if(d.g.visible&&d.state!='dead'){d.cv=0;lively(d,99,0,0,dt)}if(CS.intro){introStep(dt);return}CS.t+=dt;const t=CS.t/6,h=CS.h,y=H(P.x,P.z),up=CS.out?Math.max(0,t-.45)*70:Math.max(0,.5-t)*50+Math.max(0,t-.65)*70;h.position.set(P.x,y+6+up,P.z+(CS.out?0:Math.max(0,t-.65)*60));h.r.rotation.y+=dt*25;
+ if(CS){if(CS.timeout){CS.t+=dt;const t=CS.t,a=t*.35;cam.position.set(Math.sin(a)*30,H(0,0)+18,Math.cos(a)*30);cam.lookAt(0,H(0,0)+8,0);hud2_.style.display='block';hud2_.textContent=t<3?'☄️ อุกกาบาตลูกมหึมาทับผู้เล่น...':t<6?'🎙️ ผู้บรรยาย: “เฮลิคอปเตอร์หนีรอดไป... แต่ผู้เล่นไม่รอดออกไปจากเกาะนี้”':'';if(CS.h)CS.h.position.set(0,H(0,0)+38,0);if(t>=6){scene.remove(CS.h);CS=null;hud2_.style.display='none';return end(NET?'ผู้เล่นทุกคนโดนอุกกาบาตลูกใหญ่ทับตายพร้อมกัน เฮลิคอปเตอร์หนีรอดไปแต่ไม่มีใครรอด':'หลังจากเหตุการณ์ล้างเผ่าพันธุ์บนเกาะไดโนเสาร์ เฮลิคอปเตอร์ของพวกเศรษฐีที่มารับนั้นได้หนีรอด แต่คุณกลับไม่ได้รอดออกไปจากเกาะนี้')}return}for(const d of dinos)if(d.g.visible&&d.state!='dead'){d.cv=0;lively(d,99,0,0,dt)}if(CS.intro){introStep(dt);return}CS.t+=dt;const t=CS.t/6,h=CS.h,y=H(P.x,P.z),up=CS.out?Math.max(0,t-.45)*70:Math.max(0,.5-t)*50+Math.max(0,t-.65)*70;h.position.set(P.x,y+6+up,P.z+(CS.out?0:Math.max(0,t-.65)*60));h.r.rotation.y+=dt*25;
   const inH=CS.out?t>.45:t<.45;cam.position.set(P.x+(inH?1.7:14),inH?h.position.y:y+3,P.z+(inH?0:12));cam.lookAt(inH?P.x+30:h.position.x,inH?y:h.position.y,inH?P.z+20:h.position.z);
   if(t>=1||(!CS.out&&keys.Enter)){const o=CS.out;scene.remove(h);CS=null;if(o){P.score+=1000;end('ปลดหนี้สำเร็จ! คุณเป็นอิสระแล้ว')}}return}
  P.win=0;const ox=P.x,oz=P.z;_st(dt);if(!run||!M||P.kc)return;
@@ -58448,7 +58448,7 @@ function packHunt(d,q,to,dt,c,reach){
 {var hud2_=document.createElement('div');
  hud2_.style.cssText='position:fixed;top:86px;left:50%;transform:translateX(-50%);z-index:8;display:none;color:#ffd23c;font:700 20px Kanit,sans-serif;text-shadow:0 2px 6px #000;pointer-events:none;text-align:center';
  document.body.append(hud2_);
- let wall=null,ext=null,meteors=[],debris=[],fires=[];
+ let wall=null,ext=null,meteors=[],debris=[],fires=[],scars=[];
  const dropAt=(x,z,type)=>{if(H(x,z)<-3.5||!window.mkItem)return;
   const gi=type=='gun'?rollGun(guns):0,g=mkItem(type,gi,0);
   g.position.set(x,H(x,z),z);scene.add(g);
@@ -58478,7 +58478,9 @@ function packHunt(d,q,to,dt,c,reach){
   meteors.push({m,ring,x,z,r,dmg})};
   const _sm=startMode;startMode=function(){
    for(const o of meteors){scene.remove(o.m);scene.remove(o.ring)}
-   for(const o of debris.concat(fires))scene.remove(o.m);
+       for(const o of debris.concat(fires))scene.remove(o.m);
+    for(const o of scars)scene.remove(o);scars=[];
+    if(window.__heli)scene.remove(window.__heli);
    if(wall)scene.remove(wall);
    wall=null;ext=null;meteors=[];debris=[];fires=[];hud2_.style.display='none';
    window.__ext=0;window.__climb=null;window.__heli=null;
@@ -58532,12 +58534,12 @@ function packHunt(d,q,to,dt,c,reach){
      const gy=H(o.x,o.z);
      const crater=new T.Mesh(new T.CircleGeometry(o.r*3.2,20),
       new T.MeshBasicMaterial({color:0x1a100a,transparent:true,opacity:.85,depthWrite:false}));
-     crater.rotation.x=-Math.PI/2;crater.position.set(o.x,gy+.25,o.z);scene.add(crater);
+     crater.rotation.x=-Math.PI/2;crater.position.set(o.x,gy+.25,o.z);scene.add(crater);scars.push(crater);
      for(let k=0;k<14;k++){const an=k/14*6.28,ln=o.r*(2.5+Math.random()*3);
       const crack=new T.Mesh(new T.BoxGeometry(.22,.06,ln),
        new T.MeshBasicMaterial({color:k%3?0xff5a1a:0xffd23c,fog:false}));
       crack.position.set(o.x+Math.sin(an)*ln/2,gy+.32,o.z+Math.cos(an)*ln/2);
-      crack.rotation.y=an;scene.add(crack)}
+      crack.rotation.y=an;scene.add(crack);scars.push(crack)}
      for(let k=0;k<16;k++){const ch=new T.Mesh(new T.DodecahedronGeometry(o.r*.32,0),
        new T.MeshStandardMaterial({color:0x4a3428,roughness:1,flatShading:true,emissive:0x882200,emissiveIntensity:.8}));
       ch.position.set(o.x,gy+1,o.z);scene.add(ch);
@@ -58558,7 +58560,7 @@ function packHunt(d,q,to,dt,c,reach){
    for(let i=debris.length-1;i>=0;i--){const d=debris[i];
     d.vy-=34*dt;d.m.position.x+=d.vx*dt;d.m.position.y+=d.vy*dt;d.m.position.z+=d.vz*dt;
     d.m.rotation.x+=d.rx*dt;
-    if(d.m.position.y<H(d.m.position.x,d.m.position.z)+.4)debris.splice(i,1)}
+    if(d.m.position.y<H(d.m.position.x,d.m.position.z)+.4){scars.push(d.m);debris.splice(i,1)}}
    for(let i=fires.length-1;i>=0;i--){const f=fires[i];f.t-=dt;
     f.m.scale.set(1,.8+Math.random()*.7,1);f.m.rotation.y+=dt*3;
     if(f.t<=0){scene.remove(f.m);fires.splice(i,1)}}
