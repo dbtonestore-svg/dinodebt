@@ -58479,7 +58479,8 @@ addEventListener('keydown',e=>{if(!SEAON||!run||!B||e.repeat||e.code!='KeyE')ret
  const _rd=drawRadar;drawRadar=function(){noSea(_rd);const g=rc,k=1.2,c=Math.cos(P.yaw),n=Math.sin(P.yaw),rel=(x,z)=>{const dx=(x-P.x)*k,dz=(z-P.z)*k;return[132+dx*c-dz*n,132+dx*n+dz*c]};g.save();g.beginPath();g.arc(132,132,129,0,7);g.clip();g.textAlign='center';g.textBaseline='middle';g.font='18px sans-serif';g.fillStyle='#fff';
   for(const[ic,x,z]of extraItems()){const[a,b]=rel(x,z);g.fillText(ic,a,b)}
   for(const f of seaList()){let[a,b]=rel(f.g.position.x,f.g.position.z);const l=Math.max(1,Math.hypot(a-132,b-132)/112);a=132+(a-132)/l;b=132+(b-132)/l;dinoIcon(g,f.name.replace('Alpha ',''),a,b,(f.boss?44:f.mom?20:32)*(l>1?.7:1),f.boss?'#7a0f0f':'#35e0ff',1,0)}g.restore()};
- const btn=document.createElement('button');btn.textContent='4. ทะเล';btn.style.cssText='font-size:13px;padding:8px 2px;white-space:nowrap;min-width:0';eraBox.append(btn);eraBox.style.gridTemplateColumns='repeat(4,1fr)';
+ window.SEAON=false;
+const btn=document.createElement('button');btn.textContent='4. ทะเล';btn.style.cssText='font-size:13px;padding:8px 2px;white-space:nowrap;min-width:0';eraBox.append(btn);eraBox.style.gridTemplateColumns='repeat(4,1fr)';
  const _se=setEra;setEra=function(i){if(SEAON){seaClear();SEAON=false;ecoH=O.H;sitesFor=O.S;if(boat)scene.remove(boat);boat=B=null;if(tag)tag.hidden=true}_se(i)};
  btn.onclick=()=>{setEra(1);SEAON=true;targetPics();ready=false;n_=99;ecoH=land;sitesFor=()=>ISL.slice(1).map(([x,z])=>[x,z,'city']);NAMES[0]='ทะเล';HOMES=null;buildWorld(0);build_();
  [...eraBox.children].forEach(b=>{const on=b==btn;b.setAttribute('aria-pressed',on);b.style.background=on?'var(--hot)':'';b.style.color=on?'#14201a':''});
