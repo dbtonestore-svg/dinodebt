@@ -55478,7 +55478,7 @@ for(const[n,dmg,cd,mag,rl,col]of[['ปืนพก Glock 18',45,.16,17,1.5,0x222
 // [ชื่อ,ดาเมจ,คูลดาวน์,ระยะ,ความยาวด้าม,หัว(กว้าง,ยาว),สีหัว]
 for(const[n,dmg,cd,reach,h,hw,hl,col]of[['มีดมาเชเต',85,.6,5,.16,.05,.55,0xc8ccd0],['ดาบคาตานะ',130,.7,6,.2,.035,.85,0xe6edf2],['ขวานดับเพลิง',170,1.2,5,.5,.24,.16,0xc4382c],['ขวานล่าสัตว์',110,.8,4.5,.32,.18,.12,0x8d979f],['หอกยาว',120,1,8,.95,.06,.24,0xd0d4d8],['ค้อนปอนด์',220,1.7,4.8,.55,.26,.18,0x3a3f45],['ชะแลง',80,.55,5,.6,.14,.06,0x8a1f1f],['ไม้เบสบอลตอกตะปู',95,.75,5,.2,.11,.55,0x8a5a30],['กระทะเหล็ก',70,.6,4.5,.2,.3,.3,0x17191c]])
  addGun([n,dmg,cd,1,0,1,72,.3,.02,col,1,1,'อาวุธระยะใกล้ ระยะตี '+(reach+1.5)+' ม.'],{scope:0,knife:1,ml:{h,hw,hl},reach:reach+1.5,mg:0,extra:1});
-const catOf=w=>w.knife?'อาวุธระยะใกล้':w.pist?'ปืนพก':w.mg?(w.mag<=50?'ไรเฟิลจู่โจม':w.mag<=100?'ปืนกลเบา':'ปืนกลหนัก'):/Pump|Lever|470|หน้าไม้|ยาสลบ|Tracker/.test(w.name)?'ปืนพิเศษ':'สไนเปอร์';
+const catOf=w=>w.knife?'อาวุธระยะใกล้':w.pist?'ปืนพก':w.mg?(/Browning|DShK/.test(w.name)?'ปืนกลหนัก':w.mag<=50?'ไรเฟิลจู่โจม':w.mag<=100?'ปืนกลเบา':'ปืนกลหนัก'):/Pump|Lever|470|หน้าไม้|ยาสลบ|Tracker/.test(w.name)?'ปืนพิเศษ':'สไนเปอร์';
 for(const w of GUNS)if(w.mg){const c=catOf(w);w.desc=c+' · ยิงรัว';w.name=w.name.replace('MG ',c=='ไรเฟิลจู่โจม'?'AR ':c=='ปืนกลเบา'?'LMG ':'HMG ')}
 const _bgM=buildGun;buildGun=function(g,w){if(!w.ml)return _bgM(g,w);g.clear();const{h,hw,hl}=w.ml,B=(c,a,b2,d,x,y,z)=>box(g,flat(c),a,b2,d,x,y,z),n=w.name;
  // ด้ามอยู่มือ (z=0) หัว/ใบยื่นไปหน้า (-z) ทุกชิ้น ทิศตรงกับอนิเมชั่นฟัน
@@ -57375,7 +57375,7 @@ let lastFree=-1;const _end=end;end=function(title){const won=title.startsWith('�
  let i;do i=Math.random()*5|0;while(i==lastFree);if(won)lastFree=i;
  panel(`<h2>${title}</h2>${won?`<p>${FREE[i][0]}<br>${FREE[i][1]}</p>`:`<p>สาเหตุ: ${cause}</p>`}<div style="color:#e8a62a;font-size:36px">${stars}</div><p>คะแนน ${P.score}<br>ของเถื่อนครบ ${sets}/3 ชุด<br>ล่าได้ ${k} ตัว</p>`+(Object.entries(list).map(([a,b])=>`<div>🦖 ${a} × ${b}</div>`).join('')||'<div>ไม่ได้ล่าไดโนเสาร์</div>'))};
 // ===== ชนิดกระสุน =====
-function cal(w){if(w.knife)return;const t=w.name;if(w.pist)return'9×19 มม.';if(w.mg)return w.heavy?'7.62×51 / .308':'5.56×45 มม.';
+function cal(w){if(w.knife)return;const t=w.name;if(w.pist)return'9×19 มม.';if(/Browning|DShK/.test(t))return'.50 BMG';if(w.mg)return w.heavy?'7.62×51 / .308':'5.56×45 มม.';
  for(const[re,c]of[[/Varmint/,'.22 LR'],[/หน้าไม้/,'ลูกดอกหน้าไม้'],[/Tracker/,'ลูกติดแท็ก'],[/ยาสลบ/,'ลูกดอกยาสลบ'],[/Lever/,'.30-30'],[/Pump/,'12 เกจ'],[/470/,'.470 Nitro'],[/Anti/,'14.5×114 มม.'],[/Dragunov/,'7.62×54R'],[/Kar98/,'7.92×57 มม.'],[/VSS/,'9×39 มม.'],[/AWM/,'.338 Lapua'],[/Barrett/,'.50 BMG'],[/CheyTac/,'.408 CheyTac']])if(re.test(t))return c;return'7.62×51 / .308'}
 function giveAmmo(){const own=load.map((g,i)=>i).filter(i=>!GUNS[load[i]].knife),any=Math.random()<.25||!own.length,w=GUNS[any?load[0]&&OWN.flat().map(n=>GUNS.indexOf(gunBy(n)))[Math.random()*18|0]:load[own[Math.random()*own.length|0]]],c=cal(w)||'9×19 มม.',n=(w.mag||12)*2,j=own.find(i=>cal(GUNS[load[i]])==c);
  if(j===undefined){P.stash=P.stash||{};P.stash[c]=(P.stash[c]||0)+n}else if(j==slot)P.res+=n;else P.box[j].res+=n;return c+' +'+n+(j===undefined?' (ยังไม่มีปืนที่ใช้ เก็บสำรองไว้)':'')}
@@ -58746,23 +58746,33 @@ function packHunt(d,q,to,dt,c,reach){
  '.470 Nitro':[.8,0x5a3428,0x8d8f94,.055,.34],'12 เกจ':[.6,0x7a2a22,0xc0392b,.055,.24],
  'ลูกดอกหน้าไม้':[.7,0x3a4048,0xaab8c0,.018,.42],'ลูกดอกยาสลบ':[.62,0x4a2c5a,0xc95bd6,.03,.3],
  'ลูกติดแท็ก':[.55,0x24425a,0x35a8ff,.03,.26]};
- const rollCal=()=>{const own=(load||[]).map(g=>GUNS[g]).filter(w=>w&&!w.knife);
+   // สีกล่องตามหมวดปืน: [สีตัวกล่อง, สีแถบ]
+  for(const[list,col,band]of[
+   [['9×19 มม.'],0xd8a915,0xffe066],
+   [['5.56×45 มม.'],0x2f8a3a,0x7be06a],
+   [['7.62×51 / .308','7.62×54R','7.92×57 มม.','9×39 มม.'],0xc4621a,0xffa040],
+   [['.338 Lapua','.408 CheyTac','14.5×114 มม.'],0x2456b8,0x5aa0ff],
+   [['.50 BMG'],0x6e32a8,0xc07aff],
+   [['12 เกจ','.470 Nitro'],0xb02a22,0xff6050],
+   [['.22 LR','.30-30','ลูกดอกหน้าไม้','ลูกดอกยาสลบ','ลูกติดแท็ก'],0x1f8a94,0x5fe0e8]])
+   for(const c of list){SPEC[c][1]=col;SPEC[c][5]=band}
+  const rollCal=()=>{const own=(load||[]).map(g=>GUNS[g]).filter(w=>w&&!w.knife);
    if(own.length&&Math.random()<.75)return cal(own[Math.random()*own.length|0])||'9×19 มม.';
    return CALS[Math.random()*CALS.length|0]};
  const label=c=>{const cv=document.createElement('canvas');cv.width=320;cv.height=80;
    const x=cv.getContext('2d');x.fillStyle='rgba(10,16,12,.82)';
    x.beginPath();x.roundRect(6,10,308,58,14);x.fill();
-   x.strokeStyle='#e8a62a';x.lineWidth=4;x.stroke();
+   x.strokeStyle='#'+((SPEC[c]||SPEC['9×19 มม.'])[5]).toString(16).padStart(6,'0');x.lineWidth=7;x.stroke();
    x.fillStyle='#ffd98a';x.font='bold 34px Kanit,sans-serif';
    x.textAlign='center';x.textBaseline='middle';x.fillText(c,160,40);
    const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false,transparent:true}));
    sp.scale.set(1.7,.42,1);sp.position.y=1.05;return sp};
- const build=(g,c)=>{const[w,col,tip,r,h]=SPEC[c]||SPEC['9×19 มม.'];
+ const build=(g,c)=>{const[w,col,tip,r,h,band]=SPEC[c]||SPEC['9×19 มม.'];
    while(g.children.length)g.remove(g.children[0]);
    const bx=(cc,bw,bh,bd,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(bw,bh,bd),flat(cc));
      m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
    bx(col,w,.4,w*.58,0,.2,0);bx(0x222620,w*1.04,.07,w*.62,0,.42,0);
-   bx(tip,w*1.01,.06,w*.6,0,.27,0);bx(0x222620,w*.4,.04,.06,0,.48,0);
+   bx(band,w*1.01,.11,w*.6,0,.24,0);bx(0x222620,w*.4,.04,.06,0,.48,0);
    for(let i=-1;i<=1;i++){const shell=new T.Mesh(new T.CylinderGeometry(r,r,h,10),flat(0xd9a441));
      shell.position.set(i*w*.26,.45+h/2,0);g.add(shell);
      const tp=new T.Mesh(new T.ConeGeometry(r,h*.45,10),flat(tip));
@@ -58772,7 +58782,7 @@ function packHunt(d,q,to,dt,c,reach){
  const _give=giveAmmo;
  giveAmmo=function(){const it=window.__nearItem;
    if(it&&it.type=='ammo'&&it.cal){const c=it.cal;
-     const w=GUNS.find(w=>cal(w)==c),n=((w&&w.mag)||12)*2;
+     const w=GUNS[load.find(g=>cal(GUNS[g])==c)]||GUNS.find(w=>cal(w)==c),n=((w&&w.mag)||12)*2;
      const own=load.map((g,i)=>i).filter(i=>cal(GUNS[load[i]])==c);
      if(!own.length){P.stash=P.stash||{};P.stash[c]=(P.stash[c]||0)+n;
        return c+' +'+n+' (ยังไม่มีปืนที่ใช้ เก็บสำรองไว้)'}
@@ -59050,6 +59060,7 @@ addEventListener('keydown',e=>{if(!SEAON||!run||!B||e.repeat||e.code!='KeyE')ret
  const btn=document.createElement('button');btn.textContent='4. ทะเล';btn.style.cssText='font-size:13px;padding:8px 2px;white-space:nowrap;min-width:0';eraBox.append(btn);eraBox.style.gridTemplateColumns='repeat(4,1fr)';
  const _se=setEra;setEra=function(i){if(SEAON){seaClear();SEAON=false;ecoH=O.H;sitesFor=O.S;if(boat)scene.remove(boat);boat=B=null;if(tag)tag.hidden=true}_se(i)};
  btn.onclick=()=>{setEra(1);LAND.length=0;LAND.push(...DB.D.map((d,i)=>i).filter(i=>/Saltasaurus|Lambeosaurus|Mapusaurus|Centrosaurus|Chasmosaurus|Euoplocephalus|Skorpiovenator|Austroraptor|Gigantoraptor|Shantungosaurus|Deltadromeus|Rugops/.test(DB.D[i][0])));chosen.clear();LAND.forEach(k=>chosen.add(k));for(const b of $('species').children)b.style.display=chosen.has(+b.dataset.k)?'':'none';SEAON=true;targetPics();ready=false;n_=99;ecoH=land;sitesFor=()=>ISL.slice(1).map(([x,z])=>[x,z,'city']);NAMES[0]='ทะเล';HOMES=null;buildWorld(0);build_();
+ {const k=DB.D.findIndex(d=>d[0]=='Mosasaurus');dinoPage(k,[...$('species').children].find(b=>+b.dataset.k==k))}
  [...eraBox.children].forEach(b=>{const on=b==btn;b.setAttribute('aria-pressed',on);b.style.background=on?'var(--hot)':'';b.style.color=on?'#14201a':''});
  if(!tag){tag=document.createElement('div');tag.style.cssText='position:fixed;right:6px;top:120px;z-index:6;background:#0d1410cc;color:#fff;padding:8px 10px;border-radius:10px;font:13px/1.5 Kanit,sans-serif;pointer-events:none';document.body.appendChild(tag)}tag.hidden=false;tag.innerHTML=''}}
 </script>
