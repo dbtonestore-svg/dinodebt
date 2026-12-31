@@ -59178,4 +59178,21 @@ Object.assign(ROAR,{"Megalosaurus": [156, 0.6, 0.7, 18, 0.25, 0.03, 1, 0.02, 0],
   return{root,legs:[],wings:[],tail,neck,jaw,head}}
  DB.model=n=>{const nm=DB.D[n]&&DB.D[n][0];return AQ[nm]?aqModel(nm):_dm(n)}}
 </script>
+<script>
+// ===== ตัวละครปีนเชือกขึ้นเฮลิคอปเตอร์ =====
+{let man=null,hidden=[];
+ const _s=step;step=function(dt){_s(dt);
+  const c=window.__climb,h=window.__heli;
+  if(!run||!c||!h){
+   if(man){scene.remove(man);man=null;for(const[o,v]of hidden)o.visible=v;hidden=[];
+    if(P.escaped||CS)gun.visible=false}
+   return}
+  if(!man){man=avatar();man.gunG.visible=false;scene.add(man);hidden=cam.children.map(o=>[o,o.visible])}
+  for(const o of cam.children)o.visible=false;
+  const gy=H(0,0),k=Math.min(1,c.t/5),y=gy+.6+k*(h.position.y-4.5-gy-.6),w=Math.sin(c.t*7);
+  man.position.set(0,y,.4);
+  man.arms.forEach((a,i)=>{a.rotation.x=2.6+(i?-w:w)*.35;a.elbow.rotation.x=.3});
+  man.legs.forEach((l,i)=>l.rotation.x=.5+(i?w:-w)*.45);
+  cam.position.set(Math.sin(c.yaw)*7,y+2.5,Math.cos(c.yaw)*7);cam.lookAt(0,y+1.3,0)}}
+</script>
 </body></html>
