@@ -55534,8 +55534,8 @@ function hands(){if(gun.userData.lh)gun.remove(gun.userData.lh);const lh=new T.G
    'ชะแลง':[[.54,-.48,.69],-.02,0,0],
    'ไม้เบสบอลตอกตะปู':[[.54,-.48,.69],-.02,0,0],
    'กระทะเหล็ก':[[.54,-.48,.69],-.02,0,0]};
-  const sp=SPEC[n]||SPEC['มีด'],Z=V(...sp[0]);
-  let Y=V(0,1,0).addScaledVector(Z,-Z.y).normalize();if(sp[3])Y=Y.negate();
+  const sp=SPEC[n]||SPEC['มีด'],Z=V(.12,-.95,.28); // ใบตั้งขึ้นแบบถือดาบ
+  let Y=V(0,0,1).addScaledVector(Z,-Z.z).normalize(); // คมหันไปข้างหน้าif(sp[3])Y=Y.negate();
   window.MD=Z.clone().negate();
   const kb=new T.Group(),k=new T.Group();
   lh.visible=false;[...gun.children].forEach(c=>c!==lh&&kb.add(c));gun.add(kb,k);
@@ -56343,7 +56343,7 @@ function gunSway(dt){const v=Math.hypot(P.x-sw.x,P.z-sw.z)/Math.max(dt,.001);sw.
  /* walk: figure-8 */
  x+=s*.018*w;y+=(c2-1)*.01*w;rz+=s*.03*w;ry+=s*.018*w;rx+=c2*.012*w;
  if(kn){
-  x+=.055;y+=.073;z+=.08;
+  x+=.055;y+=.02;z+=.08;
   /* run: arm pumping */
   x+=(.04+s*.025)*r;y+=(-.05+s*.06+c2*.02)*r;z+=(.04-s*.13)*r;rx+=(-.15+s*.4)*r;ry+=(-.25+s*.1)*r;rz+=-.2*r;
  }else if(pi){
@@ -57132,7 +57132,7 @@ for(const[n,f]of[['กระโดด',jump],['ยา (H)',heal]]){const b=docum
 addEventListener('keydown',e=>{if(e.repeat||!run)return;if(e.code=='Space'){e.preventDefault();jump()}if(e.code=='KeyH')heal()});
 // ซ่อนเคอร์เซอร์ทั้งจอระหว่างเล่น
 document.head.insertAdjacentHTML('beforeend','<style>.playing,.playing *{cursor:none!important}</style>');
-let lockTip=0;const uiOpen=()=>pauseBox.style.display=='flex'||!$('big').hidden||($('qw')&&$('qw').style.display=='flex');
+let lockTip=0;const uiOpen=()=>pauseBox.style.display=='flex'||!$('big').hidden||($('qw')&&$('qw').style.display=='flex')||($('lootwin')&&$('lootwin').style.display=='block');
 setInterval(()=>document.documentElement.classList.toggle('playing',!!run&&!paused&&!uiOpen()&&!open_),100);
 cv.addEventListener('mousedown',()=>setTimeout(()=>{if(run&&!paused&&!document.pointerLockElement&&!lockTip&&Date.now()-lastTouch>800){lockTip=1;say('หน้าพรีวิวนี้อาจล็อกเมาส์ไม่ได้ ให้ดาวน์โหลดไฟล์แล้วเปิดใน Chrome',6)}},400));
 // ===== สารานุกรมไดโนเสาร์ =====
@@ -57340,7 +57340,7 @@ let cutN=0;
 {const _st2=stab;stab=function(){if(P.cd>0||P.down||grab)return;const type=cutN++%2;_st2();const dur=W.ml?.58:.42;P.cd=Math.max(P.cd,dur);cut={t:0,type,dur};if($('msg').textContent=='แทงโดน!'&&type<2)$('msg').textContent='ฟันโดน!'}}
 {const _cu=step;step=function(dt){_cu(dt);if(!cut)return;cut.t+=dt/(cut.dur||.42);if(cut.t>=1||!W.knife||grab){cut=null;return}knSw=0;
  const k=CUTS[cut.type],i=k.findIndex(f=>f[0]>cut.t),a=k[i-1],b=k[i],u=ease((cut.t-a[0])/(b[0]-a[0]));
- gun.position.set(...a[1]).lerp(V3(...b[1]),u);gun.quaternion.setFromUnitVectors(BLADE,V3(...a[2]).lerp(V3(...b[2]),u).normalize());if(cut.type<2)gun.rotateZ((cut.type?-1:1)*Math.sin(cut.t*Math.PI)*.4)}}
+ gun.position.set(...a[1]).lerp(V3(...b[1]),u);const dir=v=>v[0]==-.9&&v[1]==.38?window.MD.clone():V3(...v).normalize();gun.quaternion.setFromUnitVectors(window.MD,dir(a[2]).lerp(dir(b[2]),u).normalize());if(cut.type<2)gun.rotateZ((cut.type?-1:1)*Math.sin(cut.t*Math.PI)*.4)}}
 // ===== ศพและการค้นของ =====
 let corpses=[],near=null,open2=null;
 const ui2=css=>{const e=document.createElement('div');e.style.cssText=css;e.onpointerdown=e=>e.stopPropagation();document.body.append(e);return e};
@@ -57350,11 +57350,13 @@ sbtn.textContent='ค้นหาของ (E)';
 function dropCorpse(name,x,z,col){const g=avatar(col),y=H(x,z);g.position.set(x,y+.15,z);g.rotation.x=-1.45;g.visible=true;scene.add(g);
  const gi=rollGun(OWN.flat().map(n=>GUNS.indexOf(gunBy(n)))),sc=rollOpticFor(gi),gm=gunMesh(gi,sc);gm.position.set(x+.8,y,z);scene.add(gm);
  corpses.push({name,x,z,g,gm,loot:[['gun',gi,sc],['ammo'],['ammo'],['suture'],['bandage'],[['med','food','water','blood','suture','suture','suture'][Math.random()*7|0]]]});say(name+' เสียชีวิต ของตกอยู่ที่ศพ',3)}
+win2.id='lootwin';
 function closeWin(){open2=null;win2.style.display='none'}
 function drawWin(){const c=open2;win2.style.display='block';win2.innerHTML='<b>ของของ '+c.name+'</b>'+(c.loot.map(([t,g,sc],n)=>`<button data-n="${n}" style="display:block;width:100%;margin-top:8px;padding:9px">${t=='gun'?GUNS[g].name+(sc?' + กล้อง ×'+sc:'')+' ['+tierOf(GUNS[g])[0]+']':ITEM[t][0]}</button>`).join('')||'<p>ไม่มีของเหลือแล้ว</p>')+'<button data-n="x" style="display:block;width:100%;margin-top:12px;padding:9px">ปิด</button>'}
-win2.onclick=e=>{const n=e.target.dataset.n;if(n===undefined||!open2)return;if(n=='x')return closeWin();const c=open2,[type,gi,sc]=c.loot.splice(+n,1)[0];if(type=='gun')scene.remove(c.gm);take({type,gun:gi,sc,loot:1,x:c.x,z:c.z,g:new T.Group()});drawWin()};
-function search(){if(!near)return;open2=near;if(document.exitPointerLock)document.exitPointerLock();drawWin()}
-sbtn.onclick=search;addEventListener('keydown',e=>{if(e.code=='KeyE'&&run&&!e.repeat)open2?closeWin():search()});
+win2.onclick=e=>{const n=e.target.dataset.n;if(n===undefined||!open2)return;if(n=='x')return closeLoot();const c=open2,[type,gi,sc]=c.loot.splice(+n,1)[0];if(type=='gun')scene.remove(c.gm);take({type,gun:gi,sc,loot:1,x:c.x,z:c.z,g:new T.Group()});drawWin()};
+function search(){if(!near)return;open2=near;held=0;keys={};if(document.pointerLockElement){wasLocked=false;document.exitPointerLock()}drawWin()}
+function closeLoot(){closeWin();if(run&&!paused&&Date.now()-lastTouch>800&&matchMedia('(pointer:fine)').matches)lockMouse()}
+sbtn.onclick=search;addEventListener('keydown',e=>{if(e.code=='KeyE'&&run&&!e.repeat)open2?closeLoot():search()});
 {const _c=step;step=function(dt){_c(dt);near=null;if(run&&P&&!P.kc&&!P.down&&!CS)for(const c of corpses){const dx=c.x-P.x,dz=c.z-P.z,d=Math.hypot(dx,dz);if(d<3.2&&(d<1.2||(-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d>.8))near=c}
  if(open2&&near!==open2)closeWin();sbtn.style.display=near&&!open2?'block':'none'}}
 setInterval(()=>{if(!run){closeWin();sbtn.style.display='none'}},300);
@@ -58325,7 +58327,7 @@ function invOf(){return{guns:load.map((gi,i)=>({gi,ammo:i==slot?P.ammo:(P.box[i]
   let gm=null;const first=loot.find(l=>l[0]=='gun');
   if(first){gm=gunMesh(first[1],first[2]||0);gm.position.set(x+.8,y,z);scene.add(gm)}
   corpses.push({name,x,z,g,gm,loot});say(name+' เสียชีวิต ของตกอยู่ที่ศพ',3)}}
-{win2.onclick=e=>{const n=e.target.dataset.n;if(n===undefined||!open2)return;if(n=='x')return closeWin();
+{win2.onclick=e=>{const n=e.target.dataset.n;if(n===undefined||!open2)return;if(n=='x')return closeLoot();
   const c=open2,[type,gi,sc,ammo,res]=c.loot.splice(+n,1)[0];
   if(type=='gun')scene.remove(c.gm);take({type,gun:gi,sc,ammo,res,loot:1,x:c.x,z:c.z,g:new T.Group()});drawWin()}}
 {const _g=gone;gone=function(n,t){_g(n,1e9)}
