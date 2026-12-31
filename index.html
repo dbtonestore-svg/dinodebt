@@ -56100,6 +56100,7 @@ function step(dt){ambience(dt);vision();if(P.kc)return killcam(dt);
  if(!P.food||!P.water){P.hp=Math.max(0,P.hp-(!P.food&&!P.water?4:2)*dt);if(!P.msg)say(!P.water?'กระหายน้ำ หาน้ำดื่มด่วน':'หิวมาก หาอาหารด่วน')}
  if(!lava()&&H(P.x,P.z)<-4.8)P.water=Math.min(100,P.water+12*dt);
  for(const i of items){if(i.t>0){if((i.t-=dt)<=0)i.g.visible=true}else{const _pd=Math.hypot(P.x-i.x,P.z-i.z);if(_pd<2.2&&(window.__pickD===undefined||_pd<window.__pickD)){window.__pickD=_pd;window.__nearItem=i}}}
+  if(window.__seaScan)__seaScan();
  botTick(dt);bossTick(dt);brawlScan(dt);flyTick(dt);weather(dt);fleet(dt);if(P.win&&(P.win-=dt)<=0)return end('ภารกิจสำเร็จ');
  for(const d of dinos){if(d.state=='dead')continue;if(NET&&!NET.host){ghost(d,dt);const gp=d.g.position,gdx=P.x-gp.x,gdz=P.z-gp.z,gq=Math.hypot(gdx,gdz),gto=Math.atan2(gdx,gdz),gr=(P.duck?24:45)*Math.min(1,.013/(P.fog||.011))*(hid?(P.duck?.2:.6):1),gf=Math.abs(Math.atan2(Math.sin(gto-(d.h||0)),Math.cos(gto-(d.h||0))));let grate=0;if(gq<gr&&gf<1.2){sight.origin.set(gp.x,gp.y+2.5*d.K.s,gp.z);sight.direction.set(gdx,H(P.x,P.z)+1.5-sight.origin.y,gdz);const gL=sight.direction.length();sight.direction.normalize();if(!solids.some(b=>sight.intersectBox(b,tmp)&&tmp.distanceTo(sight.origin)<gL))grate=(1-gq/gr)*1.8+.35}if(gq<hear)grate=Math.max(grate,(1-gq/hear)*1.8+.3);d.see=P.noise&&gq<25?1:Math.max(0,Math.min(1,(d.see||0)+(grate?grate*dt:-.3*dt)));if(!d.K.eat&&gq<zone(d))d.see=1;top=Math.max(top,d.see);continue}if(d.ox||d.oz){d.g.position.x-=d.ox;d.g.position.z-=d.oz;d.ox=d.oz=0}d.aim=null;
   const A=target(d)||P,p=d.g.position,dx=(A.x??P.x)-p.x,dz=(A.z??P.z)-p.z,q=Math.hypot(dx,dz),to=Math.atan2(dx,dz);
@@ -56907,7 +56908,7 @@ function introStep(dt){CS.t+=dt;const t=CS.t,h=CS.h,g=H(P.x,P.z),V=(x,y,z)=>new 
 const Q=(s,c,t)=>{const e=document.createElement('div');e.style.cssText=c;e.innerHTML=t||'';document.body.appendChild(e);e.id=s;return e};
 const mt=c=>new T.MeshLambertMaterial({color:c}),bx=(g,c,w,h,d,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mt(c));m.position.set(x,y,z);g.add(m);return m};
 
-let M=null,CS=null,bones=[],seen=new Set,fl=null,last3=-1;window.__climb=null;window.__climbBtn=document.createElement('button');window.__climbBtn.textContent='🧗 ปีนขึ้นเฮลิคอปเตอร์';window.__climbBtn.style.cssText='position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;display:none;padding:12px 20px;border-radius:24px;border:2px solid #ffd23c;background:#14201aee;color:#fff;font:600 16px Kanit,sans-serif';window.__climbBtn.onclick=()=>{if(!M||!M.out||Math.hypot(P.x,P.z)>=8||P.down)return;window.__climb={t:0,yaw:P.yaw};window.__climbBtn.style.display='none';window.__climbCancel.style.display='block';say('🧗 กำลังปีนเชือก... ลากจอหมุนดูรอบข้างได้',3)};document.body.append(window.__climbBtn);window.__climbCancel=document.createElement('button');window.__climbCancel.textContent='❌ ยกเลิก ลงไปช่วยเพื่อน';window.__climbCancel.style.cssText='position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;display:none;padding:12px 20px;border-radius:24px;border:2px solid #ff6b55;background:#2a1414ee;color:#fff;font:600 16px Kanit,sans-serif';window.__climbCancel.onclick=()=>{window.__climb=null;window.__climbCancel.style.display='none';say('ลงจากเชือกแล้ว กลับไปช่วยเพื่อน',3)};document.body.append(window.__climbCancel);let __climbDrag=null;addEventListener('pointerdown',e=>{if(window.__climb)__climbDrag=e.clientX});addEventListener('pointermove',e=>{if(window.__climb&&__climbDrag!=null){window.__climb.yaw+=(e.clientX-__climbDrag)*.01;__climbDrag=e.clientX}});addEventListener('pointerup',()=>__climbDrag=null);
+let M=null,CS=null,bones=[],seen=new Set,fl=null,last3=-1;window.__climb=null;window.__climbBtn=document.createElement('button');window.__climbBtn.textContent='🧗 ปีนขึ้นเฮลิคอปเตอร์ (E)';addEventListener('keydown',e=>{if(e.code!='KeyE'||!run||CS)return;const near=window.__climbBtn.style.display!='none';if(!near&&!window.__climb)return;e.preventDefault();e.stopImmediatePropagation();if(near&&!e.repeat)window.__climbBtn.click()},true);window.__climbBtn.style.cssText='position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;display:none;padding:12px 20px;border-radius:24px;border:2px solid #ffd23c;background:#14201aee;color:#fff;font:600 16px Kanit,sans-serif';window.__climbBtn.onclick=()=>{if(!M||!M.out||Math.hypot(P.x,P.z)>=8||P.down)return;window.__climb={t:0,yaw:P.yaw};window.__climbBtn.style.display='none';window.__climbCancel.style.display='block';say('🧗 กำลังปีนเชือก... ลากจอหมุนดูรอบข้างได้',3)};document.body.append(window.__climbBtn);window.__climbCancel=document.createElement('button');window.__climbCancel.textContent='❌ ยกเลิก ลงไปช่วยเพื่อน';window.__climbCancel.style.cssText='position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;display:none;padding:12px 20px;border-radius:24px;border:2px solid #ff6b55;background:#2a1414ee;color:#fff;font:600 16px Kanit,sans-serif';window.__climbCancel.onclick=()=>{window.__climb=null;window.__climbCancel.style.display='none';say('ลงจากเชือกแล้ว กลับไปช่วยเพื่อน',3)};document.body.append(window.__climbCancel);let __climbDrag=null;addEventListener('pointerdown',e=>{if(window.__climb)__climbDrag=e.clientX});addEventListener('pointermove',e=>{if(window.__climb&&__climbDrag!=null){window.__climb.yaw+=(e.clientX-__climbDrag)*.01;__climbDrag=e.clientX}});addEventListener('pointerup',()=>__climbDrag=null);
 const hud=Q('dd','position:fixed;top:56px;left:50%;transform:translateX(-50%);color:#fff;background:#000a;padding:6px 10px;font-size:13px;text-align:center;pointer-events:none;z-index:6;display:none');
 const body=Q('bd','position:fixed;left:8px;top:40%;z-index:6;display:none;pointer-events:none;font-size:12px;color:#fff;text-align:center');
 const PN=['หัว','แขน','ขา','เท้า'];
@@ -58336,7 +58337,7 @@ function invOf(){return{guns:load.map((gi,i)=>({gi,ammo:i==slot?P.ammo:(P.box[i]
 const pickBtn=document.createElement('div');
 pickBtn.style.cssText='position:fixed;left:50%;top:56%;transform:translateX(-50%);z-index:8;display:none;padding:10px 18px;background:#14201aee;color:#fff;border:2px solid #7fd08a;border-radius:8px;font:600 15px Kanit,sans-serif;cursor:pointer';
 document.body.append(pickBtn);
-function pickName(o){return o.type=='gun'?GUNS[o.gun].name+(o.sc?' + กล้อง ×'+o.sc:''):ITEM[o.type][0]}
+function pickName(o){return o.label?o.label:o.type=='gun'?GUNS[o.gun].name+(o.sc?' + กล้อง ×'+o.sc:''):ITEM[o.type][0]}
 function doPick(){
  if(!run||!P||P.kc||P.down||CS)return false;
  const it=window.__nearItem,dr=window.__nearDrop;
@@ -58344,7 +58345,7 @@ function doPick(){
  if(dr&&(!it||window.__dropD<=window.__pickD)){
   const n=uDrops.indexOf(dr);if(n<0)return false;
   uDrops.splice(n,1);const pos=dr.g.position;scene.remove(dr.g);uTake_(dr,pos);
- }else take(it);
+ }else if(it.sea)it.sea();else take(it);
  window.__nearItem=null;window.__nearDrop=null;pickBtn.style.display='none';return true}
 pickBtn.onpointerdown=e=>{e.stopPropagation();doPick()};
 // E เก็บของก่อน ถ้าไม่มีของใกล้ ๆ E คือค้นศพเพื่อนเหมือนเดิม
@@ -58441,7 +58442,7 @@ function packHunt(d,q,to,dt,c,reach){
     if(d.hp<=0&&d.state!='dead'){kill(d);teamKill(d);say('🩸 '+d.K.name+' เลือดไหลจนตาย',3)}}
    else d.bleed=0}}}
 // ===== อาณาเขต Alpha + ไอเทมในวง + ล้างเผ่าพันธุ์ =====
-{const hud2_=document.createElement('div');
+{var hud2_=document.createElement('div');
  hud2_.style.cssText='position:fixed;top:86px;left:50%;transform:translateX(-50%);z-index:8;display:none;color:#ffd23c;font:700 20px Kanit,sans-serif;text-shadow:0 2px 6px #000;pointer-events:none;text-align:center';
  document.body.append(hud2_);
  let wall=null,ext=null,meteors=[],debris=[],fires=[];
@@ -58472,9 +58473,17 @@ function packHunt(d,q,to,dt,c,reach){
    new T.MeshBasicMaterial({color:0xff2222,transparent:true,opacity:.7,side:T.DoubleSide,depthWrite:false}));
   ring.rotation.x=-Math.PI/2;ring.position.set(x,H(x,z)+.4,z);scene.add(ring);
   meteors.push({m,ring,x,z,r,dmg})};
- const _s=step;step=function(dt){_s(dt);
-  if(!run||!M)return;
-  const b=M.boss,a=M.arena;
+  const _sm=startMode;startMode=function(){
+   for(const o of meteors){scene.remove(o.m);scene.remove(o.ring)}
+   for(const o of debris.concat(fires))scene.remove(o.m);
+   if(wall)scene.remove(wall);
+   wall=null;ext=null;meteors=[];debris=[];fires=[];hud2_.style.display='none';
+   window.__ext=0;window.__climb=null;window.__heli=null;
+   window.__climbBtn.style.display='none';window.__climbCancel.style.display='none';
+   _sm()};
+  const _s=step;step=function(dt){_s(dt);
+   if(!run||!M)return;
+   const b=M.boss,a=M.arena;
   // --- อาณาเขตบอส ---
   if(b&&b.K&&b.state!='dead'&&a){
    if(!wall){wall=new T.Mesh(new T.CylinderGeometry(a.r,a.r,16,64,1,true),
@@ -58927,7 +58936,11 @@ const _sw=swim;swim=function(f,dt,host){if(!SEAON)return _sw(f,dt,host);const p=
   else if(!hunt&&Math.hypot(p.x-f.hx,p.z-f.hz)>f.ter*.6)a=f.a=Math.atan2(f.hx-p.x,f.hz-p.z);else a=f.a+=Math.sin(last*.0004+f.len)*dt*.5;
   const x=p.x+Math.sin(a)*v*dt,z=p.z+Math.cos(a)*v*dt;if(H(x,z)<-20){p.x=x;p.z=z}else f.a=Math.atan2(f.hx-p.x,f.hz-p.z);
   const ty=hunt?(boatOn?-9-f.len*.12:Math.min(-9,tg.yy)):Math.max(H(p.x,p.z)+8,f.boss?-45:-16-Math.max(0,f.w)*10);p.y+=Math.max(-12*dt,Math.min(12*dt,ty-p.y));f.g.rotation.y=f.a;if(f.m.neck)f.m.neck.rotation.z=Math.sin(last*.005)*.2};
-const _st=step;step=function(dt){if(!SEAON||!run)return _st(dt);
+ const seaTake=l=>{if(!l.g.visible)return;l.g.visible=false;l.t=180;const k=l.k;pickAnim({type:['wood','ammo','med','food','water'][k],gun:0,sc:0,x:l.x,z:l.z});
+   if(k==0){C.wood+=2;say('ได้ไม้ซ่อมเรือ +2',2)}else if(k==1){giveAmmo();say('ได้กระสุน',2)}else if(k==2){P.med++;if(P.bag)P.bag.bandage++;say('ได้ชุดยาและผ้าพันแผล',2)}else if(P.bag){P.bag[k==3?'food':'water']++;say(k==3?'ได้อาหาร':'ได้น้ำดื่ม',2)}};
+ window.__seaScan=()=>{if(!SEAON)return;for(const l of loot){if(!l.g.visible)continue;const d=Math.hypot(P.x-l.x,P.z-l.z);
+   if(d<2.6&&(window.__pickD===undefined||d<window.__pickD)){window.__pickD=d;window.__nearItem={label:['ไม้ซ่อมเรือ','กระสุน','ชุดยา','อาหาร','น้ำดื่ม'][l.k],sea:()=>seaTake(l)}}}};
+ const _st=step;step=function(dt){if(!SEAON||!run)return _st(dt);
  if(!ready)setup();
   for(const d of dinos){if(d.state=='dead'||d.hauled||d.act||d.ox||d.oz)continue;const p=d.g.position;if(H(p.x,p.z)>-5.5)d.dry=[p.x,p.z];else if(d.dry){const dx=d.dry[0]-p.x,dz=d.dry[1]-p.z,q=Math.hypot(dx,dz);if(q>.5){const v=Math.min(q,5*dt);p.x+=dx/q*v;p.z+=dz/q*v;d.h=Math.atan2(dx,dz);d.g.rotation.y=d.h}if(d.state=='chase'&&H(P.x,P.z)<-6)d.state='walk'}}
  if(B.drive){const k={...keys},v=mv;keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=0;mv={x:0,y:0};
@@ -58935,9 +58948,8 @@ const _st=step;step=function(dt){if(!SEAON||!run)return _st(dt);
   B.a+=turn*dt;P.yaw+=turn*dt;const x=B.x-Math.sin(B.a)*B.v*dt,z=B.z-Math.cos(B.a)*B.v*dt;if(H(x,z)<-9&&Math.hypot(x,z)<390)B.x=x,B.z=z;else B.v=0;
   P.x=B.x+Math.sin(B.a)*5;P.z=B.z+Math.cos(B.a)*5;_st(dt);Object.assign(keys,k);mv=v}else{B.v=0;_st(dt)}
  const wet=!onDeck()&&!(Math.abs(P.x)<3&&P.z>72&&P.z<150)&&H(P.x,P.z)<-6;dive=wet?Math.max(-105,Math.min(0,dive+((keys.KeyX?1:0)-(keys.KeyZ?1:0)+((keys.KeyW||mv.y<-.3||mv.y>.3)&&Math.abs(P.pitch)>.25?Math.sin(P.pitch)*(keys.KeyW||mv.y<0?1.4:-1.4):0))*11*dt)):0;
- for(const l of loot){if(!l.g.visible){if((l.t-=dt)<0)l.g.visible=true;continue}if(Math.abs(P.x-l.x)<2.2&&Math.abs(P.z-l.z)<2.2){l.g.visible=false;l.t=180;const k=l.k;pickAnim({type:['wood','ammo','med','food','water'][k],gun:0,sc:0,x:l.x,z:l.z});
-   if(k==0){C.wood+=2;say('ได้ไม้ซ่อมเรือ +2',2)}else if(k==1){giveAmmo();say('ได้กระสุน',2)}else if(k==2){P.med++;if(P.bag)P.bag.bandage++;say('ได้ชุดยาและผ้าพันแผล',2)}else if(P.bag){P.bag[k==3?'food':'water']++;say(k==3?'ได้อาหาร':'ได้น้ำดื่ม',2)}}}
- if(keys.KeyG&&onDeck()&&(B.hp<100||!B.mast)){const need=B.mast?1:3;if(C.wood<need){say('ไม้ไม่พอ ต้องใช้ '+need+' หาตามเกาะ',1)}else if((fix+=dt)>2){fix=0;C.wood-=need;if(NET&&!NET.host){NET.up.send({t:'fixboat'});say('ซ่อมเรือแล้ว',2)}else{B.mast=1;B.hp=Math.min(100,B.hp+15)}}else say('กำลังซ่อม '+Math.floor(fix*50)+'%',.3)}else fix=0;
+ for(const l of loot)if(!l.g.visible&&(l.t-=dt)<0)l.g.visible=true;
+  if(keys.KeyG&&onDeck()&&(B.hp<100||!B.mast)){const need=B.mast?1:3;if(C.wood<need){say('ไม้ไม่พอ ต้องใช้ '+need+' หาตามเกาะ',1)}else if((fix+=dt)>2){fix=0;C.wood-=need;if(NET&&!NET.host){NET.up.send({t:'fixboat'});say('ซ่อมเรือแล้ว',2)}else{B.mast=1;B.hp=Math.min(100,B.hp+15)}}else say('กำลังซ่อม '+Math.floor(fix*50)+'%',.3)}else fix=0;
  if(B.hp<=0){B.hp=100;B.mast=1;B.x=10;B.z=165;B.a=B.v=0;B.drive=0;P.x=P.z=0;say('เรือจม กลับมาที่เกาะ',5)}
  boat.position.set(B.x,-5+Math.sin(last*.0015)*(nxWet?.35:.12),B.z);boat.rotation.set(0,B.a,Math.sin(last*.0011)*(nxWet?.07:.02));mast.rotation.z=B.mast?0:1.3;if(dish)dish.rotation.y+=dt*.6;
  const under=wet&&dive<-.3;if(under){scene.fog.color.set(0x11607a).multiplyScalar(1+dive/140);scene.fog.density=.045}else if(wasUnder)applyTime();wasUnder=under;wetFx(wet,under,dt);
